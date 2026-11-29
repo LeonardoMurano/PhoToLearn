@@ -1,5 +1,6 @@
 package Controller.session;
 
+import bean.LoginBean;
 import context.UserSessionContext;
 
 //controller applicativo degli eventi di sessione: login, logout, registrazione
@@ -13,6 +14,13 @@ public class SessionController {
     public boolean isAuthenticated() {
         return session != null;
     }
+
+    //metodo che coordina la creazione di una nuova sessione (a seguito di login)
+    public void login(LoginBean loginBean) {
+
+
+    }
+
 
 
     //metodo che crea una nuova istanza di UserSessionContext

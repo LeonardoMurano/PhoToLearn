@@ -1,8 +1,13 @@
-package ui.cli;
+package ui.cli.cliView;
 
+import ui.cli.CliEngine;
 import ui.cli.io.InputReader;
 import ui.cli.io.OutputPrinter;
 
+
+
+//Base per tutte le view CLI: espone engine/printer/reader e implementa il ciclo di vita comune.
+//Le sottoclassi implementano solo render().
 public abstract class AbstractCliView implements CliView {
 
     protected CliEngine engine;

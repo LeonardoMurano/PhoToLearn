@@ -1,4 +1,6 @@
-package ui.cli;
+package ui.cli.cliView;
+
+import ui.cli.CliEngine;
 
 //interfaccia che definisce il comportamento comune delle view CLI
 public interface CliView {

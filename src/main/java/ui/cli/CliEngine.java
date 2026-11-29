@@ -2,6 +2,8 @@ package ui.cli;
 
 import Controller.session.SessionController;
 import context.UserSessionContext;
+import ui.cli.cliView.AuthenticationCliView;
+import ui.cli.cliView.CliView;
 import ui.cli.io.InputReader;
 import ui.cli.io.OutputPrinter;
 
@@ -32,11 +34,11 @@ public class CliEngine {
         this.inputReader = new InputReader(scanner, outputPrinter);
     }
 
+    //metodo che restituisce il controller di sessione
+    public SessionController getSessionController() { return sessionController; }
 
     //metodo che restituisce la sessione utente corrente
-    public UserSessionContext getSessionContext() {
-        return sessionController.getSession();
-    }
+    public UserSessionContext getSessionContext() { return sessionController.getSession(); }
 
     //metodo che restituisce il riferimento all'oggetto InputReader
     public InputReader getInput() {
@@ -63,13 +65,13 @@ public class CliEngine {
 
             // Se la sessione è scaduta, torna all'autenticazione:
             if (nextView != null                                    //se esiste view successiva da mostrare
-                    && !(nextView instanceof AuthenticationCli)     //&& nextView non è la view di autenticazione
+                    && !(nextView instanceof AuthenticationCliView)     //&& nextView non è la view di autenticazione
                     && !sessionController.isAuthenticated()) {      //&& la sessione è scaduta
 
                 //termina l'esecuzione della view corrente
                 currentView.stop();
                 //assegna a currentView il riferimento a una nuova istanza di AuthenticationCli
-                currentView = new AuthenticationCli();
+                currentView = new AuthenticationCliView();
                 //passa alla successiva iterazione del while(.)
                 continue;
             }
@@ -91,6 +93,6 @@ public class CliEngine {
 
     //metodo che determina la view iniziale
     private CliView initialView() {
-        return new AuthenticationCli();
+        return new AuthenticationCliView();
     }
 }

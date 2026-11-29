@@ -26,6 +26,7 @@ USE `PhoToLearn` ;
 CREATE TABLE IF NOT EXISTS `PhoToLearn`.`Credenziali` (
   `NomeUtente` VARCHAR(20) NOT NULL,
   `Password` VARCHAR(255) NOT NULL,
+  `Ruolo` ENUM('FOTOGRAFOAMATORIALE', 'FOTOGRAFOPROFESSIONISTA') NOT NULL,
   PRIMARY KEY (`NomeUtente`),
   
   CONSTRAINT chk_Credenziali_NomeUtente
