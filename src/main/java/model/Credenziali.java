@@ -12,6 +12,10 @@ public class Credenziali {
         this.ruolo = ruolo;
     }
 
+    public String getUsername() {
+        return username;
+    }
+
     public String getPassword() {
         return password;
     }

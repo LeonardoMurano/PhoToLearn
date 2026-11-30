@@ -2,7 +2,6 @@ package ui.cli.cliView;
 
 import Controller.session.SessionController;
 import bean.LoginBean;
-import ui.cli.cliController.AuthenticationCliController;
 
 import java.util.List;
 

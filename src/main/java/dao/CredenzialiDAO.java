@@ -18,7 +18,7 @@ public class CredenzialiDAO {
         this.connectionFactory = ConnectionFactory.getInstance();
     }
 
-    //metodo che restituisce un oggetto Credenziali, dato un nomeUtente in input
+    //metodo che restituisce un oggetto Credenziali, dato un nomeUtente
     public Credenziali findByUsername(String nomeUtente) throws SQLException {
 
         String sql = "{CALL CercaCredenziali(?)}";
@@ -37,9 +37,9 @@ public class CredenzialiDAO {
                 //se il resultSet contiene un elemento, restituisci un nuovo oggetto Credenziali
                 if (resultSet.next()) {
                     return new Credenziali(
-                                            resultSet.getString("NomeUtente"),
-                                            resultSet.getString("Password"),
-                                            Ruolo.valueOf(resultSet.getString("Ruolo"))
+                                    resultSet.getString("NomeUtente"),
+                                    resultSet.getString("Password"),
+                                    Ruolo.valueOf(resultSet.getString("Ruolo"))
                     );
                 }
 

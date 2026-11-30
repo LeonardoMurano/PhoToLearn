@@ -2,6 +2,9 @@ package Controller.session;
 
 import bean.LoginBean;
 import context.UserSessionContext;
+import model.UtenteRegistrato;
+
+import java.sql.SQLException;
 
 //controller applicativo degli eventi di sessione: login, logout, registrazione
 public class SessionController {
@@ -15,22 +18,26 @@ public class SessionController {
         return session != null;
     }
 
-    //metodo che coordina la creazione di una nuova sessione (a seguito di login)
-    public void login(LoginBean loginBean) {
+    //metodo che coordina la creazione di una nuova sessione
+    public void login(LoginBean loginBean) throws SQLException {
+        //autentica l'utente e recupera il suo profilo
+        LoginController loginController = new LoginController();
+        UtenteRegistrato profilo = loginController.login(loginBean);
 
-
+        //crea la nuova sessione
+        startSession(profilo);
     }
 
 
 
     //metodo che crea una nuova istanza di UserSessionContext
-    public void startSession(/*param che rappresentano la sessione*/) {            //SARA' INVOCATA AL TERMINE DEL LOGIN
+    public void startSession(UtenteRegistrato profilo) {
         //se esiste una sessione, la termina
         if (session != null) {
             session.terminate();
         }
         //assegna a session il riferimento al nuovo oggetto UserSessionContext
-        session = new UserSessionContext(/*param che rappresentano la sessione*/);
+        session = new UserSessionContext(profilo);
     }
 
     //metodo che restituisce il riferimento all'istanza di UserSessionContext
