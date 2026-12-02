@@ -1,6 +1,5 @@
 package dao;
 
-import database.ConnectionFactory;
 import model.Credenziali;
 import model.FotografoProfessionista;
 import model.Tematica;
@@ -12,14 +11,9 @@ import java.sql.SQLException;
 import java.util.HashSet;
 import java.util.Set;
 
-public class FotografoProfessionistaDAO {
+public class FotografoProfessionistaDAO extends AbstractDAO {
 
-    private final ConnectionFactory connectionFactory;
-
-    //costruttore FotografoProfessionistaDAO
-    public FotografoProfessionistaDAO() {
-        this.connectionFactory = ConnectionFactory.getInstance();
-    }
+    //il compilatore genera un costruttore senza parametri che richiama implicitamente super()
 
     // metodo che restituisce un oggetto FotografoProfessionista, date le sue credenziali
     public FotografoProfessionista findByCredentials(Credenziali credenziali) throws SQLException {
@@ -36,7 +30,7 @@ public class FotografoProfessionistaDAO {
 
         //recupera connessione al db e prepara la query da eseguire
         //try-with-resources: al termine del blocco try, invoca la chiusura di statement && connection
-        try (Connection connection = connectionFactory.getConnection();
+        try (Connection connection = getConnection();
              CallableStatement statement = connection.prepareCall(sql)) {
 
             statement.setString(1, credenziali.getUsername());
@@ -75,10 +69,7 @@ public class FotografoProfessionistaDAO {
             }
         }
 
-        // restituisce un nuovo oggetto FotografoProfessionista, contenente:
-        // - attributi propri del fotografo professionista;
-        // - riferimento all'oggetto Credenziali composto da FotografoProfessionista;
-        // - set di tematiche trattate dal fotografo professionista.
+        // Ricostruisce il profilo del fotografo professionista a partire dai dati recuperati dal database.
         return new FotografoProfessionista(
                 nome,
                 cognome,

@@ -5,3 +5,7 @@
 
 DROP USER IF EXISTS PHOTOLEARN;
 CREATE USER 'PHOTOLEARN' IDENTIFIED BY 'PHOTOLEARN';
+GRANT EXECUTE ON procedure `PhoToLearn`.`CercaCredenziali` TO 'PHOTOLEARN';
+GRANT EXECUTE ON procedure `PhoToLearn`.`CercaFotografoAmatoriale` TO 'PHOTOLEARN';
+GRANT EXECUTE ON procedure `PhoToLearn`.`CercaProfessionistiConNotificheAttive` TO 'PHOTOLEARN';
+GRANT EXECUTE ON procedure `PhoToLearn`.`CercaFotografoProfessionista` TO 'PHOTOLEARN';

@@ -5,23 +5,48 @@ import java.util.List;
 //classe con responsabilità di stampa sul terminale
 public class OutputPrinter {
 
+
     public void printHeader(String title) {
         System.out.println("\n========================================");
         System.out.println("  " + title.toUpperCase());
         System.out.println("========================================");
     }
 
+
     public void printInfo(String message) {
         System.out.println("[INFO] " + message);
     }
+
+
+    public void printSuccess(String message) {
+        System.out.println("[OK] " + message);
+    }
+
 
     public void printError(String message) {
         System.out.println("[ERROR] " + message);
     }
 
+
+    public void printException(String message, Throwable ex) {
+        String errorMsg;
+
+        if (ex.getCause() != null) {
+            //se esiste un'eccezione annidata all'interno di quella ricevuta, recupera il messaggio dell'eccezione interna
+            errorMsg = ex.getCause().getMessage();
+        } else {
+            //altrimenti, recupera il messaggio dell'eccezione ricevuta
+            errorMsg = ex.getMessage();
+        }
+
+        System.out.println("[ERRORE] " + message + errorMsg);
+    }
+
+
     public void printPrompt(String prompt) {
         System.out.print(prompt);
     }
+
 
     public void printMenu(String title, List<String> options) {
         //se title non è null && title non è vuoto, stampa title
@@ -36,6 +61,4 @@ public class OutputPrinter {
             System.out.println((i + 1) + ". " + options.get(i));
         }
     }
-
-
 }

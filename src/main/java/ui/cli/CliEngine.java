@@ -72,7 +72,6 @@ public class CliEngine {
                 currentView.stop();
                 //assegna a currentView il riferimento a una nuova istanza di AuthenticationCli
                 currentView = new AuthenticationCliView();
-                //passa alla successiva iterazione del while(.)
                 continue;
             }
 

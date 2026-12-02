@@ -1,6 +1,5 @@
 package dao;
 
-import database.ConnectionFactory;
 import model.UtenteRegistrato;
 
 import java.sql.CallableStatement;
@@ -10,14 +9,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class UtenteRegistratoDAO {
+public class UtenteRegistratoDAO extends AbstractDAO {
 
-    private final ConnectionFactory connectionFactory;
-
-    //costruttore UtenteRegistratoDAO
-    public UtenteRegistratoDAO() {
-        this.connectionFactory = ConnectionFactory.getInstance();
-    }
+    //il compilatore genera un costruttore senza parametri che richiama implicitamente super()
 
     // Recupera gli utenti registrati per i quali un fotografo amatoriale ha attivato le notifiche
     public List<UtenteRegistrato> findProfessionistiConNotificheAttive(String emailAmatoriale) throws SQLException {
@@ -28,7 +22,7 @@ public class UtenteRegistratoDAO {
 
         //recupera connessione al db e prepara la query da eseguire
         //try-with-resources: al termine del blocco try, invoca la chiusura di statement && connection
-        try (Connection connection = connectionFactory.getConnection();
+        try (Connection connection = getConnection();
              CallableStatement statement = connection.prepareCall(sql)) {
 
             statement.setString(1, emailAmatoriale);

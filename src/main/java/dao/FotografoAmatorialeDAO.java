@@ -1,6 +1,5 @@
 package dao;
 
-import database.ConnectionFactory;
 import model.Credenziali;
 import model.FotografoAmatoriale;
 import model.UtenteRegistrato;
@@ -11,14 +10,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
-public class FotografoAmatorialeDAO {
+public class FotografoAmatorialeDAO extends AbstractDAO {
 
-    private final ConnectionFactory connectionFactory;
-
-    //costruttore FotografoAmatorialeDAO
-    public FotografoAmatorialeDAO() {
-        this.connectionFactory = ConnectionFactory.getInstance();
-    }
+    //il compilatore genera un costruttore senza parametri che richiama implicitamente super()
 
     // metodo che restituisce un oggetto FotografoAmatoriale, date le sue credenziali
     public FotografoAmatoriale findByCredentials(Credenziali credenziali) throws SQLException {
@@ -32,7 +26,7 @@ public class FotografoAmatorialeDAO {
 
         //recupera connessione al db e prepara la query da eseguire
         //try-with-resources: al termine del blocco try, invoca la chiusura di statement && connection
-        try (Connection connection = connectionFactory.getConnection();
+        try (Connection connection = getConnection();
              CallableStatement statement = connection.prepareCall(sql)) {
 
             statement.setString(1, credenziali.getUsername());
@@ -61,10 +55,7 @@ public class FotografoAmatorialeDAO {
         List<UtenteRegistrato> listaProfessionisti =
                 utenteRegistratoDAO.findProfessionistiConNotificheAttive(email);
 
-        // restituisce un nuovo oggetto FotografoAmatoriale, contenente:
-        // - attributi propri del fotografo amatoriale;
-        // - riferimento all'oggetto Credenziali composto da FotografoAmatoriale;
-        // - lista di riferimenti agli oggetti UtenteRegistrato rispetto ai quali il FotografoAmatoriale possiede notifiche attive.
+        // Ricostruisce il profilo del fotografo amatoriale a partire dai dati recuperati dal database.
         return new FotografoAmatoriale(
                 nome,
                 cognome,

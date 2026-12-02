@@ -1,6 +1,5 @@
 package dao;
 
-import database.ConnectionFactory;
 import model.Credenziali;
 import model.Ruolo;
 
@@ -9,14 +8,9 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-public class CredenzialiDAO {
+public class CredenzialiDAO extends AbstractDAO {
 
-    private ConnectionFactory connectionFactory;
-
-    //costruttore CredenzialiDAO
-    public CredenzialiDAO() {
-        this.connectionFactory = ConnectionFactory.getInstance();
-    }
+    //il compilatore genera un costruttore senza parametri che richiama implicitamente super()
 
     //metodo che restituisce un oggetto Credenziali, dato un nomeUtente
     public Credenziali findByUsername(String nomeUtente) throws SQLException {
@@ -25,7 +19,7 @@ public class CredenzialiDAO {
 
         //recupera connessione al db e prepara la query da eseguire
         //try-with-resources: al termine del blocco try, invoca la chiusura di statement && connection
-        try (Connection connection = connectionFactory.getConnection();
+        try (Connection connection = getConnection();
              CallableStatement statement = connection.prepareCall(sql)) {
 
             statement.setString(1, nomeUtente);
