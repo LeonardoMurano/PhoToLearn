@@ -2,7 +2,11 @@ package ui.cli.cliView;
 
 import Controller.session.SessionController;
 import bean.LoginBean;
+import bean.RegistrazioneBean;
+import exception.InvalidInputException;
+import model.Ruolo;
 
+import java.time.LocalDate;
 import java.util.List;
 
 
@@ -39,11 +43,13 @@ public class AuthenticationCliView extends AbstractCliView {
 
     private CliView login() {
 
+        printer.printSubheading("LOGIN");
+
         //richiede in input username e password
         String username = reader.readString("Inserire il proprio nome utente: ");
         String password = reader.readString("Inserire la propria password: ");
 
-        //incapsula (username; password) in LoginBean
+        //costruzione LoginBean
         LoginBean loginBean = new LoginBean(username, password);
 
         try {
@@ -62,7 +68,49 @@ public class AuthenticationCliView extends AbstractCliView {
 
 
     private CliView register() {
-        //STUB
-        return this;
+        //IMPLEMENTAZIONE STUB: da completare
+
+        printer.printSubheading("REGISTRAZIONE");
+
+        // Selezione del ruolo con cui l'utente vuole registrarsi
+        printer.printMenu(null, List.of("Fotografo amatoriale", "Fotografo professionista");
+        int roleSelected = reader.readInt("Selezionare il proprio ruolo: ", 1, 2);
+
+        Ruolo ruolo = switch (roleSelected) {
+            case 1 -> Ruolo.FOTOGRAFOAMATORIALE;
+            case 2 -> Ruolo.FOTOGRAFOPROFESSIONISTA;
+            default -> throw new InvalidInputException("Ruolo non valido");
+        };
+
+        // Acquisizione dei dati dell'utente
+        String username = reader.readString("Inserire il nome utente: ");
+        String password = reader.readString("Inserire la password: ");
+        String nome = reader.readString("Inserire il nome: ");
+        String cognome = reader.readString("Inserire il cognome: ");
+        String email = reader.readEmail("Inserire l'email: ");
+        LocalDate dataNascita = reader.readDate("Inserire la data di nascita (gg/MM/aaaa): ");
+
+        // costruzione RegistrazioneBean
+        RegistrazioneBean registrazioneBean = new RegistrazioneBean(
+                ruolo,
+                username,
+                password,
+                nome,
+                cognome,
+                email,
+                dataNascita);
+
+        try {
+            //invoca l'esecuzione della registrazione
+            sessionController.registrazione(registrazioneBean);
+
+
+            // stampa messaggio di successo
+            return this; // torna al menu di autenticazione
+
+        } catch (Exception ex) {
+            printer.printException("Errore nella registrazione: ", ex);
+            return this;
+        }
     }
 }

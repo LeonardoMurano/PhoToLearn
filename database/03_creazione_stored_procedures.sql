@@ -85,3 +85,51 @@ BEGIN
 END //
 
 DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- stored procedure VerificaEsistenzaUsername
+-- -----------------------------------------------------
+-- restituisce TRUE se esiste istanza di Credenziali con Credenziali.Username == p_username, FALSE altrimenti
+DELIMITER //
+
+CREATE PROCEDURE VerificaEsistenzaUsername(
+    IN p_Username VARCHAR(50),
+    OUT p_Esistente BOOLEAN
+)
+BEGIN
+    SET p_Esistente = EXISTS (
+        SELECT 1
+        FROM Credenziali
+        WHERE Username = p_Username
+    );
+END //
+
+DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- stored procedure VerificaEsistenzaEmail
+-- -----------------------------------------------------
+-- restituisce TRUE se esiste istanza di FotografoAmatoriale||FotografoProfessionista con email == p_email, FALSE altrimenti
+DELIMITER //
+
+CREATE PROCEDURE VerificaEsistenzaEmail(
+    IN p_Email VARCHAR(255),
+    OUT p_Esistente BOOLEAN
+)
+BEGIN
+    SET p_Esistente = EXISTS (
+        SELECT 1
+        FROM FotografoAmatoriale
+        WHERE Email = p_Email
+
+        UNION ALL
+
+        SELECT 1
+        FROM FotografoProfessionista
+        WHERE Email = p_Email
+    );
+END //
+
+DELIMITER ;

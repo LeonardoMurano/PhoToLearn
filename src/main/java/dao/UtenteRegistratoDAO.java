@@ -2,10 +2,7 @@ package dao;
 
 import model.UtenteRegistrato;
 
-import java.sql.CallableStatement;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -48,5 +45,27 @@ public class UtenteRegistratoDAO extends AbstractDAO {
 
         //restituisci listaUtenti (eventualmente vuota, se il resultSet non contiene ennuple)
         return listaUtenti;
+    }
+
+
+    //metodo che verifica l'esistenza di un'entity serializzata con una determinata email
+    public boolean existsByEmail(String email) throws SQLException {
+
+        String query = "{CALL VerificaEsistenzaEmail(?, ?)}";
+
+        //recupera connessione al db e prepara la query da eseguire
+        //try-with-resources: al termine del blocco try, invoca la chiusura di statement && connection
+        try (Connection connection = getConnection();
+             CallableStatement statement = connection.prepareCall(query)) {
+
+            statement.setString(1, email);
+            statement.registerOutParameter(2, Types.BOOLEAN);
+
+            //esegue la query (viene ritornato un booleano invece che un ResultSet)
+            statement.execute();
+
+            //ritorna TRUE se esiste entity serializzata con email specificata, FALSE altrimenti
+            return statement.getBoolean(2);
+        }
     }
 }

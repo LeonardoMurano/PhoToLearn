@@ -1,6 +1,7 @@
 package Controller.session;
 
 import bean.LoginBean;
+import bean.RegistrazioneBean;
 import context.UserSessionContext;
 import model.UtenteRegistrato;
 
@@ -23,6 +24,16 @@ public class SessionController {
         //autentica l'utente e recupera il suo profilo
         LoginController loginController = new LoginController();
         UtenteRegistrato profilo = loginController.login(loginBean);
+
+        //crea la nuova sessione
+        startSession(profilo);
+    }
+
+    //metodo che coordina la creazione di un nuovo profilo, al termine della quale crea una nuova sessione
+    public void registrazione(RegistrazioneBean registrazioneBean) throws SQLException {
+        //crea un nuovo profilo utente
+        RegistrazioneController registrazioneController = new RegistrazioneController();
+        UtenteRegistrato profilo = registrazioneController.registrazione(registrazioneBean);
 
         //crea la nuova sessione
         startSession(profilo);

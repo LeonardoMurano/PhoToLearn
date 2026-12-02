@@ -3,10 +3,7 @@ package dao;
 import model.Credenziali;
 import model.Ruolo;
 
-import java.sql.CallableStatement;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 
 public class CredenzialiDAO extends AbstractDAO {
 
@@ -40,6 +37,28 @@ public class CredenzialiDAO extends AbstractDAO {
                 //altrimenti, restituisci null
                 return null;
             }
+        }
+    }
+
+
+    //metodo che verifica l'esistenza di un'entity serializzata con un determinato username
+    public boolean existsByUsername(String username) throws SQLException {
+
+        String query = "{CALL VerificaEsistenzaUsername(?, ?)}";
+
+        //recupera connessione al db e prepara la query da eseguire
+        //try-with-resources: al termine del blocco try, invoca la chiusura di statement && connection
+        try (Connection connection = getConnection();
+             CallableStatement statement = connection.prepareCall(query)) {
+
+            statement.setString(1, username);
+            statement.registerOutParameter(2, Types.BOOLEAN);
+
+            //esegue la query (viene ritornato un booleano invece che un ResultSet)
+            statement.execute();
+
+            //ritorna TRUE se esiste entity serializzata con username specificato, FALSE altrimenti
+            return statement.getBoolean(2);
         }
     }
 }

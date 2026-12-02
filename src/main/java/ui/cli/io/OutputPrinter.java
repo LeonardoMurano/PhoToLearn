@@ -13,6 +13,11 @@ public class OutputPrinter {
     }
 
 
+    public void printSubheading(String title) {
+        System.out.println("\n------ " + title.toUpperCase() + " ------");
+    }
+
+
     public void printInfo(String message) {
         System.out.println("[INFO] " + message);
     }
