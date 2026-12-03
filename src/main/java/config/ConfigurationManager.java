@@ -10,7 +10,7 @@ import java.util.Properties;
  * 1-caricamento in memoria principale delle proprietà di configurazione del sistema
  * 2-mantenimento delle proprietà di configurazione del sistema
  * -----
- * la classe è singleton: le proprietà contenute in config.properties
+ * la classe è singleton: le proprietà contenute in config.example.properties
  * sono condivise da tutte le classi del software.
  */
 public class ConfigurationManager {
@@ -79,7 +79,9 @@ public class ConfigurationManager {
         return valore.trim();
     }
 
+
     //getter della tipologia di GUI da utilizzare
+
     public TipologiaGUI getTipologiaGUI() {
 
         String valoreTipologiaGUI = getProprieta("TIPOLOGIA_GUI");
@@ -98,18 +100,44 @@ public class ConfigurationManager {
         }
     }
 
-    //getter dell'URL di connessione al database
+
+    //getter proprietà del db
+
     public String getConnectionURL() {
         return getProprieta("CONNECTION_URL");
     }
 
-    //getter dello username dell'utente MySQL
     public String getDBUser() {
         return getProprieta("DB_USER");
     }
 
-    //getter della password dell'utente MySQL
     public String getDBPassword() {
         return getProprieta("DB_PASS");
+    }
+
+
+    //getter proprietà utilizzate dal servizio esterno Jakarta Mail
+
+    public String getMailSMTPHost() {
+        return getProprieta("MAIL_SMTP_HOST");
+    }
+
+    public int getMailSMTPPort() {
+        try {
+            return Integer.parseInt(getProprieta("MAIL_SMTP_PORT"));
+        } catch (NumberFormatException ex) {
+            throw new ConfigurationException(
+                    "Porta SMTP non valida",
+                    ex
+            );
+        }
+    }
+
+    public String getMailSMTPUsername() {
+        return getProprieta("MAIL_SMTP_USERNAME");
+    }
+
+    public String getMailSMTPPassword() {
+        return getProprieta("MAIL_SMTP_PASSWORD");
     }
 }

@@ -1,6 +1,6 @@
 package context;
 
-import Controller.session.SessionController;
+import controller.session.SessionController;
 
 //classe con responsabilità di rappresentazione delle componenti condivise del sistema
 //le componenti rappresentate da ApplicationContext hanno ciclo di vita uguale all'esecuzione dell'applicazione

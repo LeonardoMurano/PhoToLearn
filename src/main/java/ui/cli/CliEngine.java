@@ -1,6 +1,6 @@
 package ui.cli;
 
-import Controller.session.SessionController;
+import controller.session.SessionController;
 import context.UserSessionContext;
 import ui.cli.cliView.AuthenticationCliView;
 import ui.cli.cliView.CliView;

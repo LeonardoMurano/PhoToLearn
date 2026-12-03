@@ -1,5 +1,6 @@
 package model;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -16,7 +17,7 @@ public class FotografoProfessionista extends UtenteRegistrato{
             String nome,
             String cognome,
             String email,
-            String dataNascita,
+            LocalDate dataNascita,
             Credenziali credenziali,
             String descrizioneProfilo,
             Set<Tematica> tematiche) {
@@ -27,4 +28,21 @@ public class FotografoProfessionista extends UtenteRegistrato{
         this.tematiche = new HashSet<>(tematiche);
         this.fotografie = new ArrayList<>();
     }
+
+    public FotografoProfessionista(
+            String nome,
+            String cognome,
+            String email,
+            LocalDate dataNascita,
+            String username,
+            String password,
+            Ruolo ruolo){
+
+        super(nome, cognome, email, dataNascita, username, password, ruolo);
+        this.descrizioneProfilo = null;
+        this.tematiche = new HashSet<>();
+        this.fotografie = new ArrayList<>();
+    }
+
+    //DA AGGIUNGERE CONTROLLI SINTATTICI
 }

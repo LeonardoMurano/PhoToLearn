@@ -1,6 +1,6 @@
 package ui.cli.cliView;
 
-import Controller.session.SessionController;
+import controller.session.SessionController;
 import bean.LoginBean;
 import bean.RegistrazioneBean;
 import exception.InvalidInputException;
@@ -73,7 +73,7 @@ public class AuthenticationCliView extends AbstractCliView {
         printer.printSubheading("REGISTRAZIONE");
 
         // Selezione del ruolo con cui l'utente vuole registrarsi
-        printer.printMenu(null, List.of("Fotografo amatoriale", "Fotografo professionista");
+        printer.printMenu(null, List.of("Fotografo amatoriale", "Fotografo professionista"));
         int roleSelected = reader.readInt("Selezionare il proprio ruolo: ", 1, 2);
 
         Ruolo ruolo = switch (roleSelected) {
@@ -87,7 +87,7 @@ public class AuthenticationCliView extends AbstractCliView {
         String password = reader.readString("Inserire la password: ");
         String nome = reader.readString("Inserire il nome: ");
         String cognome = reader.readString("Inserire il cognome: ");
-        String email = reader.readEmail("Inserire l'email: ");
+        String email = reader.readString("Inserire l'email: ");
         LocalDate dataNascita = reader.readDate("Inserire la data di nascita (gg/MM/aaaa): ");
 
         // costruzione RegistrazioneBean

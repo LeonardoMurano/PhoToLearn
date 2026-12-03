@@ -1,5 +1,5 @@
 -- *****************************************************
--- DB PhoToLearn: 03_creazione_stored_procedures
+-- DB PhoToLearn: 02_creazione_stored_procedures
 -- *****************************************************
 
 
@@ -54,6 +54,7 @@ BEGIN
         fp.Nome,
         fp.Cognome,
         fp.Email
+        fp.DataNascita
     FROM ConNotificheAttive cna
       INNER JOIN FotografoProfessionista fp
         ON cna.FotografoProfessionista = fp.Email

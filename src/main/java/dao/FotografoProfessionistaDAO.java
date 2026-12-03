@@ -8,6 +8,7 @@ import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -23,7 +24,7 @@ public class FotografoProfessionistaDAO extends AbstractDAO {
         String nome;
         String cognome;
         String email;
-        String dataNascita;
+        LocalDate dataNascita;
         String descrizioneProfilo;
 
         Set<Tematica> tematiche = new HashSet<>(); /* l'utilizzo di Set impedisce strutturalmente che una tematica si ripeta più volte */
@@ -48,7 +49,7 @@ public class FotografoProfessionistaDAO extends AbstractDAO {
                 nome = resultSet.getString("Nome");
                 cognome = resultSet.getString("Cognome");
                 email = resultSet.getString("Email");
-                dataNascita = resultSet.getString("DataNascita");
+                dataNascita = resultSet.getObject("DataNascita", LocalDate.class);
                 descrizioneProfilo = resultSet.getString("DescrizioneProfilo");
 
                 //memorizza i valori dell'attributo NomeTematica, diversi in ogni ennupla del resultSet

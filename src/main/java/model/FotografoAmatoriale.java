@@ -1,5 +1,6 @@
 package model;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,7 +13,7 @@ public class FotografoAmatoriale extends UtenteRegistrato{
             String nome,
             String cognome,
             String email,
-            String dataNascita,
+            LocalDate dataNascita,
             Credenziali credenziali
     ) {
         super(nome, cognome, email, dataNascita, credenziali);
@@ -24,11 +25,27 @@ public class FotografoAmatoriale extends UtenteRegistrato{
             String nome,
             String cognome,
             String email,
-            String dataNascita,
+            LocalDate dataNascita,
             Credenziali credenziali,
             List<UtenteRegistrato> listaFotProNotificheAttive) {
 
         super(nome, cognome, email, dataNascita, credenziali);
         this.listaFotProNotificheAttive = new ArrayList<>(listaFotProNotificheAttive);
     }
+
+    //costruttore FotografoAmatoriale con listaFotProNotificheAttive vuota && Credenziali costruita al proprio interno
+    public FotografoAmatoriale(
+            String nome,
+            String cognome,
+            String email,
+            LocalDate dataNascita,
+            String username,
+            String password,
+            Ruolo ruolo){
+
+        super(nome, cognome, email, dataNascita, username, password, ruolo);
+        this.listaFotProNotificheAttive = new ArrayList<>();     /* inizializza listaFotProNotificheAttive vuota */
+    }
+
+    //DA AGGIUNGERE CONTROLLI SINTATTICI
 }

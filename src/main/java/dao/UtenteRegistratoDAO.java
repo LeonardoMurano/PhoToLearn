@@ -3,6 +3,7 @@ package dao;
 import model.UtenteRegistrato;
 
 import java.sql.*;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,7 +37,8 @@ public class UtenteRegistratoDAO extends AbstractDAO {
                             new UtenteRegistrato(
                                     resultSet.getString("Nome"),
                                     resultSet.getString("Cognome"),
-                                    resultSet.getString("Email")
+                                    resultSet.getString("Email"),
+                                    resultSet.getObject("DataNascita", LocalDate.class)
                             )
                     );
                 }

@@ -8,6 +8,7 @@ import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.List;
 
 public class FotografoAmatorialeDAO extends AbstractDAO {
@@ -22,7 +23,7 @@ public class FotografoAmatorialeDAO extends AbstractDAO {
         String nome;
         String cognome;
         String email;
-        String dataNascita;
+        LocalDate dataNascita;
 
         //recupera connessione al db e prepara la query da eseguire
         //try-with-resources: al termine del blocco try, invoca la chiusura di statement && connection
@@ -44,7 +45,7 @@ public class FotografoAmatorialeDAO extends AbstractDAO {
                 nome = resultSet.getString("Nome");
                 cognome = resultSet.getString("Cognome");
                 email = resultSet.getString("Email");
-                dataNascita = resultSet.getString("DataNascita");
+                dataNascita = resultSet.getObject("DataNascita", LocalDate.class);
             }
         }
 
