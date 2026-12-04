@@ -10,7 +10,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 
-//view inerente operazioni di autenticazione (login, registrazione)
+//view inerente operazioni di autenticazione (login, iniziaRegistrazione)
 public class AuthenticationCliView extends AbstractCliView {
 
     private SessionController sessionController;
@@ -101,16 +101,18 @@ public class AuthenticationCliView extends AbstractCliView {
                 dataNascita);
 
         try {
-            //invoca l'esecuzione della registrazione
-            sessionController.registrazione(registrazioneBean);
-
-
-            // stampa messaggio di successo
-            return this; // torna al menu di autenticazione
-
+            //invoca l'esecuzione di iniziaRegistrazione
+            sessionController.iniziaRegistrazione(registrazioneBean);
         } catch (Exception ex) {
-            printer.printException("Errore nella registrazione: ", ex);
+            printer.printException("Errore nella iniziaRegistrazione: ", ex);
             return this;
         }
+
+        // Acquisizione token
+        printer.printSuccess("E' stato inviato un codice di verifica all'indirizzo email: " + email);
+        String token = reader.readString("Inserire il token: ");
+
+        //BEAN, INVOCA CONTROLLER, ...
+
     }
 }

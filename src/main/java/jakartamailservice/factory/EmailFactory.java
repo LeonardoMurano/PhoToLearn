@@ -2,7 +2,7 @@ package jakartamailservice.factory;
 
 import config.ConfigurationManager;
 import jakartamailservice.builder.CorpoEmailBuilder;
-import model.Email;
+import bean.EmailBean;
 
 /** Classe con responsabilità di costruzione di nuovi oggetti Email:
  * applicazione del pattern singleton - può esistere al più una istanza di EmailFactory
@@ -31,7 +31,7 @@ public class EmailFactory {
     }
 
 
-    public Email creaEmailVerifica(String destinatario, String token) {
+    public EmailBean creaEmailVerifica(String destinatario, String token) {
 
         String oggetto = "Verifica del tuo indirizzo email - PhoToLearn";
 
@@ -41,6 +41,6 @@ public class EmailFactory {
                 .aggiungiConclusione()
                 .costruisci();
 
-        return new Email(mittente, destinatario, oggetto, corpo);
+        return new EmailBean(mittente, destinatario, oggetto, corpo);
     }
 }

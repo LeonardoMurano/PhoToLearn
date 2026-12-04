@@ -2,16 +2,25 @@ package controller.session;
 
 import bean.LoginBean;
 import bean.RegistrazioneBean;
+import boundary.EmailBoundary;
 import context.UserSessionContext;
 import model.UtenteRegistrato;
 
 import java.sql.SQLException;
 
-//controller applicativo degli eventi di sessione: login, logout, registrazione
+//controller applicativo degli eventi di sessione: login, logout, iniziaRegistrazione
 public class SessionController {
 
-    //riferimento a oggetto istanza di UserSessionContext
+    //riferimento a istanza di UserSessionContext
     private UserSessionContext session;
+    //riferimento a istanza concreta di EmailBoundary
+    private final EmailBoundary emailBoundary;
+    //riferimento a istanza di registrazioneController (riassegnato a ogni nuova Registrazione)
+    private RegistrazioneController registrazioneController;
+
+    public SessionController(EmailBoundary emailBoundary) {
+        this.emailBoundary = emailBoundary;
+    }
 
 
     //metodo che verifica se un utente è autenticato
@@ -29,14 +38,14 @@ public class SessionController {
         startSession(profilo);
     }
 
-    //metodo che coordina la creazione di un nuovo profilo, al termine della quale crea una nuova sessione
-    public void registrazione(RegistrazioneBean registrazioneBean) throws SQLException {
-        //crea un nuovo profilo utente
-        RegistrazioneController registrazioneController = new RegistrazioneController();
-        UtenteRegistrato profilo = registrazioneController.registrazione(registrazioneBean);
+    //metodo che coordina la creazione di un nuovo profilo
+    public void iniziaRegistrazione(RegistrazioneBean registrazioneBean) throws SQLException {
 
-        //crea la nuova sessione
-        startSession(profilo);
+        //riassegnazione del riferimento RegistrazioneController
+        registrazioneController = new RegistrazioneController(emailBoundary);
+        //invoca la creazione di un nuovo profilo
+        registrazioneController.iniziaRegistrazione(registrazioneBean);
+
     }
 
 

@@ -53,7 +53,7 @@ BEGIN
     SELECT
         fp.Nome,
         fp.Cognome,
-        fp.Email
+        fp.Email,
         fp.DataNascita
     FROM ConNotificheAttive cna
       INNER JOIN FotografoProfessionista fp

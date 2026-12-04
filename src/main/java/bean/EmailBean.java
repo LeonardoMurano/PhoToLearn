@@ -1,14 +1,14 @@
-package model;
+package bean;
 
-public class Email {
+public class EmailBean {
 
     private final String mittente;
     private final String destinatario;
     private final String oggetto;
     private final String corpo;
 
-    public Email(String mittente, String destinatario,
-                 String oggetto, String corpo) {
+    public EmailBean(String mittente, String destinatario,
+                     String oggetto, String corpo) {
 
         this.mittente = mittente;
         this.destinatario = destinatario;

@@ -1,8 +1,9 @@
-package controller.servizioPostaElettronica;
+package jakartamailservice;
 
+import boundary.EmailBoundary;
 import config.ConfigurationManager;
 import exception.EmailSendingException;
-import model.Email;
+import bean.EmailBean;
 
 import jakarta.mail.Authenticator;
 import jakarta.mail.Message;
@@ -16,13 +17,13 @@ import jakarta.mail.internet.MimeMessage;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
-public class InvioEmailController {
+public class JakartaMailEmailBoundary  implements EmailBoundary {
     private final String mittente;
     private final Session session;
 
 
     //costruttore InvioEmailController
-    public InvioEmailController() {
+    public JakartaMailEmailBoundary() {
 
         //recupera l'unica istanza di ConfigurationManager
         ConfigurationManager configurationManager =
@@ -71,7 +72,7 @@ public class InvioEmailController {
 
 
     // Metodo privato che si occupa della trasmissione effettiva.
-    public void trasmettiEmail(Email email) {
+    public void trasmettiEmail(EmailBean email) {
 
         try {
 
