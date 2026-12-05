@@ -61,4 +61,26 @@ public class CredenzialiDAO extends AbstractDAO {
             return statement.getBoolean(2);
         }
     }
+
+
+    /** Metodo che serializza un oggetto Credenziali utilizzando una connessione esistente.
+     * La connessione è gestita dal DAO chiamante.
+     * Visibilità package-private (nessun modificatore): il metodo può essere invocato solo da classi dello stesso package
+     */
+    void registra(Credenziali credenziali, Connection connection)
+            throws SQLException {
+
+        String sql = "{CALL RegistraCredenziali(?, ?, ?)}";
+
+        //prepara la query da eseguire
+        //try-with-resources: al termine del blocco try, invoca la chiusura di statement
+        try (CallableStatement statement = connection.prepareCall(sql)) {
+
+            statement.setString(1, credenziali.getUsername());
+            statement.setString(2, credenziali.getPassword());
+            statement.setString(3, credenziali.getRuolo().name());
+
+            statement.execute();
+        }
+    }
 }

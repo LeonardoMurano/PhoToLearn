@@ -2,9 +2,13 @@ package controller.session;
 
 import bean.EmailBean;
 import bean.RegistrazioneBean;
+import bean.TokenBean;
 import boundary.EmailBoundary;
 import dao.CredenzialiDAO;
+import dao.FotografoAmatorialeDAO;
+import dao.FotografoProfessionistaDAO;
 import dao.UtenteRegistratoDAO;
+import exception.EmailSendingException;
 import exception.InvalidInputException;
 import jakartamailservice.factory.EmailFactory;
 import model.*;
@@ -23,6 +27,7 @@ public class RegistrazioneController {
     private String tokenGenerato;                                               /* riferimento alla stringa che rappresenta il token generato */
     private Instant scadenzaToken;                                              /* riferimento alla stringa che rappresenta l'orario di scadenza del token */
     private static final Duration DURATA_TOKEN = Duration.ofMinutes(5);         /* riferimento oggetto che rappresenta una durata di 5 minuti */
+    private UtenteRegistrato nuovoProfilo;                                      /* riferimento oggetto rappresentante il profilo del nuovo utente registrato */
 
     public RegistrazioneController(EmailBoundary emailBoundary) {
         this.emailBoundary = emailBoundary;
@@ -48,7 +53,6 @@ public class RegistrazioneController {
 
         //costruisce oggetto FotografoProfessionista o FotografoAmatoriale, in base al ruolo scelto
         //alla creazione, vengono eseguiti controlli di sintassi sugli attributi del loro stato
-        UtenteRegistrato nuovoProfilo;
         switch (ruolo) {
             case FOTOGRAFOAMATORIALE -> {
                 nuovoProfilo = new FotografoAmatoriale(
@@ -81,7 +85,7 @@ public class RegistrazioneController {
         //genera token pseudocasuale
         tokenGenerato = generaTokenVerificaEmail();
 
-        //costruisci nuova email contenente il token pseudocasuale generato
+        //costruisci e invia nuova email contenente il token pseudocasuale generato
         inviaEmailVerifica(nuovoProfilo, tokenGenerato);
 
         //imposta l'orario al quale il token scade
@@ -117,6 +121,80 @@ public class RegistrazioneController {
     private void inviaEmailVerifica(UtenteRegistrato nuovoProfilo, String token) {
 
         EmailBean email = EmailFactory.getInstance().creaEmailVerifica(nuovoProfilo.getEmail(), token);
+
+        emailBoundary.trasmettiEmail(email);
+    }
+
+
+    public UtenteRegistrato concludiRegistrazione(TokenBean tokenBean) throws SQLException {
+
+        // Verifica che esista una registrazione in corso
+        if (nuovoProfilo == null || tokenGenerato == null || scadenzaToken == null) {
+            throw new IllegalStateException("Nessuna registrazione in corso");
+        }
+
+        // Verifica esistenza riferimento valido a TokenBean
+        if (tokenBean == null) {
+            throw new InvalidInputException("Token mancante");
+        }
+
+        // Convalida del token inserito
+        convalidaToken(tokenBean.getToken());
+
+        // Serializzazione del profilo del nuovo utente registrato
+        serializzaProfilo(nuovoProfilo);
+
+        try {
+            // Costruisci e invia email di conferma registrazione completata con successo
+            inviaEmailConfermaRegistrazione(nuovoProfilo);
+        } catch (EmailSendingException ignored) {
+            // la registrazione è comunque conclusa con successo: l'eccezione viene ignorata
+        }
+
+        // Restituisce riferimento al profilo del nuovo utente registrato al sistema
+        return nuovoProfilo;
+    }
+
+
+    private void convalidaToken(String tokenInserito) {
+
+        // Esegui controlli sintattici sul contenuto di tokenInserito
+        if (tokenInserito == null || tokenInserito.isBlank()) {
+            throw new InvalidInputException("Token mancante");
+        }
+
+        // Verifica che il token non sia scaduto
+        if (!Instant.now().isBefore(scadenzaToken)) {
+            throw new InvalidInputException("Il codice di verifica è scaduto");
+        }
+
+        // Verifica la corrispondenza tra tokenInserito e tokenGenerato
+        if (!tokenGenerato.equals(tokenInserito)) {
+            throw new InvalidInputException("Il codice di verifica inserito è errato");
+        }
+    }
+
+
+    private void serializzaProfilo(UtenteRegistrato profilo) throws SQLException {
+
+        if (profilo instanceof FotografoAmatoriale fotografoAmatoriale) {
+            //serializzazione nuovo profilo di FotografoAmatoriale
+            FotografoAmatorialeDAO fotografoAmatorialeDAO = new FotografoAmatorialeDAO();
+            fotografoAmatorialeDAO.registra(fotografoAmatoriale);
+
+        } else if (profilo instanceof FotografoProfessionista fotografoProfessionista) {
+            //serializzazione nuovo profilo di FotografoProfessionista
+            FotografoProfessionistaDAO fotografoProfessionistaDAO = new FotografoProfessionistaDAO();
+            fotografoProfessionistaDAO.registra(fotografoProfessionista);
+
+        } else {
+            throw new IllegalStateException("Tipologia di profilo non supportata");
+        }
+    }
+
+    private void inviaEmailConfermaRegistrazione(UtenteRegistrato nuovoProfilo) {
+
+        EmailBean email = EmailFactory.getInstance().creaEmailConfermaRegistrazione(nuovoProfilo.getEmail());
 
         emailBoundary.trasmettiEmail(email);
     }

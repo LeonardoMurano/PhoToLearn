@@ -44,5 +44,11 @@ public class FotografoProfessionista extends UtenteRegistrato{
         this.fotografie = new ArrayList<>();
     }
 
+
+    public String getDescrizioneProfilo() {
+        return descrizioneProfilo;
+    }
+
+
     //DA AGGIUNGERE CONTROLLI SINTATTICI
 }

@@ -2,6 +2,7 @@ package controller.session;
 
 import bean.LoginBean;
 import bean.RegistrazioneBean;
+import bean.TokenBean;
 import boundary.EmailBoundary;
 import context.UserSessionContext;
 import model.UtenteRegistrato;
@@ -28,26 +29,44 @@ public class SessionController {
         return session != null;
     }
 
-    //metodo che coordina la creazione di una nuova sessione
+
+    //metodo che coordina il login di un utente al sistema
     public void login(LoginBean loginBean) throws SQLException {
         //autentica l'utente e recupera il suo profilo
         LoginController loginController = new LoginController();
         UtenteRegistrato profilo = loginController.login(loginBean);
 
-        //crea la nuova sessione
+        //crea una nuova sessione utente
         startSession(profilo);
     }
 
-    //metodo che coordina la creazione di un nuovo profilo
+
+    //metodo che coordina la fase iniziale della procedura di registrazione di un nuovo utente nel sistema
     public void iniziaRegistrazione(RegistrazioneBean registrazioneBean) throws SQLException {
 
-        //riassegnazione del riferimento RegistrazioneController
+        //assegnazione del riferimento a un nuovo oggetto RegistrazioneController
         registrazioneController = new RegistrazioneController(emailBoundary);
         //invoca la creazione di un nuovo profilo
         registrazioneController.iniziaRegistrazione(registrazioneBean);
-
     }
 
+
+    //metodo che coordina la conclusione della procedura di registrazione di un nuovo utente nel sistema
+    public void concludiRegistrazione(TokenBean tokenBean) throws SQLException {
+
+        if (registrazioneController == null) {
+            throw new IllegalStateException("Nessuna registrazione in corso");
+        }
+
+        // conclude la registrazione
+        UtenteRegistrato profilo = registrazioneController.concludiRegistrazione(tokenBean);
+
+        //crea una nuova sessione utente
+        startSession(profilo);
+
+        //resetta il riferimento a registrazioneController
+        registrazioneController = null;
+    }
 
 
     //metodo che crea una nuova istanza di UserSessionContext

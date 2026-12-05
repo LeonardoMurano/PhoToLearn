@@ -44,7 +44,7 @@ DELIMITER ;
 -- -----------------------------------------------------
 -- stored procedure CercaProfessionistiConNotificheAttive
 -- -----------------------------------------------------
--- restituisce Nome, Cognome, Email di UtenteRegistrato tali da essere associati al FotografoAmatoriale in ConNotificheAttive,
+-- restituisce istanze di UtenteRegistrato tali da essere associati al FotografoAmatoriale in ConNotificheAttive,
 -- in funzione di FotografoAmatoriale.email
 DELIMITER //
 
@@ -102,7 +102,7 @@ BEGIN
     SET p_Esistente = EXISTS (
         SELECT 1
         FROM Credenziali
-        WHERE Username = p_Username
+        WHERE NomeUtente = p_Username
     );
 END //
 
@@ -130,6 +130,93 @@ BEGIN
         SELECT 1
         FROM FotografoProfessionista
         WHERE Email = p_Email
+    );
+END //
+
+DELIMITER ;
+
+
+
+DELIMITER //
+
+CREATE PROCEDURE RegistraCredenziali(
+    IN p_NomeUtente VARCHAR(20),
+    IN p_Password VARCHAR(255),
+    IN p_Ruolo VARCHAR(32)
+)
+BEGIN
+    INSERT INTO Credenziali (
+        NomeUtente,
+        Password,
+        Ruolo
+    )
+    VALUES (
+        p_NomeUtente,
+        p_Password,
+        p_Ruolo
+    );
+END //
+
+DELIMITER ;
+
+
+
+DELIMITER //
+
+CREATE PROCEDURE RegistraFotografoAmatoriale(
+    IN p_Email VARCHAR(254),
+    IN p_Nome VARCHAR(20),
+    IN p_Cognome VARCHAR(20),
+    IN p_DataNascita DATE,
+    IN p_NomeUtente VARCHAR(20)
+)
+BEGIN
+    INSERT INTO FotografoAmatoriale (
+        Email,
+        Nome,
+        Cognome,
+        DataNascita,
+        NomeUtente
+    )
+    VALUES (
+        p_Email,
+        p_Nome,
+        p_Cognome,
+        p_DataNascita,
+        p_NomeUtente
+    );
+END //
+
+DELIMITER ;
+
+
+
+DELIMITER //
+
+CREATE PROCEDURE RegistraFotografoProfessionista(
+    IN p_Email VARCHAR(254),
+    IN p_Nome VARCHAR(20),
+    IN p_Cognome VARCHAR(20),
+    IN p_DataNascita DATE,
+    IN p_DescrizioneProfilo VARCHAR(250),
+    IN p_NomeUtente VARCHAR(20)
+)
+BEGIN
+    INSERT INTO FotografoProfessionista (
+        Email,
+        Nome,
+        Cognome,
+        DataNascita,
+        DescrizioneProfilo,
+        NomeUtente
+    )
+    VALUES (
+        p_Email,
+        p_Nome,
+        p_Cognome,
+        p_DataNascita,
+        p_DescrizioneProfilo,
+        p_NomeUtente
     );
 END //
 

@@ -81,4 +81,55 @@ public class FotografoProfessionistaDAO extends AbstractDAO {
                 tematiche
         );
     }
+
+
+    // metodo che serializza un oggetto FotografoProfessionista rappresentante il profilo di un nuovo utente registrato al sistema
+    public void registra(FotografoProfessionista profilo) throws SQLException {
+
+        String sql = "{CALL RegistraFotografoProfessionista(?, ?, ?, ?, ?, ?)}";
+
+        CredenzialiDAO credenzialiDAO = new CredenzialiDAO();
+
+        //recupera connessione al db
+        //try-with-resources: al termine del blocco try, invoca la chiusura di connection
+        try (Connection connection = getConnection()) {
+
+            //imposta la proprietà di autocommit della connessione al db recuperata a false
+            connection.setAutoCommit(false);
+
+            try {
+                // 1 - serializzazione oggetto Credenziali (delegata a metodo di CredenzialiDAO)
+                credenzialiDAO.registra(profilo.getCredenziali(), connection);
+
+                // 2 - serializzazione oggetto FotografoProfessionista
+                try (CallableStatement statement = connection.prepareCall(sql)) {
+
+                    statement.setString(1, profilo.getEmail());
+                    statement.setString(2, profilo.getNome());
+                    statement.setString(3, profilo.getCognome());
+                    statement.setObject(4, profilo.getDataNascita());
+                    statement.setString(5, profilo.getDescrizioneProfilo());
+                    statement.setString(6, profilo.getCredenziali().getUsername());
+
+                    statement.execute();
+                }
+
+                // esegue il commit di entrambe le operazioni di serializzazione
+                connection.commit();
+
+            } catch (SQLException | RuntimeException ex) {
+
+                // Se la transazione non va a buon fine esegui il rollback
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackException) {
+                    // Se il rollback fallisce, associamo la nuova eccezione sollevata
+                    // all'eccezione originale ex come 'eccezione soppressa'
+                    ex.addSuppressed(rollbackException);
+                }
+
+                throw ex;
+            }
+        }
+    }
 }

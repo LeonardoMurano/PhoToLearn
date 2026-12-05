@@ -79,8 +79,23 @@ public class UtenteRegistrato {
         }
     }
 
+    public String getNome() {
+        return nome;
+    }
+
+    public String getCognome() {
+        return cognome;
+    }
 
     public String getEmail() {
         return email;
+    }
+
+    public LocalDate getDataNascita() {
+        return dataNascita;
+    }
+
+    public Credenziali getCredenziali() {
+        return credenziali;
     }
 }

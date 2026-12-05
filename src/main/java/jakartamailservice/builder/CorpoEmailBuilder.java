@@ -25,6 +25,14 @@ public class CorpoEmailBuilder {
         return this;
     }
 
+    public CorpoEmailBuilder aggiungiEsitoSuccesso(String operazione) {
+        corpo.append("Operazione di ")
+                .append(operazione)
+                .append(" completata con successo!")
+                .append("\n\n");
+        return this;
+    }
+
     public CorpoEmailBuilder aggiungiConclusione() {
         corpo.append("Se non hai richiesto quest'operazione, puoi ignorare questa email.");
         return this;

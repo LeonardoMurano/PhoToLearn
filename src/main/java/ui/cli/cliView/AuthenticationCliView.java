@@ -1,5 +1,6 @@
 package ui.cli.cliView;
 
+import bean.TokenBean;
 import controller.session.SessionController;
 import bean.LoginBean;
 import bean.RegistrazioneBean;
@@ -55,7 +56,7 @@ public class AuthenticationCliView extends AbstractCliView {
         try {
             //invoca l'esecuzione del login
             sessionController.login(loginBean);
-            printer.printSuccess("Login successful");
+            printer.printSuccess("Login completato con successo!");
             //restituisce DashboardCli
             return new DashboardCli();
         } catch (Exception ex) {
@@ -104,7 +105,9 @@ public class AuthenticationCliView extends AbstractCliView {
             //invoca l'esecuzione di iniziaRegistrazione
             sessionController.iniziaRegistrazione(registrazioneBean);
         } catch (Exception ex) {
-            printer.printException("Errore nella iniziaRegistrazione: ", ex);
+            //stampa a schermo messaggio di errore
+            printer.printException("Errore nella registrazione: ", ex);
+            //restituisce AuthenticationCliView, per consentire di tentare nuovamente la registrazione
             return this;
         }
 
@@ -112,7 +115,21 @@ public class AuthenticationCliView extends AbstractCliView {
         printer.printSuccess("E' stato inviato un codice di verifica all'indirizzo email: " + email);
         String token = reader.readString("Inserire il token: ");
 
-        //BEAN, INVOCA CONTROLLER, ...
+        //costruzione tokenBean
+        TokenBean tokenBean = new TokenBean(token);
+
+        try {
+            //invoca l'esecuzione di concludiRegistrazione
+            sessionController.concludiRegistrazione(tokenBean);
+            printer.printSuccess("Registrazione completata con successo!");
+            //restituisce DashboardCli
+            return new DashboardCli();
+        } catch (Exception ex) {
+            //stampa a schermo messaggio di errore
+            printer.printException("Errore nella registrazione: ", ex);
+            //restituisce AuthenticationCliView, per consentire di tentare nuovamente la registrazione
+            return this;
+        }
 
     }
 }

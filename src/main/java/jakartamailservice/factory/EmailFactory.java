@@ -43,4 +43,18 @@ public class EmailFactory {
 
         return new EmailBean(mittente, destinatario, oggetto, corpo);
     }
+
+
+    public EmailBean creaEmailConfermaRegistrazione(String destinatario) {
+
+        String oggetto = "Registrazione completata con successo - PhoToLearn";
+
+        String corpo = new CorpoEmailBuilder()
+                .aggiungiBenvenuto()
+                .aggiungiEsitoSuccesso("registrazione")
+                .aggiungiConclusione()
+                .costruisci();
+
+        return new EmailBean(mittente, destinatario, oggetto, corpo);
+    }
 }
