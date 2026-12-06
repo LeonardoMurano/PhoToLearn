@@ -5,9 +5,11 @@ import bean.RegistrazioneBean;
 import bean.TokenBean;
 import boundary.EmailBoundary;
 import context.UserSessionContext;
+import dao.CredenzialiDAO;
+import dao.FotografoAmatorialeDAO;
+import dao.FotografoProfessionistaDAO;
+import dao.UtenteRegistratoDAO;
 import model.UtenteRegistrato;
-
-import java.sql.SQLException;
 
 //controller applicativo degli eventi di sessione: login, logout, iniziaRegistrazione
 public class SessionController {
@@ -18,9 +20,25 @@ public class SessionController {
     private final EmailBoundary emailBoundary;
     //riferimento a istanza di registrazioneController (riassegnato a ogni nuova Registrazione)
     private RegistrazioneController registrazioneController;
+    //riferimento a istanze concrete di classi DAO utilizzate nell'autenticazione
+    private final CredenzialiDAO credenzialiDAO;
+    private final FotografoAmatorialeDAO fotografoAmatorialeDAO;
+    private final FotografoProfessionistaDAO fotografoProfessionistaDAO;
+    private final UtenteRegistratoDAO utenteRegistratoDAO;
 
-    public SessionController(EmailBoundary emailBoundary) {
+
+    public SessionController(
+            EmailBoundary emailBoundary,
+            CredenzialiDAO credenzialiDAO,
+            FotografoAmatorialeDAO fotografoAmatorialeDAO,
+            FotografoProfessionistaDAO fotografoProfessionistaDAO,
+            UtenteRegistratoDAO utenteRegistratoDAO) {
+
         this.emailBoundary = emailBoundary;
+        this.credenzialiDAO = credenzialiDAO;
+        this.fotografoAmatorialeDAO = fotografoAmatorialeDAO;
+        this.fotografoProfessionistaDAO = fotografoProfessionistaDAO;
+        this.utenteRegistratoDAO = utenteRegistratoDAO;
     }
 
 
@@ -31,9 +49,13 @@ public class SessionController {
 
 
     //metodo che coordina il login di un utente al sistema
-    public void login(LoginBean loginBean) throws SQLException {
+    public void login(LoginBean loginBean) {
         //autentica l'utente e recupera il suo profilo
-        LoginController loginController = new LoginController();
+        LoginController loginController = new LoginController(
+                credenzialiDAO,
+                fotografoAmatorialeDAO,
+                fotografoProfessionistaDAO
+        );
         UtenteRegistrato profilo = loginController.login(loginBean);
 
         //crea una nuova sessione utente
@@ -42,17 +64,23 @@ public class SessionController {
 
 
     //metodo che coordina la fase iniziale della procedura di registrazione di un nuovo utente nel sistema
-    public void iniziaRegistrazione(RegistrazioneBean registrazioneBean) throws SQLException {
+    public void iniziaRegistrazione(RegistrazioneBean registrazioneBean) {
 
         //assegnazione del riferimento a un nuovo oggetto RegistrazioneController
-        registrazioneController = new RegistrazioneController(emailBoundary);
+        registrazioneController = new RegistrazioneController(
+                emailBoundary,
+                credenzialiDAO,
+                fotografoAmatorialeDAO,
+                fotografoProfessionistaDAO,
+                utenteRegistratoDAO
+        );
         //invoca la creazione di un nuovo profilo
         registrazioneController.iniziaRegistrazione(registrazioneBean);
     }
 
 
     //metodo che coordina la conclusione della procedura di registrazione di un nuovo utente nel sistema
-    public void concludiRegistrazione(TokenBean tokenBean) throws SQLException {
+    public void concludiRegistrazione(TokenBean tokenBean) {
 
         if (registrazioneController == null) {
             throw new IllegalStateException("Nessuna registrazione in corso");

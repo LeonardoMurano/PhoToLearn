@@ -14,7 +14,6 @@ import jakartamailservice.factory.EmailFactory;
 import model.*;
 
 import java.security.SecureRandom;
-import java.sql.SQLException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -29,12 +28,30 @@ public class RegistrazioneController {
     private static final Duration DURATA_TOKEN = Duration.ofMinutes(5);         /* riferimento oggetto che rappresenta una durata di 5 minuti */
     private UtenteRegistrato nuovoProfilo;                                      /* riferimento oggetto rappresentante il profilo del nuovo utente registrato */
 
-    public RegistrazioneController(EmailBoundary emailBoundary) {
+    // riferimenti a classi DAO utilizzate in RegistrazioneController
+    private final CredenzialiDAO  credenzialiDAO;
+    private final FotografoAmatorialeDAO fotografoAmatorialeDAO;
+    private final FotografoProfessionistaDAO fotografoProfessionistaDAO;
+    private final UtenteRegistratoDAO utenteRegistratoDAO;
+
+
+    // Costruttore RegistrazioneController
+    public RegistrazioneController(
+            EmailBoundary emailBoundary,
+            CredenzialiDAO credenzialiDAO,
+            FotografoAmatorialeDAO fotografoAmatorialeDAO,
+            FotografoProfessionistaDAO fotografoProfessionistaDAO,
+            UtenteRegistratoDAO utenteRegistratoDAO
+    ) {
         this.emailBoundary = emailBoundary;
+        this.credenzialiDAO = credenzialiDAO;
+        this.fotografoAmatorialeDAO = fotografoAmatorialeDAO;
+        this.fotografoProfessionistaDAO = fotografoProfessionistaDAO;
+        this.utenteRegistratoDAO = utenteRegistratoDAO;
     }
 
 
-    public void iniziaRegistrazione(RegistrazioneBean registrazioneBean) throws  SQLException {
+    public void iniziaRegistrazione(RegistrazioneBean registrazioneBean) {
 
         //verifica esistenza riferimento valido a RegistrazioneBean
         if (registrazioneBean == null) {
@@ -54,7 +71,7 @@ public class RegistrazioneController {
         //costruisce oggetto FotografoProfessionista o FotografoAmatoriale, in base al ruolo scelto
         //alla creazione, vengono eseguiti controlli di sintassi sugli attributi del loro stato
         switch (ruolo) {
-            case FOTOGRAFOAMATORIALE -> {
+            case FOTOGRAFOAMATORIALE ->
                 nuovoProfilo = new FotografoAmatoriale(
                         nome,
                         cognome,
@@ -63,8 +80,8 @@ public class RegistrazioneController {
                         username,
                         password,
                         ruolo);
-            }
-            case FOTOGRAFOPROFESSIONISTA -> {
+
+            case FOTOGRAFOPROFESSIONISTA ->
                 nuovoProfilo = new FotografoProfessionista(
                         nome,
                         cognome,
@@ -73,11 +90,11 @@ public class RegistrazioneController {
                         username,
                         password,
                         ruolo);
-            }
-            default -> {
+
+            default ->
                 throw new IllegalStateException("ruolo non valido");
             }
-        }
+
 
         //verifica la disponibilità di username ed email scelti
         verificaDisponibilitaDati(username, email);
@@ -93,16 +110,14 @@ public class RegistrazioneController {
     }
 
 
-    private void verificaDisponibilitaDati(String username, String email) throws SQLException {
+    private void verificaDisponibilitaDati(String username, String email) {
 
         //verifica disponibilità username
-        CredenzialiDAO credenzialiDAO = new CredenzialiDAO();
         if (credenzialiDAO.existsByUsername(username)) {
             throw new InvalidInputException("Username non disponibile");
         }
 
         //verifica disponibilità email
-        UtenteRegistratoDAO utenteRegistratoDAO = new UtenteRegistratoDAO();
         if (utenteRegistratoDAO.existsByEmail(email)) {
             throw new InvalidInputException("Esiste già un account con questa email");
         }
@@ -126,7 +141,7 @@ public class RegistrazioneController {
     }
 
 
-    public UtenteRegistrato concludiRegistrazione(TokenBean tokenBean) throws SQLException {
+    public UtenteRegistrato concludiRegistrazione(TokenBean tokenBean) {
 
         // Verifica che esista una registrazione in corso
         if (nuovoProfilo == null || tokenGenerato == null || scadenzaToken == null) {
@@ -175,16 +190,14 @@ public class RegistrazioneController {
     }
 
 
-    private void serializzaProfilo(UtenteRegistrato profilo) throws SQLException {
+    private void serializzaProfilo(UtenteRegistrato profilo) {
 
         if (profilo instanceof FotografoAmatoriale fotografoAmatoriale) {
             //serializzazione nuovo profilo di FotografoAmatoriale
-            FotografoAmatorialeDAO fotografoAmatorialeDAO = new FotografoAmatorialeDAO();
             fotografoAmatorialeDAO.registra(fotografoAmatoriale);
 
         } else if (profilo instanceof FotografoProfessionista fotografoProfessionista) {
             //serializzazione nuovo profilo di FotografoProfessionista
-            FotografoProfessionistaDAO fotografoProfessionistaDAO = new FotografoProfessionistaDAO();
             fotografoProfessionistaDAO.registra(fotografoProfessionista);
 
         } else {

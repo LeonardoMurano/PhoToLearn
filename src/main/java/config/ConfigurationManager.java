@@ -101,6 +101,44 @@ public class ConfigurationManager {
     }
 
 
+    //getter della modalità di esecuzione da utilizzare
+
+    public ModalitaEsecuzione getModalitaEsecuzione() {
+
+        String valoreModalitaEsecuzione = getProprieta("MODALITA_ESECUZIONE");
+
+        //verifica se 'MODALITA_ESECUZIONE' possiede un valore dell'enum ModalitaEsecuzione
+        try {
+            return ModalitaEsecuzione.valueOf(
+                    valoreModalitaEsecuzione.toUpperCase()
+            );
+
+        } catch (IllegalArgumentException ex) {
+            throw new ConfigurationException(
+                    "Modalità di esecuzione non riconosciuta: " + valoreModalitaEsecuzione,
+                    ex
+            );
+        }
+    }
+
+    public TipologiaPersistenzaFotografia getTipologiaPersistenzaFotografia() {
+
+        String valoreTipologiaPersistenzaFotografie = getProprieta("TIPOLOGIA_PERSISTENZA_FOTOGRAFIA");
+
+        try {
+            return TipologiaPersistenzaFotografia.valueOf(
+                    valoreTipologiaPersistenzaFotografie.toUpperCase()
+            );
+
+        } catch (IllegalArgumentException ex) {
+            throw new ConfigurationException(
+                    "Tipologia di persistenza delle fotografie non riconosciuta: " + valoreTipologiaPersistenzaFotografie,
+                    ex
+            );
+        }
+    }
+
+
     //getter proprietà del db
 
     public String getConnectionURL() {

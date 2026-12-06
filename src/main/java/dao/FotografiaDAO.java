@@ -1,4 +1,4 @@
 package dao;
 
-public class FotografiaDAO {
+public interface FotografiaDAO {
 }

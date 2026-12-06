@@ -8,12 +8,27 @@ import exception.InvalidInputException;
 import model.Credenziali;
 import model.UtenteRegistrato;
 
-import java.sql.SQLException;
 import java.util.Objects;
 
 public class LoginController {
 
-    public UtenteRegistrato login(LoginBean loginBean) throws SQLException {
+    private final CredenzialiDAO credenzialiDAO;
+    private final FotografoAmatorialeDAO fotografoAmatorialeDAO;
+    private final FotografoProfessionistaDAO fotografoProfessionistaDAO;
+
+    // Costruttore LoginController
+    public LoginController(
+            CredenzialiDAO credenzialiDAO,
+            FotografoAmatorialeDAO fotografoAmatorialeDAO,
+            FotografoProfessionistaDAO fotografoProfessionistaDAO) {
+
+        this.credenzialiDAO = credenzialiDAO;
+        this.fotografoAmatorialeDAO = fotografoAmatorialeDAO;
+        this.fotografoProfessionistaDAO = fotografoProfessionistaDAO;
+    }
+
+
+    public UtenteRegistrato login(LoginBean loginBean) {
 
         //verifica esistenza riferimento valido a loginBean
         if (loginBean == null) {
@@ -33,7 +48,6 @@ public class LoginController {
         }
 
         //invoca DAO per verificare correttezza credenziali inserite
-        CredenzialiDAO credenzialiDAO = new CredenzialiDAO();
         Credenziali credenziali = credenzialiDAO.findByUsername(username);
         if((credenziali == null) || (!Objects.equals(credenziali.getPassword(), password))) {
             throw new InvalidInputException("Credenziali non valide");
@@ -41,14 +55,12 @@ public class LoginController {
 
         //recupera e restituisce info necessarie all'avvio della sessione dell'utente
         UtenteRegistrato profiloFotografo = switch (credenziali.getRuolo()) {
-            case FOTOGRAFOAMATORIALE -> {
+            case FOTOGRAFOAMATORIALE ->{
                 //recupera info di FotografoAmatoriale che si è autenticato, in funzione delle credenziali inserite
-                FotografoAmatorialeDAO fotografoAmatorialeDAO = new FotografoAmatorialeDAO();
-                yield fotografoAmatorialeDAO.findByCredentials(credenziali);
+                    yield fotografoAmatorialeDAO.findByCredentials(credenziali);
             }
             case FOTOGRAFOPROFESSIONISTA -> {
                 //recupera info di FotografoProfessionista che si è autenticato, in funzione delle credenziali inserite
-                FotografoProfessionistaDAO fotografoProfessionistaDAO = new FotografoProfessionistaDAO();
                 yield fotografoProfessionistaDAO.findByCredentials(credenziali);
             }
         };
