@@ -1,4 +1,4 @@
-package ui.cli.cliView;
+package ui.cli.incommoncli;
 
 import bean.TokenBean;
 import controller.session.SessionController;
@@ -6,6 +6,8 @@ import bean.LoginBean;
 import bean.RegistrazioneBean;
 import exception.InvalidInputException;
 import model.Ruolo;
+import ui.cli.AbstractCliView;
+import ui.cli.CliView;
 
 import java.time.LocalDate;
 import java.util.List;

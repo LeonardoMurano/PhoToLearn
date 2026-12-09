@@ -1,9 +1,9 @@
 package ui.cli;
 
+import bean.TipologiaProfiloBean;
 import controller.session.SessionController;
 import context.UserSessionContext;
-import ui.cli.cliView.AuthenticationCliView;
-import ui.cli.cliView.CliView;
+import ui.cli.incommoncli.AuthenticationCliView;
 import ui.cli.io.InputReader;
 import ui.cli.io.OutputPrinter;
 
@@ -48,6 +48,11 @@ public class CliEngine {
     //metodo che restituisce il riferimento all'oggetto OutputPrinter
     public OutputPrinter getPrinter() {
         return outputPrinter;
+    }
+
+    //metodo che restituisce la tipologia di utente attualmente autenticato
+    public TipologiaProfiloBean getTipologiaProfilo() {
+        return getSessionContext().getUserRoleBean();
     }
 
 

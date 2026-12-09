@@ -1,17 +1,30 @@
 package dao.database;
 
-import dao.CredenzialiDAO;
+import dao.interfacce.credenziali.CredenzialiDAO;
+import dao.interfacce.credenziali.CredenzialiDAOPersistence;
 import model.Credenziali;
 import model.Ruolo;
 
 import java.sql.*;
+import java.util.HashMap;
+import java.util.Map;
 
-public class DatabaseCredenzialiDAO extends DatabaseAbstractDAO implements CredenzialiDAO {
+public class DatabaseCredenzialiDAO extends DatabaseAbstractDAO implements CredenzialiDAO, CredenzialiDAOPersistence {
+
+    // Cache delle credenziali deserializzate, indicizzate per username
+    private final Map<String, Credenziali> cache = new HashMap<>();
 
     //il compilatore genera un costruttore senza parametri che richiama implicitamente super()
 
     //metodo che restituisce un oggetto Credenziali, dato un nomeUtente
+    @Override
     public Credenziali findByUsername(String nomeUtente) {
+
+        // Verifica se le credenziali sono già presenti in memoria
+        Credenziali credenziali = cache.get(nomeUtente);
+        if (credenziali != null) {
+            return credenziali;
+        }
 
         String sql = "{CALL CercaCredenziali(?)}";
 
@@ -28,11 +41,15 @@ public class DatabaseCredenzialiDAO extends DatabaseAbstractDAO implements Crede
 
                 //se il resultSet contiene un elemento, restituisci un nuovo oggetto Credenziali
                 if (resultSet.next()) {
-                    return new Credenziali(
+                    credenziali = new Credenziali(
                             resultSet.getString("NomeUtente"),
                             resultSet.getString("Password"),
                             Ruolo.valueOf(resultSet.getString("Ruolo"))
                     );
+
+                    // Inserisce in cache le credenziali deserializzate
+                    cache.put(nomeUtente, credenziali);
+                    return credenziali;
                 }
 
                 //altrimenti, restituisci null
@@ -45,7 +62,14 @@ public class DatabaseCredenzialiDAO extends DatabaseAbstractDAO implements Crede
 
 
     //metodo che verifica l'esistenza di un'entity serializzata con un determinato username
+    @Override
     public boolean existsByUsername(String username) {
+
+        // Verifica se esistono credenziali già caricate in memoria con username che corrisponde a quello ricercato
+        Credenziali credenziali = cache.get(username);
+        if (credenziali != null) {
+            return true;
+        }
 
         String query = "{CALL VerificaEsistenzaUsername(?, ?)}";
 
@@ -70,9 +94,9 @@ public class DatabaseCredenzialiDAO extends DatabaseAbstractDAO implements Crede
 
     /** Metodo che serializza un oggetto Credenziali utilizzando una connessione esistente.
      * La connessione è gestita dal DAO chiamante.
-     * Visibilità package-private (nessun modificatore): il metodo può essere invocato solo da classi dello stesso package
      */
-    void registra(Credenziali credenziali, Connection connection) throws SQLException {
+    @Override
+    public void registra(Credenziali credenziali, Connection connection) throws SQLException {
 
         String sql = "{CALL RegistraCredenziali(?, ?, ?)}";
 
@@ -86,5 +110,11 @@ public class DatabaseCredenzialiDAO extends DatabaseAbstractDAO implements Crede
 
             statement.execute();
         }
+    }
+
+    // Metodo invocato da altre DAO per aggiornare la cache di Credenziali, in seguito al commit
+    @Override
+    public void aggiornaCache(Credenziali credenziali) {
+        cache.put(credenziali.getUsername(), credenziali);
     }
 }

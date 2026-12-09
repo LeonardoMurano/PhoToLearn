@@ -1,6 +1,5 @@
-package ui.cli.cliView;
+package ui.cli;
 
-import ui.cli.CliEngine;
 import ui.cli.io.InputReader;
 import ui.cli.io.OutputPrinter;
 

@@ -1,6 +1,7 @@
 package dao.database;
 
-import dao.FotografoProfessionistaDAO;
+import dao.interfacce.credenziali.CredenzialiDAOPersistence;
+import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
 import exception.PersistenceException;
 import model.Credenziali;
 import model.FotografoProfessionista;
@@ -11,15 +12,33 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO implements FotografoProfessionistaDAO {
 
-    //il compilatore genera un costruttore senza parametri che richiama implicitamente super()
+    private final CredenzialiDAOPersistence credenzialiDAOPersistence;
+
+    // cache dei fotografi professionisti deserializzati, indicizzati per username
+    private final Map<String, FotografoProfessionista> cache = new HashMap<>();
+
+    // costruttore DatabaseFotografoAmatorialeDAO
+    public DatabaseFotografoProfessionistaDAO(CredenzialiDAOPersistence credenzialiDAOPersistence) {
+        super();
+        this.credenzialiDAOPersistence = credenzialiDAOPersistence;
+    }
 
     // metodo che restituisce un oggetto FotografoProfessionista, date le sue credenziali
+    @Override
     public FotografoProfessionista findByCredentials(Credenziali credenziali) {
+
+        // verifica se il fotografoProfessionista professionista è già presente in memoria
+        FotografoProfessionista fotografoProfessionista = cache.get(credenziali.getUsername());
+        if (fotografoProfessionista != null) {
+            return fotografoProfessionista;
+        }
 
         String sql = "{CALL CercaFotografoProfessionista(?)}";
 
@@ -71,11 +90,11 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
                 } while (resultSet.next());
             }
         }catch (SQLException ex) {
-            throw handleSQLException("Impossibile recuperare il profilo del fotografo professionista.", ex);
+            throw handleSQLException("Impossibile recuperare il profilo del fotografoProfessionista professionista.", ex);
         }
 
-        // Ricostruisce il profilo del fotografo professionista a partire dai dati recuperati dal database.
-        return new FotografoProfessionista(
+        // Ricostruisce il profilo del fotografoProfessionista professionista a partire dai dati recuperati dal database.
+        fotografoProfessionista = new FotografoProfessionista(
                 nome,
                 cognome,
                 email,
@@ -84,15 +103,19 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
                 descrizioneProfilo,
                 tematiche
         );
+
+        // Inserisce il nuovo oggetto nella cache
+        cache.put(credenziali.getUsername(), fotografoProfessionista);
+
+        return fotografoProfessionista;
     }
 
 
     // metodo che serializza un oggetto FotografoProfessionista rappresentante il profilo di un nuovo utente registrato al sistema
+    @Override
     public void registra(FotografoProfessionista profilo) {
 
         String sql = "{CALL RegistraFotografoProfessionista(?, ?, ?, ?, ?, ?)}";
-
-        DatabaseCredenzialiDAO credenzialiDAO = new DatabaseCredenzialiDAO();
 
         //recupera connessione al db
         //try-with-resources: al termine del blocco try, invoca la chiusura di connection
@@ -103,7 +126,7 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
 
             try {
                 // 1 - serializzazione oggetto Credenziali (delegata a metodo di CredenzialiDAO)
-                credenzialiDAO.registra(profilo.getCredenziali(), connection);
+                credenzialiDAOPersistence.registra(profilo.getCredenziali(), connection);
 
                 // 2 - serializzazione oggetto FotografoProfessionista
                 try (CallableStatement statement = connection.prepareCall(sql)) {
@@ -144,5 +167,11 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
         }catch (SQLException ex){
             throw handleSQLException("Errore nella gestione della connessione al database.", ex);
         }
+
+        // Inserisce il nuovo oggetto nella cache
+        cache.put(profilo.getCredenziali().getUsername(), profilo);
+
+        // Inserisce l'oggetto Credenziali nella cache di CredenzialiDAO
+        credenzialiDAOPersistence.aggiornaCache(profilo.getCredenziali());
     }
 }

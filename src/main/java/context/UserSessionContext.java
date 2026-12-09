@@ -1,5 +1,6 @@
 package context;
 
+import bean.TipologiaProfiloBean;
 import model.FotografoAmatoriale;
 import model.FotografoProfessionista;
 import model.Ruolo;
@@ -51,6 +52,24 @@ public class UserSessionContext {
         } else {
             throw new IllegalStateException("Tipo di utente non riconosciuto");
         }
+    }
+
+
+    // Restituisce il ruolo dell'utente autenticato incapsulato all'interno di un apposito bean
+    public TipologiaProfiloBean getUserRoleBean() {
+
+        //assegna a una variabile di tipo TipologiaProfiloBean.Tipologia
+        // un valore in funzione del valore restituito da getUserRole()
+        TipologiaProfiloBean.Tipologia tipologia = switch (getUserRole()) {
+            case FOTOGRAFOAMATORIALE ->
+                    TipologiaProfiloBean.Tipologia.FOTOGRAFO_AMATORIALE;
+
+            case FOTOGRAFOPROFESSIONISTA ->
+                    TipologiaProfiloBean.Tipologia.FOTOGRAFO_PROFESSIONISTA;
+        };
+
+        // costruisce e restituisce un nuovo oggetto di TipologiaProfiloBean
+        return new TipologiaProfiloBean(tipologia);
     }
 
 

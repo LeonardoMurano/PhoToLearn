@@ -3,6 +3,11 @@ package dao;
 import config.ConfigurationManager;
 import config.ModalitaEsecuzione;
 import dao.database.factory.DatabaseDAOFactory;
+import dao.interfacce.credenziali.CredenzialiDAO;
+import dao.interfacce.fotografia.FotografiaDAO;
+import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
+import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
+import dao.interfacce.utenteregistrato.UtenteRegistratoDAO;
 /* import dao.inmemory.factory.InMemoryDAOFactory; */
 
 /** Classe con responsabilità di creazione delle classi DAO concrete, in funzione della proprietà MODALITA_ESECUZIONE.

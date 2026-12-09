@@ -1,4 +1,4 @@
-package dao;
+package dao.interfacce.fotografia;
 
 public interface FotografiaDAO {
 }

@@ -1,9 +1,9 @@
 package controller.session;
 
 import bean.LoginBean;
-import dao.CredenzialiDAO;
-import dao.FotografoAmatorialeDAO;
-import dao.FotografoProfessionistaDAO;
+import dao.interfacce.credenziali.CredenzialiDAO;
+import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
+import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
 import exception.InvalidInputException;
 import model.Credenziali;
 import model.UtenteRegistrato;

@@ -4,6 +4,13 @@ import config.TipologiaPersistenzaFotografia;
 import dao.*;
 import dao.database.*;
 import dao.filesystem.FileSystemFotografiaDAO;
+import dao.interfacce.credenziali.CredenzialiDAO;
+import dao.interfacce.credenziali.CredenzialiDAOPersistence;
+import dao.interfacce.fotografia.FotografiaDAO;
+import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
+import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
+import dao.interfacce.utenteregistrato.UtenteRegistratoDAO;
+import dao.interfacce.utenteregistrato.UtenteRegistratoDAOPersistence;
 
 public class DatabaseDAOFactory extends DAOFactory {
 
@@ -13,15 +20,25 @@ public class DatabaseDAOFactory extends DAOFactory {
     private final UtenteRegistratoDAO utenteRegistratoDAO;
     private final FotografiaDAO fotografiaDAO;
 
+    private final CredenzialiDAOPersistence credenzialiDAOPersistence;
+    private final UtenteRegistratoDAOPersistence utenteRegistratoDAOPersistence;
+
     // Costruttore di DatabaseDAOFactory
     // public per consentire l'invocazione da parte di DAOFactory
     // per convenzione, la responsabilità di creator di DatabaseDAOFactory è assegnata unicamente a DAOFactory
     public DatabaseDAOFactory(TipologiaPersistenzaFotografia tipoPersistenza) {
 
-        this.credenzialiDAO = new DatabaseCredenzialiDAO();
-        this.fotografoAmatorialeDAO = new DatabaseFotografoAmatorialeDAO();
-        this.fotografoProfessionistaDAO = new DatabaseFotografoProfessionistaDAO();
-        this.utenteRegistratoDAO = new DatabaseUtenteRegistratoDAO();
+        DatabaseCredenzialiDAO databaseCredenzialiDAO = new DatabaseCredenzialiDAO();
+        this.credenzialiDAO = databaseCredenzialiDAO;
+        this.credenzialiDAOPersistence = databaseCredenzialiDAO;
+
+        DatabaseUtenteRegistratoDAO databaseUtenteRegistratoDAO = new DatabaseUtenteRegistratoDAO();
+        this.utenteRegistratoDAO = databaseUtenteRegistratoDAO;
+        this.utenteRegistratoDAOPersistence = databaseUtenteRegistratoDAO;
+
+        this.fotografoAmatorialeDAO = new DatabaseFotografoAmatorialeDAO(credenzialiDAOPersistence, utenteRegistratoDAOPersistence);
+
+        this.fotografoProfessionistaDAO = new DatabaseFotografoProfessionistaDAO(credenzialiDAOPersistence);
 
         // Fotografia è l'unica entity ad avere DAO implementata sia in database che filesystem
         // l'implementazione adottata è stabilita dalla proprietà TipologiaPersistenzaFotografia

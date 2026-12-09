@@ -1,7 +1,6 @@
 package dao.filesystem;
 
-import dao.FotografiaDAO;
-import dao.UtenteRegistratoDAO;
+import dao.interfacce.fotografia.FotografiaDAO;
 
 public class FileSystemFotografiaDAO implements FotografiaDAO {
     //IMPLEMENTAZIONE STUB

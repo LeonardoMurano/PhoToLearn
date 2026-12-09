@@ -1,7 +1,8 @@
 package dao.database;
 
-import dao.FotografiaDAO;
-import dao.FotografoAmatorialeDAO;
+import dao.interfacce.credenziali.CredenzialiDAOPersistence;
+import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
+import dao.interfacce.utenteregistrato.UtenteRegistratoDAOPersistence;
 import model.Credenziali;
 import model.FotografoAmatoriale;
 import model.UtenteRegistrato;
@@ -11,14 +12,37 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implements FotografoAmatorialeDAO {
 
-    //il compilatore genera un costruttore senza parametri che richiama implicitamente super()
+    private final CredenzialiDAOPersistence credenzialiDAOPersistence;
+    private final UtenteRegistratoDAOPersistence utenteRegistratoDAOPersistence;
+
+    // cache dei fotografi amatoriali deserializzati, indicizzati per username
+    private final Map<String, FotografoAmatoriale> cache = new HashMap<>();
+
+    // costruttore DatabaseFotografoAmatorialeDAO
+    public DatabaseFotografoAmatorialeDAO(
+            CredenzialiDAOPersistence credenzialiDAOPersistence,
+            UtenteRegistratoDAOPersistence utenteRegistratoDAOPersistence
+    ) {
+        super();
+        this.credenzialiDAOPersistence = credenzialiDAOPersistence;
+        this.utenteRegistratoDAOPersistence = utenteRegistratoDAOPersistence;
+    }
 
     // metodo che restituisce un oggetto FotografoAmatoriale, date le sue credenziali
+    @Override
     public FotografoAmatoriale findByCredentials(Credenziali credenziali) {
+
+        // verifica se il fotografoAmatoriale amatoriale è già presente in memoria
+        FotografoAmatoriale fotografoAmatoriale = cache.get(credenziali.getUsername());
+        if (fotografoAmatoriale != null) {
+            return fotografoAmatoriale;
+        }
 
         String sql = "{CALL CercaFotografoAmatoriale(?)}";
 
@@ -50,18 +74,15 @@ public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implemen
                 dataNascita = resultSet.getObject("DataNascita", LocalDate.class);
             }
         }catch (SQLException ex){
-            throw handleSQLException("Impossibile recuperare il profilo del fotografo amatoriale.", ex);
+            throw handleSQLException("Impossibile recuperare il profilo del fotografoAmatoriale amatoriale.", ex);
         }
 
-        // Recupera la lista dei fotografi professionisti per i quali il fotografo amatoriale ha attivato le notifiche
-        DatabaseUtenteRegistratoDAO utenteRegistratoDAO =
-                new DatabaseUtenteRegistratoDAO();
-
+        // Recupera la lista dei fotografi professionisti per i quali il fotografoAmatoriale amatoriale ha attivato le notifiche
         List<UtenteRegistrato> listaProfessionisti =
-                utenteRegistratoDAO.findProfessionistiConNotificheAttive(email);
+                utenteRegistratoDAOPersistence.findProfessionistiConNotificheAttive(email);
 
         // Ricostruisce il profilo del fotografo amatoriale a partire dai dati recuperati dal database.
-        return new FotografoAmatoriale(
+        fotografoAmatoriale = new FotografoAmatoriale(
                 nome,
                 cognome,
                 email,
@@ -69,15 +90,19 @@ public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implemen
                 credenziali,
                 listaProfessionisti
         );
+
+        // Inserisce il nuovo oggetto nella cache
+        cache.put(credenziali.getUsername(), fotografoAmatoriale);
+
+        return fotografoAmatoriale;
     }
 
 
     // metodo che serializza un oggetto FotografoAmatoriale rappresentante il profilo di un nuovo utente registrato al sistema
+    @Override
     public void registra(FotografoAmatoriale profilo) {
 
         String sql = "{CALL RegistraFotografoAmatoriale(?, ?, ?, ?, ?)}";
-
-        DatabaseCredenzialiDAO credenzialiDAO = new DatabaseCredenzialiDAO();
 
         //recupera connessione al db
         //try-with-resources: al termine del blocco try, invoca la chiusura di connection
@@ -88,7 +113,7 @@ public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implemen
 
             try {
                 // 1 - serializzazione oggetto Credenziali (delegata a metodo di CredenzialiDAO)
-                credenzialiDAO.registra(profilo.getCredenziali(), connection);
+                credenzialiDAOPersistence.registra(profilo.getCredenziali(), connection);
 
                 // 2 - serializzazione oggetto FotografoAmatoriale
                 try (CallableStatement statement = connection.prepareCall(sql)) {
@@ -128,5 +153,11 @@ public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implemen
         }catch (SQLException ex){
             throw handleSQLException("Errore nella gestione della connessione al database.", ex);
         }
+
+        // Inserisce il nuovo oggetto nella cache
+        cache.put(profilo.getCredenziali().getUsername(), profilo);
+
+        // Inserisce l'oggetto Credenziali nella cache di CredenzialiDAO
+        credenzialiDAOPersistence.aggiornaCache(profilo.getCredenziali());
     }
 }

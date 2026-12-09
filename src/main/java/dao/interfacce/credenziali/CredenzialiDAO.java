@@ -1,4 +1,4 @@
-package dao;
+package dao.interfacce.credenziali;
 
 import model.Credenziali;
 
