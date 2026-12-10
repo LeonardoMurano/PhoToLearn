@@ -56,7 +56,11 @@ VALUES
 INSERT INTO Tematica (NomeTematica) VALUES
     ('PAESAGGIO'),
     ('RITRATTO'),
-    ('STREET_PHOTOGRAPHY');
+    ('ARCHITETTURA'),
+    ('NATURA'),
+    ('STREET_PHOTOGRAPHY'),
+    ('MACRO'),
+    ('ASTROFOTOGRAFIA');
 
 
 -- -----------------------------------------------------

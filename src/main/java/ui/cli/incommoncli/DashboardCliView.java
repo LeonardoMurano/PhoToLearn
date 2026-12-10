@@ -11,7 +11,7 @@ import ui.cli.fotografoprofessionistacli.StudioFotografiaFotProCliView;
 
 import java.util.List;
 
-public class DashboardCli extends AbstractCliView {
+public class DashboardCliView extends AbstractCliView {
 
     @Override
     protected CliView render() {

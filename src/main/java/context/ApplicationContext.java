@@ -6,9 +6,13 @@ import dao.DAOFactory;
 import jakartamailservice.JakartaMailEmailBoundary;
 
 /** Classe con responsabilità di rappresentazione delle componenti condivise del sistema.
- *  Le componenti rappresentate da ApplicationContext hanno ciclo di vita uguale all'esecuzione dell'applicazione
+ *  Le componenti rappresentate da ApplicationContext hanno ciclo di vita uguale all'esecuzione dell'applicazione.
+ *  Applicazione GoF singleton: impedisce strutturalmente la creazione di più oggetti di ApplicationContext
  */
 public class ApplicationContext {
+
+    // Riferimento all'unica istanza di ApplicationContext
+    private static ApplicationContext instance;
 
     // Riferimento al controller responsabile della gestione della sessione utente
     private final SessionController sessionController;
@@ -19,7 +23,7 @@ public class ApplicationContext {
 
 
     // Costruttore ApplicationContext
-    public ApplicationContext() {
+    private ApplicationContext() {
 
         // Crea l'istanza concreta di boundary per la gestione delle interazioni con il servizio di posta elettronica
         this.emailBoundary = new JakartaMailEmailBoundary();
@@ -33,6 +37,15 @@ public class ApplicationContext {
                 daoFactory.getFotografoProfessionistaDAO(),
                 daoFactory.getUtenteRegistratoDAO()
         );
+    }
+
+
+    // Metodo che restituisce l'unico riferimento ad ApplicationContext se esiste, la crea altrimenti
+    public static ApplicationContext getInstance() {
+        if(instance == null) {
+            instance = new ApplicationContext();
+        }
+        return instance;
     }
 
 

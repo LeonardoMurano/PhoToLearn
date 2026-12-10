@@ -134,7 +134,7 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
                     statement.setString(1, profilo.getEmail());
                     statement.setString(2, profilo.getNome());
                     statement.setString(3, profilo.getCognome());
-                    statement.setObject(4, profilo.getDataNascita());
+                    statement.setDate(4, java.sql.Date.valueOf(profilo.getDataNascita()));
                     statement.setString(5, profilo.getDescrizioneProfilo());
                     statement.setString(6, profilo.getCredenziali().getUsername());
 
@@ -173,5 +173,108 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
 
         // Inserisce l'oggetto Credenziali nella cache di CredenzialiDAO
         credenzialiDAOPersistence.aggiornaCache(profilo.getCredenziali());
+    }
+
+
+    /** Metodo che serializza le modifiche apportate a un oggetto FotografoProfessionista
+     *  rappresentante il profilo di un utente registrato al sistema
+     */
+    @Override
+    public void aggiorna(FotografoProfessionista profiloAggiornato){
+
+        String sql = "{CALL AggiornaFotografoProfessionista(?, ?, ?, ?, ?)}";
+
+        //recupera connessione al db
+        //try-with-resources: al termine del blocco try, invoca la chiusura di connection
+        try (Connection connection = getConnection()) {
+
+            //imposta la proprietà di autocommit della connessione al db recuperata a false
+            connection.setAutoCommit(false);
+
+            try {
+
+                // 1 - serializzazione modifiche oggetto Credenziali (delegata a metodo di CredenzialiDAO)
+                credenzialiDAOPersistence.aggiornaPassword(profiloAggiornato.getCredenziali(), connection);
+
+                // 2 - serializzazione modifiche oggetto FotografoProfessionista
+                try (CallableStatement statement = connection.prepareCall(sql)) {
+
+                    statement.setString(1, profiloAggiornato.getEmail());
+                    statement.setString(2, profiloAggiornato.getNome());
+                    statement.setString(3, profiloAggiornato.getCognome());
+                    statement.setDate(4, java.sql.Date.valueOf(profiloAggiornato.getDataNascita()));
+                    statement.setString(5, profiloAggiornato.getDescrizioneProfilo());
+
+                    statement.execute();
+                }
+
+                // 3 - serializzazione modifiche tematiche associate al profilo del FotografoProfessionista
+                aggiornaTematiche(profiloAggiornato, connection);
+
+                // esegue il commit di tutte le operazioni di serializzazione
+                connection.commit();
+
+            } catch (SQLException | RuntimeException ex) {
+
+                // Se la transazione non va a buon fine esegue il rollback
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackException) {
+                    // Se il rollback fallisce, associamo la nuova eccezione sollevata
+                    // all'eccezione originale ex come 'eccezione soppressa'
+                    ex.addSuppressed(rollbackException);
+                }
+
+                // Converte SQLException in PersistenceException,
+                // preservando le RuntimeException già applicative
+                if (ex instanceof SQLException sqlException) {
+                    throw handleSQLException("Errore durante l'aggiornamento del profilo.", sqlException);
+                }
+
+                throw ex;
+            }
+
+        } catch (SQLException ex) {
+            throw handleSQLException("Errore nella gestione della connessione al database.", ex);
+        }
+
+        // Inserisce l'oggetto nella cache
+        // Se l'oggetto modificato era presente in cache, lo sostituisce con la versione aggiornata
+        cache.put(profiloAggiornato.getCredenziali().getUsername(), profiloAggiornato);
+
+        // Inserisce l'oggetto Credenziali nella cache di CredenzialiDAO
+        // Se l'oggetto modificato era presente in cache, lo sostituisce con la versione aggiornata
+        credenzialiDAOPersistence.aggiornaCache(
+                profiloAggiornato.getCredenziali()
+        );
+    }
+
+
+    // metodo che aggiorna le associazioni FotografoProfessionista<-->Tematica serializzate
+    private void aggiornaTematiche(FotografoProfessionista ProfiloAggiornato, Connection connection) throws SQLException {
+
+        String sql1 = "{CALL EliminaTematicheFotografoProfessionista(?)}";
+        String sql2 = "{CALL InserisciTematicaFotografoProfessionista(?, ?)}";
+
+        // 1 - elimina le vecchie associazioni FotografoProfessionista<-->Tematica
+        try (CallableStatement statement = connection.prepareCall(sql1)) {
+
+            statement.setString(1, ProfiloAggiornato.getEmail());
+            statement.execute();
+        }
+
+        // 2 - inserisce le nuove associazioni FotografoProfessionista<-->Tematica
+        // ciclo foreach: un'iterazione per ogni elemento del Set ProfiloAggiornato.getTematiche()
+        for (Tematica tematica : ProfiloAggiornato.getTematiche()) {
+
+            // inserisce associazione FotografoProfessionista<-->Tematica i-esima
+            try (CallableStatement statement = connection.prepareCall(sql2)) {
+
+                statement.setString(1, ProfiloAggiornato.getEmail());
+                statement.setString(2, tematica.name());
+
+                statement.execute();
+            }
+        }
     }
 }

@@ -60,7 +60,7 @@ public class AuthenticationCliView extends AbstractCliView {
             sessionController.login(loginBean);
             printer.printSuccess("Login completato con successo!");
             //restituisce DashboardCli
-            return new DashboardCli();
+            return new DashboardCliView();
         } catch (Exception ex) {
             //stampa a schermo messaggio di errore
             printer.printException("Errore nel login: ", ex);
@@ -125,7 +125,7 @@ public class AuthenticationCliView extends AbstractCliView {
             sessionController.concludiRegistrazione(tokenBean);
             printer.printSuccess("Registrazione completata con successo!");
             //restituisce DashboardCli
-            return new DashboardCli();
+            return new DashboardCliView();
         } catch (Exception ex) {
             //stampa a schermo messaggio di errore
             printer.printException("Errore nella registrazione: ", ex);

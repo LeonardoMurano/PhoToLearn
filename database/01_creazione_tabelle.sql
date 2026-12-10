@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS `PhoToLearn`.`FotografoAmatoriale` (
     FOREIGN KEY (`NomeUtente`)
     REFERENCES `PhoToLearn`.`Credenziali` (`NomeUtente`)
     ON DELETE NO ACTION
-    ON UPDATE NO ACTION,
+    ON UPDATE CASCADE,
     
   CONSTRAINT chk_FotAm_Email
     CHECK (CHAR_LENGTH(TRIM(Email)) > 0))
@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS `PhoToLearn`.`FotografoProfessionista` (
     FOREIGN KEY (`NomeUtente`)
     REFERENCES `PhoToLearn`.`Credenziali` (`NomeUtente`)
     ON DELETE NO ACTION
-    ON UPDATE NO ACTION,
+    ON UPDATE CASCADE,
     
   CONSTRAINT chk_FotPro_Email
     CHECK (CHAR_LENGTH(TRIM(Email)) > 0))

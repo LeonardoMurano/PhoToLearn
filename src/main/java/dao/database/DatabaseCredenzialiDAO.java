@@ -112,6 +112,27 @@ public class DatabaseCredenzialiDAO extends DatabaseAbstractDAO implements Crede
         }
     }
 
+
+    /** Metodo che aggiorna un oggetto Credenziali serializzato utilizzando una connessione esistente.
+     * La connessione è gestita dal DAO chiamante.
+     */
+    @Override
+    public void aggiornaPassword(Credenziali credenziali, Connection connection) throws SQLException {
+
+        String sql = "{CALL AggiornaPasswordCredenziali(?, ?)}";
+
+        //prepara la query da eseguire
+        //try-with-resources: al termine del blocco try, invoca la chiusura di statement
+        try (CallableStatement statement = connection.prepareCall(sql)) {
+
+            statement.setString(1, credenziali.getUsername());
+            statement.setString(2, credenziali.getPassword());
+
+            statement.execute();
+        }
+    }
+
+
     // Metodo invocato da altre DAO per aggiornare la cache di Credenziali, in seguito al commit
     @Override
     public void aggiornaCache(Credenziali credenziali) {

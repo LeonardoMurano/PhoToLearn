@@ -1,6 +1,7 @@
 package ui.cli.io;
 
 import java.util.List;
+import java.util.Set;
 
 //classe con responsabilità di stampa sul terminale
 public class OutputPrinter {
@@ -53,7 +54,27 @@ public class OutputPrinter {
     }
 
 
+    public void printBox(String title, String value) {
+        System.out.print(title + " [" + value + "]: ");
+    }
+
+
+    public void printDescription(String title, String description) {
+
+        //se title non è null && title non è vuoto, stampa title
+        if (title != null && !title.isEmpty()) {
+            System.out.println("\n---------- " + title + " ----------");
+        } else {
+            System.out.println("\n----------------------------------------");
+        }
+        //stampa la descrizione
+        System.out.println(description);
+        System.out.println("----------------------------------------");
+    }
+
+
     public void printMenu(String title, List<String> options) {
+
         //se title non è null && title non è vuoto, stampa title
         if (title != null && !title.isEmpty()) {
             System.out.println("\n--- " + title + " ---");
@@ -64,6 +85,39 @@ public class OutputPrinter {
         //stampa il menù contenente le varie opzioni
         for (int i = 0; i < options.size(); i++) {
             System.out.println((i + 1) + ". " + options.get(i));
+        }
+    }
+
+
+    public void printMenu(String title, Set<String> options) {
+
+        //se title non è null && title non è vuoto, stampa title
+        if (title != null && !title.isEmpty()) {
+            System.out.println("\n--- " + title + " ---");
+        } else {
+            System.out.println();
+        }
+
+        //stampa il menù contenente le varie opzioni
+        int i = 1;
+        for (String option : options) {
+            System.out.println((i++) + ". " + option);
+        }
+    }
+
+
+    public void printList(String title, List<String> items) {
+
+        // Se title non è null && title non è vuoto, stampa title
+        if (title != null && !title.isEmpty()) {
+            System.out.println("\n--- " + title + " ---");
+        } else {
+            System.out.println();
+        }
+
+        // stampa l'elenco non numerato di item
+        for (int i = 0; i < items.size(); i++) {
+            System.out.println("- " + items.get(i));
         }
     }
 }

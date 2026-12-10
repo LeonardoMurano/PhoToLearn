@@ -1,6 +1,7 @@
 package context;
 
 import bean.TipologiaProfiloBean;
+import controller.gestioneprofilo.GestioneProfiloController;
 import model.FotografoAmatoriale;
 import model.FotografoProfessionista;
 import model.Ruolo;
@@ -13,11 +14,13 @@ import java.util.Objects;
 public class UserSessionContext {
 
     //riferimento al profilo dell'utente autenticato
-    private final UtenteRegistrato profiloUtente;
+    private UtenteRegistrato profiloUtente;
 
     //flag che indica se la sessione è attiva
     private boolean active;
 
+    //riferimento all'ApplicationContext
+    ApplicationContext applicationContext;
 
     //costruttore di UserSessionContext
     public UserSessionContext(UtenteRegistrato profiloUtente) {
@@ -36,6 +39,15 @@ public class UserSessionContext {
         }
 
         return profiloUtente;
+    }
+
+    public void setProfiloUtente(UtenteRegistrato profiloUtente) {
+
+        if (!isActive()) {
+            throw new IllegalStateException("Sessione terminata");
+        }
+
+        this.profiloUtente = Objects.requireNonNull(profiloUtente);
     }
 
     //restituisce il ruolo dell'utente autenticato
@@ -82,5 +94,15 @@ public class UserSessionContext {
     //termina la sessione utente
     public void terminate() {
         active = false;
+    }
+
+
+    /** Metodi per la creazione di controller applicativi:
+     *  - possiedono ciclo di vita pari a quello dello UC che coordinano;
+     *  - quali controller è possibile utilizzare dipende dalla tipologia dell'utente autenticato;
+     */
+
+    public GestioneProfiloController createGestioneProfiloController() {
+        return new GestioneProfiloController(this);
     }
 }

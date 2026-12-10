@@ -1,13 +1,153 @@
 package ui.cli.fotografoprofessionistacli;
 
+import bean.ProfiloBean;
+import bean.ProfiloFotografoProfessionistaBean;
+import controller.gestioneprofilo.GestioneProfiloFotografoProfessionista;
 import ui.cli.AbstractCliView;
 import ui.cli.CliView;
+import ui.cli.incommoncli.DashboardCliView;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 public class GestioneProfiloFotProCliVIew extends AbstractCliView {
 
+    GestioneProfiloFotografoProfessionista gestioneProfiloController;
+
+    // riferimento oggetto bean contenente le informazioni sul profilo dell'utente
+    ProfiloFotografoProfessionistaBean profiloBean;
+
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+
     @Override
     protected CliView render(){
-        printer.printInfo("GestioneProfiloFotProCliVIew - STUB");
-        return null;
+
+        while(true) {
+            // invoca metodo per la costruzione di GestioneProfiloController
+            gestioneProfiloController = engine.getSessionContext().createGestioneProfiloController();
+
+            try {
+
+                // invoca metodo per la presentazione del profilo dell'utente
+                mostraProfilo();
+
+                // meccanismo di scelta dell'azione da svolgere
+                printer.printMenu(
+                        "Opzioni disponibili",
+                        List.of(
+                                "Modifica profilo",
+                                "Gestisci fotografie del profilo",
+                                "Torna alla dashboard"
+                        )
+                );
+
+                int scelta = reader.readInt("Selezionare un'opzione: ", 1, 3);
+
+                switch (scelta) {
+                    case 1 -> modificaProfilo();
+                    case 2 -> gestisciFotografieProfilo();
+                    case 3 -> {
+                        return new DashboardCliView();
+                    }
+                }
+
+            }catch(Exception ex){
+                //stampa a schermo messaggio di errore
+                printer.printException("Errore nella gestione del profilo: ", ex);
+                //restituisce DashboardCli
+                return new DashboardCliView();
+            }
+        }
+    }
+
+
+    private void mostraProfilo() {
+
+        // invoca metodo che restituisce le informazioni del profilo dell'utente autenticato
+        ProfiloBean infoProfiloBean = gestioneProfiloController.mostraInfoProfilo();
+
+        // presenta le informazioni del profilo dell'utente autenticato
+        if (infoProfiloBean instanceof ProfiloFotografoProfessionistaBean profiloProfessionistaBean) {
+
+            this.profiloBean = profiloProfessionistaBean;
+
+            printer.printHeader("GESTIONE PROFILO");
+            printer.printList(
+                    "Il tuo profilo",
+                    List.of("username: " + profiloBean.getUsername(),
+                            "nome: " + profiloBean.getNome(),
+                            "cognome: " + profiloBean.getCognome(),
+                            "data di nascita: " + profiloBean.getDataNascita().format(DATE_FORMATTER),
+                            "email: " + profiloBean.getEmail(),
+                            "tematiche: " + String.join(", ", profiloBean.getTematiche()) /* Set<Tematica>-->String da String.join() */
+                    )
+            );
+            printer.printDescription("descrizione profilo", profiloBean.getDescrizioneProfilo());
+        }else{
+            throw new IllegalStateException("Sessione utente inconsistente.");
+        }
+    }
+
+
+    private void modificaProfilo(){
+
+        printer.printSubheading("MODIFICA PROFILO");
+        printer.printPrompt("Inserire i nuovi valori. Premere INVIO per mantenere quelli attuali.\n");
+
+        String nome = reader.readString("Nome", profiloBean.getNome());
+
+        String cognome = reader.readString("Cognome", profiloBean.getCognome());
+
+        LocalDate dataNascita = reader.readDate("data di nascita", profiloBean.getDataNascita());
+
+        String descrizioneProfilo = reader.readDescription(
+                "descrizione profilo",
+                "nuova descrizione - INVIO per mantenerla invariata; 0 per svuotarla:",
+                profiloBean.getDescrizioneProfilo()
+        );
+
+        // recupera il Set di tematiche disponibili
+        Set<String> tematicheDisponibili = gestioneProfiloController.TematicheToBean().getTematiche();
+        // converte il Set di tematiche disponibili in una List (necessario per poter mappare gli indici sulle descrizioni delle tematiche)
+        List<String> tematiche = new ArrayList<>(tematicheDisponibili);
+        // richiede all'utente di selezionare le tematiche trattate
+        printer.printMenu("Tematiche disponibili:", tematiche);
+        Set<String> selezionate = reader.readMultipleSelection(
+                "selezionare le tematiche trattate (es: 1,3,4) - INVIO per mantenerle invariate; 0 per deselezionarle tutte: ",
+                tematiche,
+                profiloBean.getTematiche()
+        );
+
+        String password = reader.readString("nuova password - INVIO per mantenerla invariata: ");
+        if(password.isBlank()) {
+            password = profiloBean.getPassword();
+        }
+
+
+        // crea un nuovo Bean con tutte le informazioni inserite dall'utente
+        ProfiloFotografoProfessionistaBean modificheBean =
+                new ProfiloFotografoProfessionistaBean(
+                        profiloBean.getUsername(),
+                        nome,
+                        cognome,
+                        dataNascita,
+                        profiloBean.getEmail(),
+                        descrizioneProfilo,
+                        selezionate,
+                        password
+                );
+
+        gestioneProfiloController.aggiornaProfilo(modificheBean);
+
+        printer.printSuccess("Profilo aggiornato con successo!");
+    }
+
+
+    private void gestisciFotografieProfilo(){
+        printer.printSuccess("gestisciFotografieProfilo - Implementazione STUB");
     }
 }

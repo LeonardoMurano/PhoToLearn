@@ -5,9 +5,12 @@ import model.FotografoAmatoriale;
 
 public interface FotografoAmatorialeDAO {
 
-    //operazione che restituisce un oggetto FotografoAmatoriale, date le sue credenziali
-    public FotografoAmatoriale findByCredentials(Credenziali credenziali);
+    // operazione che restituisce un oggetto FotografoAmatoriale, date le sue credenziali
+    FotografoAmatoriale findByCredentials(Credenziali credenziali);
 
-    //operazione che serializza un oggetto FotografoAmatoriale rappresentante il profilo di un nuovo utente registrato al sistema
-    public void registra(FotografoAmatoriale profilo);
+    // operazione che serializza un oggetto FotografoAmatoriale rappresentante il profilo di un nuovo utente registrato al sistema
+    void registra(FotografoAmatoriale profilo);
+
+    // operazione che serializza le modifiche apportate a un oggetto FotografoAmatoriale rappresentante il profilo di un utente registrato al sistema
+    void aggiorna(FotografoAmatoriale profiloAggiornato);
 }

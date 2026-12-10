@@ -19,7 +19,7 @@ public class AppLauncher {
         switch (tipologiaGUI) {
 
             case CLI: {
-                ApplicationContext applicationContext = new ApplicationContext();
+                ApplicationContext applicationContext = ApplicationContext.getInstance();
                 CliEngine cliEngine = new CliEngine(applicationContext.getSessionController());
                 cliEngine.start();
                 break;

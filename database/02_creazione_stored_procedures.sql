@@ -14,6 +14,7 @@ BEGIN
     SELECT NomeUtente, Password, Ruolo
     FROM Credenziali
     WHERE NomeUtente = p_NomeUtente;
+
 END //
 
 DELIMITER ;
@@ -36,6 +37,7 @@ BEGIN
       INNER JOIN FotografoAmatoriale fa
         ON c.NomeUtente = fa.NomeUtente
     WHERE c.NomeUtente = p_NomeUtente;
+
 END //
 
 DELIMITER ;
@@ -59,6 +61,7 @@ BEGIN
       INNER JOIN FotografoProfessionista fp
         ON cna.FotografoProfessionista = fp.Email
     WHERE cna.FotografoAmatoriale = p_EmailAmatoriale;
+
 END //
 
 DELIMITER ;
@@ -83,6 +86,7 @@ BEGIN
       LEFT JOIN Tratta tr
         ON fp.Email = tr.FotografoProfessionista
     WHERE fp.NomeUtente = p_NomeUtente;
+
 END //
 
 DELIMITER ;
@@ -104,6 +108,7 @@ BEGIN
         FROM Credenziali
         WHERE NomeUtente = p_Username
     );
+
 END //
 
 DELIMITER ;
@@ -131,6 +136,7 @@ BEGIN
         FROM FotografoProfessionista
         WHERE Email = p_Email
     );
+
 END //
 
 DELIMITER ;
@@ -155,6 +161,7 @@ BEGIN
         p_Password,
         p_Ruolo
     );
+
 END //
 
 DELIMITER ;
@@ -185,6 +192,7 @@ BEGIN
         p_DataNascita,
         p_NomeUtente
     );
+
 END //
 
 DELIMITER ;
@@ -218,6 +226,138 @@ BEGIN
         p_DescrizioneProfilo,
         p_NomeUtente
     );
+
+END //
+
+DELIMITER ;
+
+
+
+DELIMITER //
+
+CREATE PROCEDURE AggiornaPasswordCredenziali(
+    IN p_NomeUtente VARCHAR(20),
+    IN p_Password VARCHAR(255)
+)
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM Credenziali
+        WHERE NomeUtente = p_NomeUtente
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Credenziali non trovate';
+    END IF;
+
+    UPDATE Credenziali
+    SET Password = p_Password
+    WHERE NomeUtente = p_NomeUtente;
+
+END //
+
+DELIMITER ;
+
+
+
+DELIMITER //
+
+CREATE PROCEDURE AggiornaFotografoAmatoriale(
+    IN p_Email VARCHAR(254),
+    IN p_Nome VARCHAR(20),
+    IN p_Cognome VARCHAR(20),
+    IN p_DataNascita DATE
+)
+BEGIN
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM FotografoAmatoriale
+        WHERE Email = p_Email
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Fotografo amatoriale non trovato';
+    END IF;
+
+    UPDATE FotografoAmatoriale
+    SET
+      Nome = p_Nome,
+      Cognome = p_Cognome,
+      DataNascita = p_DataNascita
+    WHERE Email = p_Email;
+
+END //
+
+DELIMITER ;
+
+
+
+DELIMITER //
+
+CREATE PROCEDURE AggiornaFotografoProfessionista(
+    IN p_Email VARCHAR(254),
+    IN p_Nome VARCHAR(20),
+    IN p_Cognome VARCHAR(20),
+    IN p_DataNascita DATE,
+    IN p_DescrizioneProfilo VARCHAR(250)
+)
+BEGIN
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM FotografoProfessionista
+        WHERE Email = p_Email
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Fotografo professionista non trovato';
+    END IF;
+
+    UPDATE FotografoProfessionista
+    SET
+      Nome = p_Nome,
+      Cognome = p_Cognome,
+      DataNascita = p_DataNascita,
+      DescrizioneProfilo = p_DescrizioneProfilo
+    WHERE Email = p_Email;
+
+END //
+
+DELIMITER ;
+
+
+
+DELIMITER //
+
+CREATE PROCEDURE EliminaTematicheFotografoProfessionista(
+    IN p_Email VARCHAR(254)
+)
+BEGIN
+
+    DELETE FROM Tratta
+    WHERE FotografoProfessionista = p_Email;
+
+END //
+
+DELIMITER ;
+
+
+
+DELIMITER //
+
+CREATE PROCEDURE InserisciTematicaFotografoProfessionista(
+    IN p_Email VARCHAR(254),
+    IN p_Tematica VARCHAR(100)
+)
+BEGIN
+
+    INSERT INTO Tratta (
+        Tematica,
+        FotografoProfessionista
+    )
+    VALUES (
+           p_Tematica,
+           p_Email
+       );
+
 END //
 
 DELIMITER ;
