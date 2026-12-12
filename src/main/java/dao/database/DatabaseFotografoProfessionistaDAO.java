@@ -35,21 +35,13 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
     @Override
     public FotografoProfessionista findByCredentials(Credenziali credenziali) {
 
-        // verifica se il fotografoProfessionista professionista è già presente in memoria
+        // verifica se il fotografoProfessionista è già presente in memoria
         FotografoProfessionista fotografoProfessionista = cache.get(credenziali.getUsername());
         if (fotografoProfessionista != null) {
             return fotografoProfessionista;
         }
 
         String sql = "{CALL CercaFotografoProfessionista(?)}";
-
-        String nome;
-        String cognome;
-        String email;
-        LocalDate dataNascita;
-        String descrizioneProfilo;
-
-        Set<Tematica> tematiche = new HashSet<>(); /* l'utilizzo di Set impedisce strutturalmente che una tematica si ripeta più volte */
 
         //recupera connessione al db e prepara la query da eseguire
         //try-with-resources: al termine del blocco try, invoca la chiusura di statement && connection
@@ -62,45 +54,62 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
             //try-with-resources: al termine del blocco try, invoca la chiusura di resultSet
             try (ResultSet resultSet = statement.executeQuery()) {
 
-                //se il resultSet è vuoto, restituisci null
+                //se il resultSet è vuoto, restituisce null
                 if (!resultSet.next()) {
                     return null;
                 }
 
-                //altrimenti, memorizza gli attributi in comune a tutte le ennuple del resultSet
-                nome = resultSet.getString("Nome");
-                cognome = resultSet.getString("Cognome");
-                email = resultSet.getString("Email");
-                dataNascita = resultSet.getObject("DataNascita", LocalDate.class);
-                descrizioneProfilo = resultSet.getString("DescrizioneProfilo");
-
-                //memorizza i valori dell'attributo NomeTematica, diversi in ogni ennupla del resultSet
-                do {
-                    String nomeTematica = resultSet.getString("NomeTematica");
-
-                    //l'if serve a gestire il caso in cui un FotografoProfessionista non possiede nessuna tematica associata
-                    if (nomeTematica != null) {
-                        try {
-                            //aggiunge la tematica i-esima al Set tematiche, dopo averla mappata nell'enum Tematiche
-                            tematiche.add(Tematica.valueOf(nomeTematica));
-                        } catch (IllegalArgumentException ex) {
-                            //gestione inconsistenza tra tematiche serializzate e tematiche previste dall'enum Tematiche
-                            throw new PersistenceException("Tematica non riconosciuta nel database: " + nomeTematica, ex);
-                        }
-                    }
-                } while (resultSet.next());
+                fotografoProfessionista = ricostruisciFotografoProfessionista(resultSet, credenziali);
             }
         }catch (SQLException ex) {
             throw handleSQLException("Impossibile recuperare il profilo del fotografoProfessionista professionista.", ex);
         }
 
-        // Ricostruisce il profilo del fotografoProfessionista professionista a partire dai dati recuperati dal database.
-        InizializzazioneProfiloProfessionistaBean specificheFotPro = new InizializzazioneProfiloProfessionistaBean(
-                descrizioneProfilo,
-                tematiche,
-                null
-        );
-        fotografoProfessionista = new FotografoProfessionista(
+        // Inserisce il nuovo oggetto nella cache
+        cache.put(credenziali.getUsername(), fotografoProfessionista);
+
+        return fotografoProfessionista;
+    }
+
+
+    // Metodo che ricostruisce un FotografoProfessionista a partire dal ResultSet
+    private FotografoProfessionista ricostruisciFotografoProfessionista(ResultSet resultSet, Credenziali credenziali) throws SQLException {
+
+        //memorizza gli attributi in comune a tutte le ennuple del resultSet
+        String nome = resultSet.getString("Nome");
+        String cognome = resultSet.getString("Cognome");
+        String email = resultSet.getString("Email");
+        LocalDate dataNascita = resultSet.getObject("DataNascita", LocalDate.class);
+        String descrizioneProfilo = resultSet.getString("DescrizioneProfilo");
+
+        Set<Tematica> tematiche = new HashSet<>();
+
+        //memorizza i valori dell'attributo NomeTematica, diversi per ogni ennupla del resultSet
+        do {
+            String nomeTematica = resultSet.getString("NomeTematica");
+
+            //l'if serve a gestire il caso in cui un FotografoProfessionista non possiede nessuna tematica associata
+            if (nomeTematica != null) {
+                try {
+                    //aggiunge la tematica i-esima al Set tematiche, dopo averla mappata nell'enum Tematica
+                    tematiche.add(Tematica.valueOf(nomeTematica));
+
+                } catch (IllegalArgumentException ex) {
+                    throw new PersistenceException("Tematica non riconosciuta nel database: " + nomeTematica, ex);
+                }
+            }
+
+        } while (resultSet.next());
+
+        // Ricostruisce il profilo del fotografoProfessionista professionista a partire dai dati recuperati dal database
+        InizializzazioneProfiloProfessionistaBean specificheFotPro =
+                new InizializzazioneProfiloProfessionistaBean(
+                        descrizioneProfilo,
+                        tematiche,
+                        null
+                );
+
+        return new FotografoProfessionista(
                 nome,
                 cognome,
                 email,
@@ -108,11 +117,6 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
                 credenziali,
                 specificheFotPro
         );
-
-        // Inserisce il nuovo oggetto nella cache
-        cache.put(credenziali.getUsername(), fotografoProfessionista);
-
-        return fotografoProfessionista;
     }
 
 

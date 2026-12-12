@@ -31,7 +31,7 @@ public class FotografoAmatoriale extends UtenteRegistrato{
         super(nome, cognome, email, dataNascita, credenziali);
 
         if(listaFotProNotificheAttive == null){
-            this.listaFotProNotificheAttive = new ArrayList<>(listaFotProNotificheAttive);
+            this.listaFotProNotificheAttive = new ArrayList<>();
         } else {
             this.listaFotProNotificheAttive = new ArrayList<>(listaFotProNotificheAttive);
         }
