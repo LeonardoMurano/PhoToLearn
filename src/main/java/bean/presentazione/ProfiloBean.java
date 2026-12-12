@@ -1,4 +1,4 @@
-package bean;
+package bean.presentazione;
 
 import java.time.LocalDate;
 
@@ -12,16 +12,7 @@ public class ProfiloBean {
     private String password;
 
 
-    public ProfiloBean(
-            String username,
-            String nome,
-            String cognome,
-            LocalDate dataNascita,
-            String email
-    ) {
-        this(username, nome, cognome, dataNascita, email, null);
-    }
-
+    // Costruttore nuovo oggetto ProfiloBean
     public ProfiloBean(
             String username,
             String nome,
@@ -36,6 +27,16 @@ public class ProfiloBean {
         this.email = email;
         this.dataNascita = dataNascita;
         this.password = password;
+    }
+
+    // Costruttore di copia ProfiloBean
+    public ProfiloBean(ProfiloBean profiloBean) {
+        this.username = profiloBean.getUsername();
+        this.nome = profiloBean.getNome();
+        this.cognome = profiloBean.getCognome();
+        this.dataNascita = profiloBean.getDataNascita();
+        this.email = profiloBean.getEmail();
+        this.password = profiloBean.getPassword();
     }
 
 

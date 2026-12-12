@@ -1,6 +1,6 @@
 package ui.cli;
 
-import bean.TipologiaProfiloBean;
+import bean.presentazione.TipologiaProfiloBean;
 import controller.session.SessionController;
 import context.UserSessionContext;
 import ui.cli.incommoncli.AuthenticationCliView;

@@ -1,8 +1,9 @@
 package ui.cli.fotografoprofessionistacli;
 
-import bean.ProfiloBean;
-import bean.ProfiloFotografoProfessionistaBean;
+import bean.presentazione.ProfiloBean;
+import bean.presentazione.ProfiloFotografoProfessionistaBean;
 import controller.gestioneprofilo.GestioneProfiloFotografoProfessionista;
+import exception.InvalidInputException;
 import ui.cli.AbstractCliView;
 import ui.cli.CliView;
 import ui.cli.incommoncli.DashboardCliView;
@@ -53,6 +54,7 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
                     case 3 -> {
                         return new DashboardCliView();
                     }
+                    default -> throw new InvalidInputException("Opzione selezionata non valida.");
                 }
 
             }catch(Exception ex){
@@ -111,7 +113,7 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
         );
 
         // recupera il Set di tematiche disponibili
-        Set<String> tematicheDisponibili = gestioneProfiloController.TematicheToBean().getTematiche();
+        Set<String> tematicheDisponibili = gestioneProfiloController.tematicheToBean().getTematiche();
         // converte il Set di tematiche disponibili in una List (necessario per poter mappare gli indici sulle descrizioni delle tematiche)
         List<String> tematiche = new ArrayList<>(tematicheDisponibili);
         // richiede all'utente di selezionare le tematiche trattate
@@ -128,19 +130,24 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
         }
 
 
-        // crea un nuovo Bean con tutte le informazioni inserite dall'utente
-        ProfiloFotografoProfessionistaBean modificheBean =
-                new ProfiloFotografoProfessionistaBean(
-                        profiloBean.getUsername(),
-                        nome,
-                        cognome,
-                        dataNascita,
-                        profiloBean.getEmail(),
+        // crea il bean contenente le informazioni comuni a tutti gli utenti aggiornate
+        ProfiloBean modificheComuniBean = new ProfiloBean(
+                profiloBean.getUsername(),
+                nome,
+                cognome,
+                dataNascita,
+                profiloBean.getEmail(),
+                password
+        );
+        // Estende il bean con le informazioni specifiche del fotografo professionista
+        ProfiloFotografoProfessionistaBean modificheBean = new ProfiloFotografoProfessionistaBean(
+                        modificheComuniBean,
                         descrizioneProfilo,
-                        selezionate,
-                        password
-                );
+                        selezionate
+        );
 
+
+        // invoca metodo del controller per apportare le modifiche al profilo
         gestioneProfiloController.aggiornaProfilo(modificheBean);
 
         printer.printSuccess("Profilo aggiornato con successo!");

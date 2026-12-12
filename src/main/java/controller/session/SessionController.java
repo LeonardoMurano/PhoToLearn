@@ -1,8 +1,8 @@
 package controller.session;
 
-import bean.LoginBean;
-import bean.RegistrazioneBean;
-import bean.TokenBean;
+import bean.presentazione.LoginBean;
+import bean.presentazione.RegistrazioneBean;
+import bean.presentazione.TokenBean;
 import boundary.EmailBoundary;
 import context.UserSessionContext;
 import dao.interfacce.credenziali.CredenzialiDAO;

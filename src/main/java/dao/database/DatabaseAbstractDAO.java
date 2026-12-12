@@ -26,7 +26,19 @@ public abstract class DatabaseAbstractDAO {
         }
     }
 
-    //converte SQLException in PersistenceException, incapsulando al suo interno la SQLException
+    // Esegue il rollback sulla connessione su cui è invocata
+    // Utilizzabile dai metodi delle sottoclassi che gestiscono transazioni esplicite
+    protected void rollback(Connection connection, Exception ex) {
+        try {
+            connection.rollback();
+        } catch (SQLException rollbackException) {
+            // Se il rollback fallisce, associa la nuova eccezione sollevata
+            // all'eccezione originale ex come 'eccezione soppressa'
+            ex.addSuppressed(rollbackException);
+        }
+    }
+
+    // Converte SQLException in PersistenceException, incapsulando al suo interno la SQLException
     protected PersistenceException handleSQLException(
             String message,
             SQLException exception) {

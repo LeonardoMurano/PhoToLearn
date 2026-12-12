@@ -1,7 +1,7 @@
 package controller.gestioneprofilo;
 
-import bean.ProfiloBean;
-import bean.TematicheBean;
+import bean.presentazione.ProfiloBean;
+import bean.presentazione.TematicheBean;
 
 public interface GestioneProfiloFotografoProfessionista {
 
@@ -9,5 +9,5 @@ public interface GestioneProfiloFotografoProfessionista {
 
     void aggiornaProfilo(ProfiloBean modificheBean);
 
-    TematicheBean TematicheToBean();
+    TematicheBean tematicheToBean();
 }

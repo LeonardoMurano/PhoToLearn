@@ -35,7 +35,7 @@ public class InputReader {
             try {
                 //converte la stringa in un intero e ne restituisce il valore
                 return Integer.parseInt(input);
-            } catch (NumberFormatException e) {
+            } catch (NumberFormatException _) {
                 //se il valore inserito non è compatibile con un int, stampa errore
                 printer.printError("Input non valido. Inserisci un numero intero.");
             }
@@ -144,7 +144,7 @@ public class InputReader {
                 // Recupera la descrizione associata all'indice inserito e la aggiunge in selezionate
                 selezionate.add(options.get(indice - 1));
 
-            } catch (NumberFormatException e) {
+            } catch (NumberFormatException _) {
                 throw new IllegalArgumentException("Selezione multipla attuale non valida.");
             }
         }
@@ -165,7 +165,7 @@ public class InputReader {
             try {
                 //restituisce la stringa convertita in un dato Java di tipo LocalDate
                 return LocalDate.parse(input, DATE_FORMATTER);
-            } catch (DateTimeParseException ex) {
+            } catch (DateTimeParseException _) {
                 printer.printError("Data non valida. Inserire una data nel formato gg/MM/aaaa.");
             }
         }
@@ -187,7 +187,7 @@ public class InputReader {
                 try {
                     //restituisce la stringa convertita in un dato Java di tipo LocalDate
                     return LocalDate.parse(input, DATE_FORMATTER);
-                } catch (DateTimeParseException ex) {
+                } catch (DateTimeParseException _) {
                     printer.printError("Data non valida. Inserire una data nel formato gg/MM/aaaa.");
                 }
             }

@@ -3,14 +3,15 @@ package model;
 import exception.InvalidInputException;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 public class UtenteRegistrato {
 
-    private String nome;
-    private String cognome;
-    private String email;
-    private LocalDate dataNascita;
-    private Credenziali credenziali;
+    private final String nome;
+    private final String cognome;
+    private final String email;
+    private final LocalDate dataNascita;
+    private final Credenziali credenziali;
 
     //costruttore UtenteRegistrato completo
     public UtenteRegistrato(
@@ -70,11 +71,11 @@ public class UtenteRegistrato {
         }
 
         if (email == null || email.length() > 254 ||
-            !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            !email.matches("^[^\\s@]++@[^\\s@.]++\\.[^\\s@]++$")) {
             throw new InvalidInputException("Email non valida");
         }
 
-        if (dataNascita == null || dataNascita.isAfter(LocalDate.now())) {
+        if (dataNascita == null || dataNascita.isAfter(LocalDate.now(ZoneId.systemDefault()))) {
             throw new InvalidInputException("Data di nascita non valida");
         }
     }

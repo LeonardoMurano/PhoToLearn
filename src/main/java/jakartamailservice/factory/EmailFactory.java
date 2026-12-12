@@ -2,7 +2,7 @@ package jakartamailservice.factory;
 
 import config.ConfigurationManager;
 import jakartamailservice.builder.CorpoEmailBuilder;
-import bean.EmailBean;
+import bean.presentazione.EmailBean;
 
 /** Classe con responsabilità di costruzione di nuovi oggetti Email:
  * applicazione del pattern singleton - può esistere al più una istanza di EmailFactory

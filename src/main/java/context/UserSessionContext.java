@@ -1,6 +1,6 @@
 package context;
 
-import bean.TipologiaProfiloBean;
+import bean.presentazione.TipologiaProfiloBean;
 import controller.gestioneprofilo.GestioneProfiloController;
 import model.FotografoAmatoriale;
 import model.FotografoProfessionista;

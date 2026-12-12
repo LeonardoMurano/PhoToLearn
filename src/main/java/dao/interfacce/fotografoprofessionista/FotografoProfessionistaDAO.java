@@ -12,5 +12,5 @@ public interface FotografoProfessionistaDAO {
     void registra(FotografoProfessionista profilo);
 
     // operazione che serializza le modifiche apportate a un oggetto FotografoAmatoriale rappresentante il profilo di un utente registrato al sistema
-    void aggiorna(FotografoProfessionista ProfiloAggiornato);
+    void aggiorna(FotografoProfessionista profiloAggiornato);
 }

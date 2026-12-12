@@ -6,6 +6,8 @@ import java.util.Set;
 //classe con responsabilità di stampa sul terminale
 public class OutputPrinter {
 
+    private static final String TITLE_SEPARATOR = " --- ";
+
 
     public void printHeader(String title) {
         System.out.println("\n========================================");
@@ -77,7 +79,7 @@ public class OutputPrinter {
 
         //se title non è null && title non è vuoto, stampa title
         if (title != null && !title.isEmpty()) {
-            System.out.println("\n--- " + title + " ---");
+            System.out.println("\n" + TITLE_SEPARATOR + title + TITLE_SEPARATOR);
         } else {
             System.out.println();
         }
@@ -93,7 +95,7 @@ public class OutputPrinter {
 
         //se title non è null && title non è vuoto, stampa title
         if (title != null && !title.isEmpty()) {
-            System.out.println("\n--- " + title + " ---");
+            System.out.println("\n" + TITLE_SEPARATOR + title + TITLE_SEPARATOR);
         } else {
             System.out.println();
         }
@@ -110,7 +112,7 @@ public class OutputPrinter {
 
         // Se title non è null && title non è vuoto, stampa title
         if (title != null && !title.isEmpty()) {
-            System.out.println("\n--- " + title + " ---");
+            System.out.println("\n" + TITLE_SEPARATOR + title + TITLE_SEPARATOR);
         } else {
             System.out.println();
         }

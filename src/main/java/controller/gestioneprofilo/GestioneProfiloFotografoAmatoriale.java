@@ -1,7 +1,6 @@
 package controller.gestioneprofilo;
 
-import bean.ProfiloBean;
-import bean.ProfiloFotografoProfessionistaBean;
+import bean.presentazione.ProfiloBean;
 
 public interface GestioneProfiloFotografoAmatoriale {
 

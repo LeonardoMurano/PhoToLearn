@@ -6,7 +6,7 @@ import java.util.List;
 
 public class FotografoAmatoriale extends UtenteRegistrato{
 
-    private List<UtenteRegistrato> listaFotProNotificheAttive;
+    private final List<UtenteRegistrato> listaFotProNotificheAttive;
 
     //costruttore FotografoAmatoriale con listaFotProNotificheAttive vuota
     public FotografoAmatoriale(
@@ -29,36 +29,14 @@ public class FotografoAmatoriale extends UtenteRegistrato{
             List<UtenteRegistrato> listaFotProNotificheAttive
     ){
         super(nome, cognome, email, dataNascita, credenziali);
-        this.listaFotProNotificheAttive = new ArrayList<>(listaFotProNotificheAttive);
+
+        if(listaFotProNotificheAttive == null){
+            this.listaFotProNotificheAttive = new ArrayList<>(listaFotProNotificheAttive);
+        } else {
+            this.listaFotProNotificheAttive = new ArrayList<>(listaFotProNotificheAttive);
+        }
     }
 
-    //costruttore FotografoAmatoriale con listaFotProNotificheAttive vuota && Credenziali costruita al proprio interno
-    public FotografoAmatoriale(
-            String nome,
-            String cognome,
-            String email,
-            LocalDate dataNascita,
-            String username,
-            String password,
-            Ruolo ruolo
-    ){
-        this(nome, cognome, email, dataNascita, username, password, ruolo, new ArrayList<>());
-    }
-
-    //costruttore FotografoAmatoriale con listaFotProNotificheAttive presente && Credenziali costruita al proprio interno
-    public FotografoAmatoriale(
-            String nome,
-            String cognome,
-            String email,
-            LocalDate dataNascita,
-            String username,
-            String password,
-            Ruolo ruolo,
-            List<UtenteRegistrato> listaFotProNotificheAttive
-    ){
-        super(nome, cognome, email, dataNascita, username, password, ruolo);
-        this.listaFotProNotificheAttive = new ArrayList<>(listaFotProNotificheAttive);
-    }
 
 
     public List<UtenteRegistrato> getListaFotProNotificheAttive(){

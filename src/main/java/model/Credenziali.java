@@ -4,9 +4,9 @@ import exception.InvalidInputException;
 
 public class Credenziali {
 
-    private String username;
-    private String password;
-    private Ruolo ruolo;
+    private final String username;
+    private final String password;
+    private final Ruolo ruolo;
 
     public Credenziali(String username, String password,  Ruolo ruolo) {
 
@@ -24,11 +24,11 @@ public class Credenziali {
             Ruolo ruolo
     ) {
 
-        if (username == null || username.isBlank() || username.length() > 20) {
+        if (username == null || username.isBlank() || username.length() < 4 || username.length() > 20) {
             throw new InvalidInputException("Username non valido");
         }
 
-        if (password == null || password.isBlank() || password.length() > 32) {
+        if (password == null || password.isBlank() || password.length() < 8 || password.length() > 32) {
             throw new InvalidInputException("Password non valida");
         }
 

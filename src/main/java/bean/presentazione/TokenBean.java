@@ -1,4 +1,4 @@
-package bean;
+package bean.presentazione;
 
 public class TokenBean {
 

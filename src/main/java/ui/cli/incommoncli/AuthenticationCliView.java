@@ -1,9 +1,9 @@
 package ui.cli.incommoncli;
 
-import bean.TokenBean;
+import bean.presentazione.TokenBean;
 import controller.session.SessionController;
-import bean.LoginBean;
-import bean.RegistrazioneBean;
+import bean.presentazione.LoginBean;
+import bean.presentazione.RegistrazioneBean;
 import exception.InvalidInputException;
 import model.Ruolo;
 import ui.cli.AbstractCliView;

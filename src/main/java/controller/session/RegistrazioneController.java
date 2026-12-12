@@ -1,8 +1,9 @@
 package controller.session;
 
-import bean.EmailBean;
-import bean.RegistrazioneBean;
-import bean.TokenBean;
+import bean.presentazione.EmailBean;
+import bean.dominio.InizializzazioneProfiloProfessionistaBean;
+import bean.presentazione.RegistrazioneBean;
+import bean.presentazione.TokenBean;
 import boundary.EmailBoundary;
 import dao.interfacce.credenziali.CredenzialiDAO;
 import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
@@ -68,6 +69,9 @@ public class RegistrazioneController {
         LocalDate dataNascita = registrazioneBean.getDataNascita();
 
 
+        //costruisce oggetto Credenziali
+        Credenziali nuoveCredenziali = new Credenziali(username, password, ruolo);
+
         //costruisce oggetto FotografoProfessionista o FotografoAmatoriale, in base al ruolo scelto
         //alla creazione, vengono eseguiti controlli di sintassi sugli attributi del loro stato
         switch (ruolo) {
@@ -77,19 +81,22 @@ public class RegistrazioneController {
                         cognome,
                         email,
                         dataNascita,
-                        username,
-                        password,
-                        ruolo);
+                        nuoveCredenziali);
 
-            case FOTOGRAFOPROFESSIONISTA ->
+            case FOTOGRAFOPROFESSIONISTA ->{
+                InizializzazioneProfiloProfessionistaBean specificheDefault = new InizializzazioneProfiloProfessionistaBean(
+                        null,
+                        null,
+                        null
+                );
                 nuovoProfilo = new FotografoProfessionista(
                         nome,
                         cognome,
                         email,
                         dataNascita,
-                        username,
-                        password,
-                        ruolo);
+                        nuoveCredenziali,
+                        specificheDefault);
+            }
 
             default ->
                 throw new IllegalStateException("ruolo non valido");
@@ -162,7 +169,7 @@ public class RegistrazioneController {
         try {
             // Costruisci e invia email di conferma registrazione completata con successo
             inviaEmailConfermaRegistrazione(nuovoProfilo);
-        } catch (EmailSendingException ignored) {
+        } catch (EmailSendingException _) {
             // la registrazione è comunque conclusa con successo: l'eccezione viene ignorata
         }
 
@@ -192,16 +199,16 @@ public class RegistrazioneController {
 
     private void serializzaProfilo(UtenteRegistrato profilo) {
 
-        if (profilo instanceof FotografoAmatoriale fotografoAmatoriale) {
-            //serializzazione nuovo profilo di FotografoAmatoriale
-            fotografoAmatorialeDAO.registra(fotografoAmatoriale);
+        switch (profilo) {
 
-        } else if (profilo instanceof FotografoProfessionista fotografoProfessionista) {
-            //serializzazione nuovo profilo di FotografoProfessionista
-            fotografoProfessionistaDAO.registra(fotografoProfessionista);
+            // serializzazione del nuovo profilo di FotografoAmatoriale
+            case FotografoAmatoriale fotografoAmatoriale -> fotografoAmatorialeDAO.registra(fotografoAmatoriale);
 
-        } else {
-            throw new IllegalStateException("Tipologia di profilo non supportata");
+            // serializzazione del nuovo profilo di FotografoProfessionista
+            case FotografoProfessionista fotografoProfessionista -> fotografoProfessionistaDAO.registra(fotografoProfessionista);
+
+            default -> throw new IllegalStateException("Tipologia di profilo non supportata");
+
         }
     }
 

@@ -1,6 +1,6 @@
 package controller.session;
 
-import bean.LoginBean;
+import bean.presentazione.LoginBean;
 import dao.interfacce.credenziali.CredenzialiDAO;
 import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
 import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
@@ -55,14 +55,13 @@ public class LoginController {
 
         //recupera e restituisce info necessarie all'avvio della sessione dell'utente
         UtenteRegistrato profiloFotografo = switch (credenziali.getRuolo()) {
-            case FOTOGRAFOAMATORIALE ->{
-                //recupera info di FotografoAmatoriale che si è autenticato, in funzione delle credenziali inserite
-                    yield fotografoAmatorialeDAO.findByCredentials(credenziali);
-            }
-            case FOTOGRAFOPROFESSIONISTA -> {
-                //recupera info di FotografoProfessionista che si è autenticato, in funzione delle credenziali inserite
-                yield fotografoProfessionistaDAO.findByCredentials(credenziali);
-            }
+
+            //recupera info di FotografoAmatoriale che si è autenticato, in funzione delle credenziali inserite
+            case FOTOGRAFOAMATORIALE -> fotografoAmatorialeDAO.findByCredentials(credenziali);
+
+            //recupera info di FotografoProfessionista che si è autenticato, in funzione delle credenziali inserite
+            case FOTOGRAFOPROFESSIONISTA -> fotografoProfessionistaDAO.findByCredentials(credenziali);
+
         };
 
         //gestione caso di inconsistenza nel db: le credenziali non possiedono un profilo associato

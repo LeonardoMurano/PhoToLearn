@@ -102,8 +102,6 @@ public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implemen
     @Override
     public void registra(FotografoAmatoriale profilo) {
 
-        String sql = "{CALL RegistraFotografoAmatoriale(?, ?, ?, ?, ?)}";
-
         //recupera connessione al db
         //try-with-resources: al termine del blocco try, invoca la chiusura di connection
         try (Connection connection = getConnection()) {
@@ -111,44 +109,8 @@ public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implemen
             //imposta la proprietà di autocommit della connessione al db recuperata a false
             connection.setAutoCommit(false);
 
-            try {
-                // 1 - serializzazione oggetto Credenziali (delegata a metodo di CredenzialiDAO)
-                credenzialiDAOPersistence.registra(profilo.getCredenziali(), connection);
-
-                // 2 - serializzazione oggetto FotografoAmatoriale
-                try (CallableStatement statement = connection.prepareCall(sql)) {
-
-                    statement.setString(1, profilo.getEmail());
-                    statement.setString(2, profilo.getNome());
-                    statement.setString(3, profilo.getCognome());
-                    statement.setDate(4, java.sql.Date.valueOf(profilo.getDataNascita()));
-                    statement.setString(5, profilo.getCredenziali().getUsername());
-
-                    statement.execute();
-                }
-
-                // esegue il commit di entrambe le operazioni di serializzazione
-                connection.commit();
-
-            } catch (SQLException | RuntimeException ex) {
-
-                // Se la transazione non va a buon fine esegue il rollback
-                try {
-                    connection.rollback();
-                } catch (SQLException rollbackException) {
-                    // Se il rollback fallisce, associamo la nuova eccezione sollevata
-                    // all'eccezione originale ex come 'eccezione soppressa'
-                    ex.addSuppressed(rollbackException);
-                }
-
-                // Converte SQLException in PersistenceException,
-                // preservando le RuntimeException già applicative
-                if (ex instanceof SQLException sqlException) {
-                    throw handleSQLException("Errore durante la registrazione dell'utente.", sqlException);
-                }
-
-                throw ex;
-            }
+            // Esegue la transazione di registrazione
+            eseguiTransazioneRegistrazione(connection, profilo);
 
         }catch (SQLException ex){
             throw handleSQLException("Errore nella gestione della connessione al database.", ex);
@@ -162,13 +124,51 @@ public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implemen
     }
 
 
+    // metodo che coordina la transazione per la serializzazione di un nuovo fotografo amatoriale
+    private void eseguiTransazioneRegistrazione(Connection connection, FotografoAmatoriale profilo){
+
+        String sql = "{CALL RegistraFotografoAmatoriale(?, ?, ?, ?, ?)}";
+
+        try {
+
+            // 1 - Serializzazione dell'oggetto Credenziali
+            credenzialiDAOPersistence.registra(profilo.getCredenziali(), connection);
+
+            // 2 - Serializzazione dell'oggetto FotografoAmatoriale
+            try (CallableStatement statement = connection.prepareCall(sql)) {
+
+                statement.setString(1, profilo.getEmail());
+                statement.setString(2, profilo.getNome());
+                statement.setString(3, profilo.getCognome());
+                statement.setDate(4, java.sql.Date.valueOf(profilo.getDataNascita()));
+                statement.setString(5, profilo.getCredenziali().getUsername());
+
+                statement.execute();
+            }
+
+            // Esegue il commit di entrambe le operazioni
+            connection.commit();
+
+        } catch (SQLException ex) {
+            // Se la transazione non va a buon fine esegue il rollback
+            rollback(connection, ex);
+
+            throw handleSQLException("Errore durante la registrazione dell'utente.", ex);
+
+        } catch (RuntimeException ex) {
+            // Se la transazione non va a buon fine esegue il rollback
+            rollback(connection, ex);
+
+            throw ex;
+        }
+    }
+
+
     /** Metodo che serializza le modifiche apportate a un oggetto FotografoAmatoriale
      *  rappresentante il profilo di un utente registrato al sistema
      */
     @Override
     public void aggiorna(FotografoAmatoriale profiloAggiornato){
-
-        String sql = "{CALL AggiornaFotografoAmatoriale(?, ?, ?, ?)}";
 
         //recupera connessione al db
         //try-with-resources: al termine del blocco try, invoca la chiusura di connection
@@ -177,44 +177,8 @@ public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implemen
             //imposta la proprietà di autocommit della connessione al db recuperata a false
             connection.setAutoCommit(false);
 
-            try {
-
-                // 1 - serializzazione modifiche oggetto Credenziali (delegata a metodo di CredenzialiDAO)
-                credenzialiDAOPersistence.aggiornaPassword(profiloAggiornato.getCredenziali(), connection);
-
-                // 2 - serializzazione modifiche oggetto FotografoAmatoriale
-                try (CallableStatement statement = connection.prepareCall(sql)) {
-
-                    statement.setString(1, profiloAggiornato.getEmail());
-                    statement.setString(2, profiloAggiornato.getNome());
-                    statement.setString(3, profiloAggiornato.getCognome());
-                    statement.setDate(4, java.sql.Date.valueOf(profiloAggiornato.getDataNascita()));
-
-                    statement.execute();
-                }
-
-                // esegue il commit di entrambe le operazioni di serializzazione
-                connection.commit();
-
-            } catch (SQLException | RuntimeException ex) {
-
-                // Se la transazione non va a buon fine esegue il rollback
-                try {
-                    connection.rollback();
-                } catch (SQLException rollbackException) {
-                    // Se il rollback fallisce, associamo la nuova eccezione sollevata
-                    // all'eccezione originale ex come 'eccezione soppressa'
-                    ex.addSuppressed(rollbackException);
-                }
-
-                // Converte SQLException in PersistenceException,
-                // preservando le RuntimeException già applicative
-                if (ex instanceof SQLException sqlException) {
-                    throw handleSQLException("Errore durante l'aggiornamento del profilo.", sqlException);
-                }
-
-                throw ex;
-            }
+            // Esegue la transazione di aggiornamento
+            eseguiTransazioneAggiornamento(connection, profiloAggiornato);
 
         } catch (SQLException ex) {
             throw handleSQLException("Errore nella gestione della connessione al database.", ex);
@@ -227,5 +191,49 @@ public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implemen
         // Inserisce l'oggetto Credenziali nella cache di CredenzialiDAO
         // Se l'oggetto modificato era presente in cache, lo sostituisce con la versione aggiornata
         credenzialiDAOPersistence.aggiornaCache(profiloAggiornato.getCredenziali());
+    }
+
+
+    // Metodo che coordina la transazione per l'aggiornamento del profilo di un fotografo amatoriale.
+    private void eseguiTransazioneAggiornamento(Connection connection, FotografoAmatoriale profiloAggiornato) {
+
+        String sql = "{CALL AggiornaFotografoAmatoriale(?, ?, ?, ?)}";
+
+        try {
+
+            // 1 - serializzazione modifiche oggetto Credenziali (delegata a metodo di CredenzialiDAO)
+            credenzialiDAOPersistence.aggiornaPassword(
+                    profiloAggiornato.getCredenziali(),
+                    connection
+            );
+
+            // 2 - serializzazione modifiche oggetto FotografoAmatoriale
+            try (CallableStatement statement = connection.prepareCall(sql)) {
+
+                statement.setString(1, profiloAggiornato.getEmail());
+                statement.setString(2, profiloAggiornato.getNome());
+                statement.setString(3, profiloAggiornato.getCognome());
+                statement.setDate(4, java.sql.Date.valueOf(profiloAggiornato.getDataNascita()));
+
+                statement.execute();
+            }
+
+            // esegue il commit di entrambe le operazioni di serializzazione
+            connection.commit();
+
+        } catch (SQLException ex) {
+
+            // Se la transazione non va a buon fine esegue il rollback
+            rollback(connection, ex);
+
+            throw handleSQLException("Errore durante l'aggiornamento del profilo.", ex);
+
+        } catch (RuntimeException ex) {
+
+            // Se la transazione non va a buon fine esegue il rollback
+            rollback(connection, ex);
+
+            throw ex;
+        }
     }
 }

@@ -142,7 +142,10 @@ END //
 DELIMITER ;
 
 
-
+-- -----------------------------------------------------
+-- stored procedure RegistraCredenziali
+-- -----------------------------------------------------
+-- inserisce nel database un'istanza Credenziali
 DELIMITER //
 
 CREATE PROCEDURE RegistraCredenziali(
@@ -167,7 +170,10 @@ END //
 DELIMITER ;
 
 
-
+-- -----------------------------------------------------
+-- stored procedure RegistraFotografoAmatoriale
+-- -----------------------------------------------------
+-- inserisce nel database un'istanza di FotografoAmatoriale
 DELIMITER //
 
 CREATE PROCEDURE RegistraFotografoAmatoriale(
@@ -198,7 +204,10 @@ END //
 DELIMITER ;
 
 
-
+-- -----------------------------------------------------
+-- stored procedure RegistraFotografoProfessionista
+-- -----------------------------------------------------
+-- inserisce nel database un'istanza di FotografoProfessionista
 DELIMITER //
 
 CREATE PROCEDURE RegistraFotografoProfessionista(
@@ -232,7 +241,10 @@ END //
 DELIMITER ;
 
 
-
+-- -----------------------------------------------------
+-- stored procedure AggiornaPasswordCredenziali
+-- -----------------------------------------------------
+-- aggiorna l'istanza di Credenziali tale che NomeUtente = p_NomeUtente
 DELIMITER //
 
 CREATE PROCEDURE AggiornaPasswordCredenziali(
@@ -258,7 +270,10 @@ END //
 DELIMITER ;
 
 
-
+-- -----------------------------------------------------
+-- stored procedure AggiornaFotografoAmatoriale
+-- -----------------------------------------------------
+-- aggiorna l'istanza di FotografoAmatoriale tale che Email = p_Email
 DELIMITER //
 
 CREATE PROCEDURE AggiornaFotografoAmatoriale(
@@ -290,7 +305,10 @@ END //
 DELIMITER ;
 
 
-
+-- -----------------------------------------------------
+-- stored procedure AggiornaFotografoProfessionista
+-- -----------------------------------------------------
+-- aggiorna l'istanza di FotografoProfessionista tale che Email = p_Email
 DELIMITER //
 
 CREATE PROCEDURE AggiornaFotografoProfessionista(
@@ -324,7 +342,10 @@ END //
 DELIMITER ;
 
 
-
+-- -----------------------------------------------------
+-- stored procedure EliminaTematicheFotografoProfessionista
+-- -----------------------------------------------------
+-- elimina le istanze di Tratta tali che FotografoProfessionista = p_Email
 DELIMITER //
 
 CREATE PROCEDURE EliminaTematicheFotografoProfessionista(
@@ -340,7 +361,10 @@ END //
 DELIMITER ;
 
 
-
+-- -----------------------------------------------------
+-- stored procedure InserisciTematicaFotografoProfessionista
+-- -----------------------------------------------------
+-- inserisce nel database un'istanza di Tratta
 DELIMITER //
 
 CREATE PROCEDURE InserisciTematicaFotografoProfessionista(

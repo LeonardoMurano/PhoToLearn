@@ -1,4 +1,4 @@
-package bean;
+package bean.presentazione;
 
 import java.util.HashSet;
 import java.util.Set;

@@ -1,7 +1,8 @@
 package ui.cli.fotografoamatorialecli;
 
-import bean.ProfiloBean;
+import bean.presentazione.ProfiloBean;
 import controller.gestioneprofilo.GestioneProfiloFotografoAmatoriale;
+import exception.InvalidInputException;
 import ui.cli.AbstractCliView;
 import ui.cli.CliView;
 import ui.cli.incommoncli.DashboardCliView;
@@ -44,11 +45,12 @@ public class GestioneProfiloFotAmCliVIew extends AbstractCliView {
 
                 int scelta = reader.readInt("Selezionare un'opzione: ", 1, 2);
 
-                switch (scelta) {
-                    case 1 -> modificaProfilo();
-                    case 2 -> {
-                        return new DashboardCliView();
-                    }
+                if(scelta == 1) {
+                    modificaProfilo();
+                } else if(scelta == 2) {
+                    return new DashboardCliView();
+                } else {
+                    throw new InvalidInputException("Opzione selezionata non valida.");
                 }
 
             }catch(Exception ex){
