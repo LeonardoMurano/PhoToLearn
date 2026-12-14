@@ -41,7 +41,7 @@ public class DatiExifFotografia {
     }
 
 
-    // Metodi con responsabilità di validazione degli attributi che trattano
+    // Metodi con responsabilità di validazione degli attributi
 
     private void validaModelloFotocamera(String modelloFotocamera) {
         if (modelloFotocamera != null
@@ -88,5 +88,32 @@ public class DatiExifFotografia {
                     "Il valore ISO deve essere maggiore di zero."
             );
         }
+    }
+
+
+    // Metodi getter
+
+    public LocalDate getData() {
+        return data;
+    }
+
+    public LocalTime getOrario() {
+        return orario;
+    }
+
+    public String getModelloFotocamera() {
+        return modelloFotocamera;
+    }
+
+    public BigDecimal getDiaframma() {
+        return diaframma;
+    }
+
+    public String getTempoPosa() {
+        return tempoPosa;
+    }
+
+    public Integer getIso() {
+        return iso;
     }
 }

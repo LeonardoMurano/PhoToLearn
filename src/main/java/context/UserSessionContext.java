@@ -108,9 +108,6 @@ public class UserSessionContext {
     }
 
     public GestioneFotografieProfiloController createGestioneFotografieProfiloController() {
-        return new GestioneFotografieProfiloController(
-                ApplicationContext.getInstance().getFileSystemBoundary(),
-                ApplicationContext.getInstance().getExifBoundary()
-                );
+        return new GestioneFotografieProfiloController(this);
     }
 }

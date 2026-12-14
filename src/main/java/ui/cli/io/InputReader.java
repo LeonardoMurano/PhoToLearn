@@ -72,8 +72,12 @@ public class InputReader {
 
     public String readString(String prompt, String defaultValue) {
 
-        //stampa a schermo il contenuto del box
-        printer.printBox(prompt, defaultValue);
+        // se il default value non è "" ne stampa il contenuto in un box
+        if(defaultValue.isEmpty()) {
+            printer.printPrompt(prompt);
+        } else {
+            printer.printBox(prompt, defaultValue);
+        }
         //legge l'intera riga inserita dall'utente, eliminando spazi vuoti iniziali e finali e ne restituisce il valore
         String input = scanner.nextLine().trim();
 
@@ -83,6 +87,22 @@ public class InputReader {
         } else {
             return input;
         }
+    }
+
+
+    public String readDescription(String prompt) {
+
+        printer.printPrompt(prompt + "\n");
+
+        String input = scanner.nextLine().trim();
+
+        // INVIO: restituisce defaultValue
+        if (input.isEmpty()) {
+            return "";
+        }
+
+        // altrimenti, restituisce input
+        return input;
     }
 
 
@@ -101,7 +121,7 @@ public class InputReader {
 
         // 0: svuota la descrizione
         if (input.equals("0")) {
-            return null;
+            return "";
         }
 
         // altrimenti, restituisce input

@@ -1,8 +1,6 @@
 package ui.cli.fotografoprofessionistacli;
 
-import bean.presentazione.PathnameBean;
-import bean.presentazione.ProfiloBean;
-import bean.presentazione.ProfiloFotografoProfessionistaBean;
+import bean.presentazione.*;
 import controller.gestioneprofilo.GestioneProfiloFotografoProfessionista;
 import exception.InvalidInputException;
 import ui.cli.AbstractCliView;
@@ -179,12 +177,8 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
             case 1 -> aggiungiFotografia();
             case 2 -> modificaFotografia();
             case 3 -> eliminaFotografia();
-            case 4 -> {
-                return;
-            }
             default -> throw new InvalidInputException("Opzione selezionata non valida.");
         }
-
     }
 
 
@@ -194,14 +188,71 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
 
         // l'utente fornisce il pathname dell'immagine da inserire
         String pathname = reader.readString(
-                "Inserire il pathname dell'immagine: "
+                "Inserire il pathname dell'immagine (estensioni ammesse: '.jpg', '.JPG', '.jpeg', '.JPEG'): "
         );
+
+        printer.printInfo("Elaborazione fotografia in corso...");
+
+        // invoca metodo per iniziare l'aggiunta della fotografia
+        iniziaAggiuntaFotografia(pathname);
+
+        printer.printInfo("Elaborazione fotografia completata.");
+
+        // l'utente fornisce il luogo di scatto e una descrizione della nuova fotografia
+        String luogo = reader.readString("Aggiungere il luogo di scatto (facoltativo): ", "");
+        String descrizioneFotografia = reader.readDescription("Aggiungere una descrizione (facoltativo): ");
+
+        // invoca metodo per concludere l'aggiunta della fotografia
+        FotografiaBean fotografiaBean = concludiAggiuntaFotografia(luogo, descrizioneFotografia);
+
+        printer.printInfo("Fotografia aggiunta con successo!");
+        // invoca metodo per la stampa a schermo delle informazioni contenute in FotografiaBean
+        mostraFotografia(fotografiaBean);
+    }
+
+
+    private void iniziaAggiuntaFotografia(String pathname){
 
         // crea nuovo PathnameBean
         PathnameBean pathnameBean = new PathnameBean(pathname);
 
         // invoca metodo per il caricamento della fotografia
         gestioneProfiloController.caricaFotografia(pathnameBean);
+    }
+
+
+    private FotografiaBean concludiAggiuntaFotografia(String luogo, String descrizioneFotografia){
+
+        // crea nuovo InfoFacoltativeFotografiaBean
+        InfoFacoltativeFotografiaBean infoFacoltativeFotografiaBean = new InfoFacoltativeFotografiaBean(
+                luogo,
+                descrizioneFotografia
+        );
+
+        // invoca metodo per la conclusione dell'aggiunta di una fotografia
+        return gestioneProfiloController.completaCaricamentoFotografia(infoFacoltativeFotografiaBean);
+    }
+
+
+    private void mostraFotografia(FotografiaBean fotografiaBean){
+
+        printer.printWarning("Rendering delle immagini non supportato in cli.");
+        printer.printList(
+                "La tua fotografia",
+                List.of(
+                        "Nome: " + fotografiaBean.getNome(),
+                        "Fotografo: " + fotografiaBean.getUsernameFotografo(),
+                        "Luogo: " + fotografiaBean.getLuogoScatto(),
+                        "Data: " + fotografiaBean.getDatiExifBean().getData().format(DATE_FORMATTER),
+                        "Orario: " + fotografiaBean.getDatiExifBean().getOrario(),
+                        "Modello fotocamera: " + fotografiaBean.getDatiExifBean().getModelloFotocamera(),
+                        "Diaframma: " + fotografiaBean.getDatiExifBean().getDiaframma(),
+                        "Tempo di posa: " + fotografiaBean.getDatiExifBean().getTempoPosa(),
+                        "ISO: " + fotografiaBean.getDatiExifBean().getIso()
+                )
+        );
+
+        printer.printDescription("descrizione fotografia", fotografiaBean.getDescrizioneFotografia());
     }
 
 
@@ -212,5 +263,9 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
 
     private void modificaFotografia(){
 
+        printer.printSubheading("MODIFICA FOTOGRAFIA");
+
+        // Invoca metodo che restituisce una lista delle fotografie composte dal FotografoProfessionista
+        gestioneProfiloController.mostraListaFotografieProfilo();
     }
 }

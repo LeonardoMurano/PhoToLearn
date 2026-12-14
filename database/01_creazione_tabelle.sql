@@ -130,18 +130,11 @@ CREATE TABLE IF NOT EXISTS `PhoToLearn`.`Fotografia` (
   `Data` DATE NULL,
   `Orario` TIME NULL,
   `Luogo` VARCHAR(100) NULL,
-  `Latitudine` DECIMAL(10,8) NULL,
-  `Longitudine` DECIMAL(11,8) NULL,
   `ModelloFotocamera` VARCHAR(100) NULL,
-  `ModelloObiettivo` VARCHAR(100) NULL,
-  `LunghezzaFocale` DECIMAL(6,2) NULL,
   `Diaframma` DECIMAL(4,1) NULL,
   `TempoPosa` VARCHAR(30) NULL,
   `Iso` INT UNSIGNED NULL,
-  `ModoMessaFuoco` VARCHAR(30) NULL,
-  `ModoAreaAF` VARCHAR(30) NULL,
   `DescrizioneFoto` VARCHAR(250) NULL,
-  `DescrizionePostFoto` VARCHAR(250) NULL,
   `FotografoProfessionista` VARCHAR(254) NOT NULL,
   PRIMARY KEY (`IdFotografia`),
   INDEX `fk_Fotografia_FotografoProfessionista1_idx` (`FotografoProfessionista` ASC) VISIBLE,
@@ -150,19 +143,7 @@ CREATE TABLE IF NOT EXISTS `PhoToLearn`.`Fotografia` (
     REFERENCES `PhoToLearn`.`FotografoProfessionista` (`Email`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
-    
-  CONSTRAINT chk_Fotografia_Latitudine
-    CHECK (Latitudine IS NULL OR Latitudine BETWEEN -90 AND 90),
-  CONSTRAINT chk_Fotografia_Longitudine
-    CHECK (Longitudine IS NULL OR Longitudine BETWEEN -180 AND 180),
-  CONSTRAINT chk_Fotografia_Coordinate
-    CHECK (
-        (Latitudine IS NULL AND Longitudine IS NULL)
-        OR
-        (Latitudine IS NOT NULL AND Longitudine IS NOT NULL)
-    ),
-  CONSTRAINT chk_Fotografia_LunghezzaFocale
-    CHECK (LunghezzaFocale IS NULL OR LunghezzaFocale > 0),
+
   CONSTRAINT chk_Fotografia_Diaframma
     CHECK (Diaframma IS NULL OR Diaframma > 0),
   CONSTRAINT chk_Fotografia_Iso

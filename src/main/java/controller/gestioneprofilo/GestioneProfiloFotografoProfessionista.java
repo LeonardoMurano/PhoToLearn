@@ -1,8 +1,6 @@
 package controller.gestioneprofilo;
 
-import bean.presentazione.PathnameBean;
-import bean.presentazione.ProfiloBean;
-import bean.presentazione.TematicheBean;
+import bean.presentazione.*;
 
 public interface GestioneProfiloFotografoProfessionista {
 
@@ -15,4 +13,8 @@ public interface GestioneProfiloFotografoProfessionista {
     void iniziaGestioneFotografieProfilo();
 
     void caricaFotografia(PathnameBean pathnameBean);
+
+    FotografiaBean completaCaricamentoFotografia(InfoFacoltativeFotografiaBean infoFacoltativeFotografiaBean);
+
+    ListaFotografieBean mostraListaFotografieProfilo();
 }

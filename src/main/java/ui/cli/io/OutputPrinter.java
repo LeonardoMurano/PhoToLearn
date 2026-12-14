@@ -31,6 +31,11 @@ public class OutputPrinter {
     }
 
 
+    public void printWarning(String message) {
+        System.out.println("[WARNING] " + message);
+    }
+
+
     public void printError(String message) {
         System.out.println("[ERROR] " + message);
     }

@@ -1,9 +1,9 @@
 package boundary;
 
 import bean.presentazione.DatiExifBean;
-import bean.presentazione.FotografiaBean;
+import bean.presentazione.FileFotografiaBean;
 
 public interface ExifBoundary {
 
-    DatiExifBean estraiDatiExif(FotografiaBean fotografiaBean);
+    DatiExifBean estraiDatiExif(FileFotografiaBean fotografiaBean);
 }

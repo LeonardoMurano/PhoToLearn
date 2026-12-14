@@ -25,7 +25,11 @@ public class FotografoProfessionista extends UtenteRegistrato{
 
         validaDatiSpecifici(datiSpecificiFotPro);
 
-        this.descrizioneProfilo = datiSpecificiFotPro.getDescrizioneProfilo();
+        if(datiSpecificiFotPro.getDescrizioneProfilo() == null){
+            this.descrizioneProfilo = "";
+        } else {
+            this.descrizioneProfilo = datiSpecificiFotPro.getDescrizioneProfilo();
+        }
 
         this.tematiche = new HashSet<>(datiSpecificiFotPro.getTematiche());
 
@@ -64,5 +68,11 @@ public class FotografoProfessionista extends UtenteRegistrato{
 
     public List<Fotografia> getFotografie(){
         return new ArrayList<>(fotografie);
+    }
+
+
+    // metodo di aggiunta riferimento a Fotografia alla lista fotografie
+    public void addFotografia(Fotografia fotografia) {
+        fotografie.add(Objects.requireNonNull(fotografia));
     }
 }

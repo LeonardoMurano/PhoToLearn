@@ -385,3 +385,119 @@ BEGIN
 END //
 
 DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- stored procedure RegistraFotografia
+-- -----------------------------------------------------
+-- inserisce nel database un'istanza di Fotografia, dati Exif esclusi, e restituisce p_IdFotografia
+DELIMITER $$
+
+CREATE PROCEDURE RegistraFotografia(
+    IN p_NomeFile VARCHAR(255),
+    IN p_FileFotografia MEDIUMBLOB,
+    IN p_Luogo VARCHAR(100),
+    IN p_DescrizioneFoto VARCHAR(250),
+    IN p_FotografoProfessionista VARCHAR(254),
+    OUT p_IdFotografia BIGINT
+)
+BEGIN
+
+    INSERT INTO Fotografia (
+        NomeFile,
+        FileFotografia,
+        Luogo,
+        DescrizioneFoto,
+        FotografoProfessionista
+    )
+    VALUES (
+        p_NomeFile,
+        p_FileFotografia,
+        p_Luogo,
+        p_DescrizioneFoto,
+        p_FotografoProfessionista
+    );
+
+    SET p_IdFotografia = LAST_INSERT_ID();
+
+END$$
+
+DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- stored procedure AggiornaDatiExifFotografia
+-- -----------------------------------------------------
+-- aggiorna i dati EXIF dell'istanza di Fotografia tale che IdFotografia = p_IdFotografia
+DELIMITER //
+
+CREATE PROCEDURE AggiornaDatiExifFotografia(
+    IN p_Data DATE,
+    IN p_Orario TIME,
+    IN p_ModelloFotocamera VARCHAR(100),
+    IN p_Diaframma DECIMAL(4,1),
+    IN p_TempoPosa VARCHAR(30),
+    IN p_Iso INT UNSIGNED,
+    IN p_IdFotografia BIGINT
+)
+BEGIN
+
+    UPDATE Fotografia
+    SET
+        Data = p_Data,
+        Orario = p_Orario,
+        ModelloFotocamera = p_ModelloFotocamera,
+        Diaframma = p_Diaframma,
+        TempoPosa = p_TempoPosa,
+        Iso = p_Iso
+    WHERE IdFotografia = p_IdFotografia;
+
+END //
+
+DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- stored procedure CercaFotografiaFotografo
+-- -----------------------------------------------------
+-- recupera dati della Fotografia p_Indice-esima tale che FotografoProfessionista = p_FotografoProfessionista
+DELIMITER //
+
+CREATE PROCEDURE CercaFotografiaFotografo(
+    IN p_FotografoProfessionista VARCHAR(254),
+    IN p_Indice INT
+)
+BEGIN
+SELECT
+    IdFotografia,
+    NomeFile,
+    FileFotografia,
+    Luogo,
+    DescrizioneFoto
+FROM Fotografia
+WHERE FotografoProfessionista = p_FotografoProfessionista
+ORDER BY IdFotografia ASC
+    LIMIT 1 OFFSET p_Indice;
+END //
+
+DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- stored procedure CercaDatiExifFotografia
+-- -----------------------------------------------------
+-- recupera dati EXIF della Fotografia tale che IdFotografia = p_IdFotografia
+CREATE PROCEDURE CercaDatiExifFotografia(
+    IN p_IdFotografia BIGINT
+)
+BEGIN
+    SELECT
+        Data,
+        Orario,
+        ModelloFotocamera,
+        Diaframma,
+        TempoPosa,
+        Iso
+    FROM Fotografia
+    WHERE IdFotografia = p_IdFotografia;
+END;

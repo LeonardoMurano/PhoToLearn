@@ -1,19 +1,41 @@
 package bean.presentazione;
 
-public class FotografiaBean extends FileBean{
+public class FotografiaBean extends FileFotografiaBean {
 
-    private final String nome;
+    private final DatiExifBean datiExifBean;
+    private final String luogoScatto;
+    private final String descrizioneFotografia;
+    private final String usernameFotografo;
 
     public FotografiaBean(
-            FileBean fileBean,
-            String nome
-    ){
-        super(fileBean);
-        this.nome = nome;
+            DatiExifBean datiExifBean,
+            byte[] contenuto,
+            String nome,
+            String luogoScatto,
+            String descrizioneFotografia,
+            String usernameFotografo
+    ) {
+        super(contenuto, nome);
+        this.datiExifBean = datiExifBean;
+        this.luogoScatto = luogoScatto;
+        this.descrizioneFotografia = descrizioneFotografia;
+        this.usernameFotografo = usernameFotografo;
     }
 
 
-    public String getNome() {
-        return nome;
+    public DatiExifBean getDatiExifBean() {
+        return datiExifBean;
+    }
+
+    public String getLuogoScatto() {
+        return luogoScatto;
+    }
+
+    public String getDescrizioneFotografia() {
+        return descrizioneFotografia;
+    }
+
+    public String getUsernameFotografo() {
+        return usernameFotografo;
     }
 }

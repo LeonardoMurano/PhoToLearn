@@ -75,6 +75,7 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
     // Metodo che ricostruisce un FotografoProfessionista a partire dal ResultSet
     private FotografoProfessionista ricostruisciFotografoProfessionista(ResultSet resultSet, Credenziali credenziali) throws SQLException {
 
+
         //memorizza gli attributi in comune a tutte le ennuple del resultSet
         String nome = resultSet.getString("Nome");
         String cognome = resultSet.getString("Cognome");

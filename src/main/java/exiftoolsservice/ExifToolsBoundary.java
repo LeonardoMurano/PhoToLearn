@@ -1,7 +1,7 @@
 package exiftoolsservice;
 
 import bean.presentazione.DatiExifBean;
-import bean.presentazione.FotografiaBean;
+import bean.presentazione.FileFotografiaBean;
 import boundary.ExifBoundary;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -63,7 +63,7 @@ public class ExifToolsBoundary implements ExifBoundary {
 
     // Coordina l'estrazione dei metadati Exif
     @Override
-    public DatiExifBean estraiDatiExif(FotografiaBean fotografiaBean) {
+    public DatiExifBean estraiDatiExif(FileFotografiaBean fotografiaBean) {
 
         // Verifica validità riferimento fotografiaBean
         Objects.requireNonNull(fotografiaBean);

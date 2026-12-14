@@ -1,36 +1,58 @@
 package controller.gestioneprofilo;
 
-import bean.presentazione.DatiExifBean;
-import bean.presentazione.FileBean;
-import bean.presentazione.FotografiaBean;
-import bean.presentazione.PathnameBean;
+import bean.presentazione.*;
 import boundary.ExifBoundary;
 import boundary.FileSystemBoundary;
+import context.ApplicationContext;
+import context.UserSessionContext;
+import dao.interfacce.fotografia.FotografiaDAO;
+import model.DatiExifFotografia;
 import model.Fotografia;
+import model.FotografoProfessionista;
 
 import java.nio.file.Path;
 
 
 public class GestioneFotografieProfiloController {
 
+    // riferimento all'oggetto contenente le informazioni sulla sessione utente
+    private final UserSessionContext userSessionContext;
+
     // Riferimento alla boundary responsabile della gestione delle interazioni con il filesystem
-    FileSystemBoundary fileSystemBoundary;
+    private final FileSystemBoundary fileSystemBoundary;
     // Riferimento alla boundary responsabile della gestione delle interazioni con il servizio ExifTools.com
-    ExifBoundary exifBoundary;
+    private final ExifBoundary exifBoundary;
+
+    // Riferimento alle istanze di classi DAO utilizzate dal Controller
+    private final FotografiaDAO fotografiaDAO;
+
+    // Riferimento alla Model rappresentante la nuova fotografia
+    Fotografia nuovaFotografia;
 
 
     // costruttore GestioneFotografieProfiloController
     public GestioneFotografieProfiloController(
-            FileSystemBoundary fileSystemBoundary,
-            ExifBoundary exifBoundary
+            UserSessionContext userSessionContext
     ) {
-        this.fileSystemBoundary = fileSystemBoundary;
-        this.exifBoundary = exifBoundary;
+        this.userSessionContext = userSessionContext;
+
+        this.fileSystemBoundary = ApplicationContext
+                .getInstance()
+                .getFileSystemBoundary();
+
+        this.exifBoundary = ApplicationContext
+                .getInstance()
+                .getExifBoundary();
+
+        this.fotografiaDAO = ApplicationContext
+                .getInstance()
+                .getDAOFactory()
+                .getFotografiaDAO();
     }
 
 
-    // metodo che carica una fotografia dal filesystem, dato il suo pathname
-    public Fotografia caricaFotografia(PathnameBean pathnameBean) {
+    // metodo che carica una fotografia dal filesystem e ne estrae i dati Exif, dato il suo pathname
+    public void caricaFotografia(PathnameBean pathnameBean) {
 
         // invoca la lettura dei byte che compongono la fotografia dal filesystem
         FileBean fileBean = fileSystemBoundary.leggiContenutoFile(pathnameBean);
@@ -40,13 +62,13 @@ public class GestioneFotografieProfiloController {
         String nomeFile = path.getFileName().toString();
 
         // costruisce un'istanza di Fotografia
-        Fotografia nuovaFotografia = new Fotografia(
+        nuovaFotografia = new Fotografia(
                 nomeFile,
                 fileBean.getContenuto()
         );
 
         // costruisce oggetto FotografiaBean
-        FotografiaBean fotografiaBean = new FotografiaBean(
+        FileFotografiaBean fotografiaBean = new FileFotografiaBean(
                 fileBean,
                 nomeFile
         );
@@ -62,7 +84,42 @@ public class GestioneFotografieProfiloController {
                 datiExifBean.getTempoPosa(),
                 datiExifBean.getIso()
         );
+    }
 
-        return null;
+
+    // metodo che completa l'aggiunta di una nuova fotografia al profilo
+    public FotografiaBean completaCaricamentoFotografia(InfoFacoltativeFotografiaBean infoFacoltativeFotografiaBean) {
+
+        // setta gli attributi aggiuntivi della nuova Fotografia
+        nuovaFotografia.setLuogoScatto(infoFacoltativeFotografiaBean.getLuogo());
+        nuovaFotografia.setDescrizione(infoFacoltativeFotografiaBean.getDescrizioneFotografia());
+
+        // serializza il nuovo oggetto Fotografia, associandolo al FotografoProfessionista autenticato
+        if (!(userSessionContext.getProfiloUtente() instanceof FotografoProfessionista profiloUtente)) {
+            throw new IllegalStateException("L'utente autenticato non è un fotografo professionista.");
+        }
+        fotografiaDAO.registra(nuovaFotografia, profiloUtente);
+
+        // aggiunge la nuova fotografia alla lista di fotografie composte dal FotografoProfessionista autenticato
+        profiloUtente.addFotografia(nuovaFotografia);
+
+        // costruisce bean contenente le informazioni della nuova fotografia aggiunta al profilo
+        DatiExifFotografia datiExifNuovaFotografia = nuovaFotografia.getDatiExifFotografia();
+        DatiExifBean datiExifBean = new DatiExifBean(
+                datiExifNuovaFotografia.getData(),
+                datiExifNuovaFotografia.getOrario(),
+                datiExifNuovaFotografia.getModelloFotocamera(),
+                datiExifNuovaFotografia.getDiaframma(),
+                datiExifNuovaFotografia.getTempoPosa(),
+                datiExifNuovaFotografia.getIso()
+        );
+        return new FotografiaBean(
+                datiExifBean,
+                nuovaFotografia.getContenuto(),
+                nuovaFotografia.getNome(),
+                nuovaFotografia.getLuogoScatto(),
+                nuovaFotografia.getDescrizioneFotografia(),
+                profiloUtente.getCredenziali().getUsername()
+        );
     }
 }

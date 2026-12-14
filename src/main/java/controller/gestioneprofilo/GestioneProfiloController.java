@@ -1,13 +1,12 @@
 package controller.gestioneprofilo;
 
 import bean.dominio.InizializzazioneProfiloProfessionistaBean;
-import bean.presentazione.PathnameBean;
-import bean.presentazione.ProfiloBean;
-import bean.presentazione.ProfiloFotografoProfessionistaBean;
-import bean.presentazione.TematicheBean;
+import bean.presentazione.*;
 import context.ApplicationContext;
 import context.UserSessionContext;
 import dao.DAOFactory;
+import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
+import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
 import model.*;
 
 import java.util.Arrays;
@@ -19,8 +18,9 @@ public class GestioneProfiloController implements GestioneProfiloFotografoAmator
     // riferimento all'oggetto contenente le informazioni sulla sessione utente
     private final UserSessionContext userSessionContext;
 
-    // riferimento all'oggetto contenente le informazioni sulla sessione dell'applicazione
-    private final DAOFactory daoFactory;
+    // riferimento alle istanze di classi DAO utilizzate dal Controller
+    private final FotografoAmatorialeDAO fotografoAmatorialeDAO;
+    private final FotografoProfessionistaDAO fotografoProfessionistaDAO;
 
     // riferimento al controller responsabile del coordinamento dello UC estensivo "Gestione Fotografie Profilo"
     private GestioneFotografieProfiloController gestioneFotografieProfiloController;
@@ -31,7 +31,16 @@ public class GestioneProfiloController implements GestioneProfiloFotografoAmator
             UserSessionContext userSessionContext
     ) {
         this.userSessionContext = userSessionContext;
-        this.daoFactory = ApplicationContext.getInstance().getDAOFactory();
+
+        this.fotografoAmatorialeDAO = ApplicationContext
+                .getInstance()
+                .getDAOFactory()
+                .getFotografoAmatorialeDAO();
+
+        this.fotografoProfessionistaDAO =  ApplicationContext
+                .getInstance()
+                .getDAOFactory()
+                .getFotografoProfessionistaDAO();
     }
 
 
@@ -128,7 +137,7 @@ public class GestioneProfiloController implements GestioneProfiloFotografoAmator
         );
 
         // invoca metodo DAO per serializzare le modifiche apportate al profilo
-        daoFactory.getFotografoAmatorialeDAO().aggiorna(profiloAggiornato);
+        fotografoAmatorialeDAO.aggiorna(profiloAggiornato);
 
         return profiloAggiornato;
     }
@@ -165,7 +174,7 @@ public class GestioneProfiloController implements GestioneProfiloFotografoAmator
         );
 
         // invoca metodo DAO per serializzare le modifiche apportate al profilo
-        daoFactory.getFotografoProfessionistaDAO().aggiorna(profiloAggiornato);
+        fotografoProfessionistaDAO.aggiorna(profiloAggiornato);
 
         return profiloAggiornato;
     }
@@ -206,9 +215,25 @@ public class GestioneProfiloController implements GestioneProfiloFotografoAmator
     }
 
 
+    @Override
     public void caricaFotografia(PathnameBean pathnameBean){
 
         // delega il caricamento della fotografia a gestioneFotografieProfiloController
         gestioneFotografieProfiloController.caricaFotografia(pathnameBean);
+    }
+
+
+    @Override
+    public FotografiaBean completaCaricamentoFotografia(InfoFacoltativeFotografiaBean infoFacoltativeFotografiaBean){
+
+        // delega il completamento del caricamento della fotografia a gestioneFotografieProfiloController
+        return gestioneFotografieProfiloController.completaCaricamentoFotografia(infoFacoltativeFotografiaBean);
+    }
+
+
+    @Override
+    public ListaFotografieBean mostraListaFotografieProfilo(){
+
+        return null;
     }
 }

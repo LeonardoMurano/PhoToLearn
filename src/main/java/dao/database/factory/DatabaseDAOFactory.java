@@ -6,6 +6,7 @@ import dao.database.*;
 import dao.filesystem.FileSystemFotografiaDAO;
 import dao.interfacce.credenziali.CredenzialiDAO;
 import dao.interfacce.credenziali.CredenzialiDAOPersistence;
+import dao.interfacce.datiexiffotografia.DatiExifFotografiaDAOPersistence;
 import dao.interfacce.fotografia.FotografiaDAO;
 import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
 import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
@@ -22,6 +23,7 @@ public class DatabaseDAOFactory extends DAOFactory {
 
     private final CredenzialiDAOPersistence credenzialiDAOPersistence;
     private final UtenteRegistratoDAOPersistence utenteRegistratoDAOPersistence;
+    private final DatiExifFotografiaDAOPersistence datiExifFotografiaDAOPersistence;
 
     // Costruttore di DatabaseDAOFactory
     // public per consentire l'invocazione da parte di DAOFactory
@@ -40,11 +42,13 @@ public class DatabaseDAOFactory extends DAOFactory {
 
         this.fotografoProfessionistaDAO = new DatabaseFotografoProfessionistaDAO(credenzialiDAOPersistence);
 
+        this.datiExifFotografiaDAOPersistence = new DatabaseDatiExifFotografiaDAO();
+
         // Fotografia è l'unica entity ad avere DAO implementata sia in database che filesystem
         // l'implementazione adottata è stabilita dalla proprietà TipologiaPersistenzaFotografia
         this.fotografiaDAO = switch (tipoPersistenza) {
-            case DATABASE -> new DatabaseFotografiaDAO();
-            case FILESYSTEM -> new FileSystemFotografiaDAO();
+            case DATABASE -> new DatabaseFotografiaDAO(datiExifFotografiaDAOPersistence);
+            case FILESYSTEM -> new FileSystemFotografiaDAO(/* stessi attributi */);
         };
     }
 
