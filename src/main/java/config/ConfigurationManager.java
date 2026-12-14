@@ -178,4 +178,15 @@ public class ConfigurationManager {
     public String getMailSMTPPassword() {
         return getProprieta("MAIL_SMTP_PASSWORD");
     }
+
+
+    // getter proprietà utilizzate dal servizio esterno ExifTools.com
+
+    public String getExifToolsAPIKey() {
+        return getProprieta("EXIFTOOLS_API_KEY");
+    }
+
+    public String getExifToolsEndpoint() {
+        return getProprieta("EXIFTOOLS_ENDPOINT");
+    }
 }

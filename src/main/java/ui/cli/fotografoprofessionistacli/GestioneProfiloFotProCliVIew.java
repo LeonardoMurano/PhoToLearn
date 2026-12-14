@@ -1,5 +1,6 @@
 package ui.cli.fotografoprofessionistacli;
 
+import bean.presentazione.PathnameBean;
 import bean.presentazione.ProfiloBean;
 import bean.presentazione.ProfiloFotografoProfessionistaBean;
 import controller.gestioneprofilo.GestioneProfiloFotografoProfessionista;
@@ -155,6 +156,61 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
 
 
     private void gestisciFotografieProfilo(){
-        printer.printSuccess("gestisciFotografieProfilo - Implementazione STUB");
+
+        // invoca metodo responsabile della creazione del controller inerente lo UC estensivo "Gestione Fotografie Profilo"
+        gestioneProfiloController.iniziaGestioneFotografieProfilo();
+
+        printer.printSubheading("GESTIONE FOTOGRAFIE DEL PROFILO");
+
+        // meccanismo di scelta dell'azione da svolgere
+        printer.printMenu(
+                "Opzioni disponibili",
+                List.of(
+                        "Aggiungi fotografia",
+                        "Modifica fotografia",
+                        "Elimina fotografia",
+                        "Annulla"
+                )
+        );
+
+        int scelta = reader.readInt("Selezionare un'opzione: ", 1, 4);
+
+        switch (scelta) {
+            case 1 -> aggiungiFotografia();
+            case 2 -> modificaFotografia();
+            case 3 -> eliminaFotografia();
+            case 4 -> {
+                return;
+            }
+            default -> throw new InvalidInputException("Opzione selezionata non valida.");
+        }
+
+    }
+
+
+    private void aggiungiFotografia(){
+
+        printer.printSubheading("AGGIUNTA FOTOGRAFIA");
+
+        // l'utente fornisce il pathname dell'immagine da inserire
+        String pathname = reader.readString(
+                "Inserire il pathname dell'immagine: "
+        );
+
+        // crea nuovo PathnameBean
+        PathnameBean pathnameBean = new PathnameBean(pathname);
+
+        // invoca metodo per il caricamento della fotografia
+        gestioneProfiloController.caricaFotografia(pathnameBean);
+    }
+
+
+    private void eliminaFotografia(){
+
+    }
+
+
+    private void modificaFotografia(){
+
     }
 }

@@ -1,0 +1,92 @@
+package model;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.LocalTime;
+
+public class DatiExifFotografia {
+
+    LocalDate data;
+    LocalTime orario;
+    String modelloFotocamera;
+    BigDecimal diaframma;
+    String tempoPosa;
+    Integer iso;
+
+    private static final int MAX_LUNGHEZZA_MODELLO = 100;
+    private static final int MAX_LUNGHEZZA_TEMPO_POSA = 30;
+    private static final BigDecimal MAX_DIAFRAMMA = new BigDecimal("999.9");
+
+
+    public DatiExifFotografia(
+            LocalDate data,
+            LocalTime orario,
+            String modelloFotocamera,
+            BigDecimal diaframma,
+            String tempoPosa,
+            Integer iso
+    ) {
+        validaModelloFotocamera(modelloFotocamera);
+        validaDiaframma(diaframma);
+        validaTempoPosa(tempoPosa);
+        validaIso(iso);
+
+        this.data = data;
+        this.orario = orario;
+        this.modelloFotocamera = modelloFotocamera;
+        this.diaframma = diaframma;
+        this.tempoPosa = tempoPosa;
+        this.iso = iso;
+    }
+
+
+    // Metodi con responsabilità di validazione degli attributi che trattano
+
+    private void validaModelloFotocamera(String modelloFotocamera) {
+        if (modelloFotocamera != null
+                && modelloFotocamera.length() > MAX_LUNGHEZZA_MODELLO) {
+            throw new IllegalArgumentException(
+                    "Il modello della fotocamera non può superare 100 caratteri."
+            );
+        }
+    }
+
+    private void validaDiaframma(BigDecimal diaframma) {
+
+        if (diaframma == null) {
+            return;
+        }
+
+        if (diaframma.compareTo(BigDecimal.ZERO) <= 0
+                || diaframma.compareTo(MAX_DIAFRAMMA) > 0) {
+            throw new IllegalArgumentException(
+                    "Il diaframma deve essere maggiore di zero e non superare 999.9."
+            );
+        }
+
+        // Verifica se diaframma possiede al più una cifra decimale
+        try {
+            BigDecimal _ = diaframma.setScale(1, RoundingMode.UNNECESSARY);
+        } catch (ArithmeticException ex) {
+            throw new IllegalArgumentException("Il diaframma non può avere più di una cifra decimale significativa.", ex);
+        }
+    }
+
+    private void validaTempoPosa(String tempoPosa) {
+        if (tempoPosa != null
+                && tempoPosa.length() > MAX_LUNGHEZZA_TEMPO_POSA) {
+            throw new IllegalArgumentException(
+                    "Il tempo di posa non può superare 30 caratteri."
+            );
+        }
+    }
+
+    private void validaIso(Integer iso) {
+        if (iso != null && iso <= 0) {
+            throw new IllegalArgumentException(
+                    "Il valore ISO deve essere maggiore di zero."
+            );
+        }
+    }
+}

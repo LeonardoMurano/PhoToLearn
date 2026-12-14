@@ -125,6 +125,7 @@ ENGINE = InnoDB;
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `PhoToLearn`.`Fotografia` (
   `IdFotografia` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `NomeFile` VARCHAR(255) NOT NULL,
   `FileFotografia` MEDIUMBLOB NOT NULL,
   `Data` DATE NULL,
   `Orario` TIME NULL,

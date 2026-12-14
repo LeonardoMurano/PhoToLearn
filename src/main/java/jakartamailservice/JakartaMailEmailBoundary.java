@@ -3,7 +3,7 @@ package jakartamailservice;
 import boundary.EmailBoundary;
 import config.ConfigurationManager;
 import exception.EmailSendingException;
-import bean.presentazione.EmailBean;
+import bean.mailservice.EmailBean;
 
 import jakarta.mail.Authenticator;
 import jakarta.mail.Message;

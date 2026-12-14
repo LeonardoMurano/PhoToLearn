@@ -1,6 +1,6 @@
 package controller.session;
 
-import bean.presentazione.EmailBean;
+import bean.mailservice.EmailBean;
 import bean.dominio.InizializzazioneProfiloProfessionistaBean;
 import bean.presentazione.RegistrazioneBean;
 import bean.presentazione.TokenBean;

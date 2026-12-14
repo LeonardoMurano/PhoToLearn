@@ -1,6 +1,7 @@
 package controller.gestioneprofilo;
 
 import bean.dominio.InizializzazioneProfiloProfessionistaBean;
+import bean.presentazione.PathnameBean;
 import bean.presentazione.ProfiloBean;
 import bean.presentazione.ProfiloFotografoProfessionistaBean;
 import bean.presentazione.TematicheBean;
@@ -20,6 +21,9 @@ public class GestioneProfiloController implements GestioneProfiloFotografoAmator
 
     // riferimento all'oggetto contenente le informazioni sulla sessione dell'applicazione
     private final DAOFactory daoFactory;
+
+    // riferimento al controller responsabile del coordinamento dello UC estensivo "Gestione Fotografie Profilo"
+    private GestioneFotografieProfiloController gestioneFotografieProfiloController;
 
 
     // costruttore di GestioneProfiloController
@@ -191,5 +195,20 @@ public class GestioneProfiloController implements GestioneProfiloFotografoAmator
                         .map(Tematica::getDescrizione)
                         .collect(Collectors.toSet())
         );
+    }
+
+
+    @Override
+    public void iniziaGestioneFotografieProfilo(){
+        // invoca la creazione del controller applicativo con responsabilità
+        // di coordinazione dello UC "Gestione Fotografie Profilo"
+        gestioneFotografieProfiloController = userSessionContext.createGestioneFotografieProfiloController();
+    }
+
+
+    public void caricaFotografia(PathnameBean pathnameBean){
+
+        // delega il caricamento della fotografia a gestioneFotografieProfiloController
+        gestioneFotografieProfiloController.caricaFotografia(pathnameBean);
     }
 }

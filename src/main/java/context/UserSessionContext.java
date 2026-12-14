@@ -1,6 +1,7 @@
 package context;
 
 import bean.presentazione.TipologiaProfiloBean;
+import controller.gestioneprofilo.GestioneFotografieProfiloController;
 import controller.gestioneprofilo.GestioneProfiloController;
 import model.FotografoAmatoriale;
 import model.FotografoProfessionista;
@@ -104,5 +105,12 @@ public class UserSessionContext {
 
     public GestioneProfiloController createGestioneProfiloController() {
         return new GestioneProfiloController(this);
+    }
+
+    public GestioneFotografieProfiloController createGestioneFotografieProfiloController() {
+        return new GestioneFotografieProfiloController(
+                ApplicationContext.getInstance().getFileSystemBoundary(),
+                ApplicationContext.getInstance().getExifBoundary()
+                );
     }
 }

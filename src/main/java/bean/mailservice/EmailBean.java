@@ -1,4 +1,4 @@
-package bean.presentazione;
+package bean.mailservice;
 
 public class EmailBean {
 

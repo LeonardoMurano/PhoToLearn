@@ -1,8 +1,12 @@
 package context;
 
 import boundary.EmailBoundary;
+import boundary.ExifBoundary;
+import boundary.FileSystemBoundary;
 import controller.session.SessionController;
 import dao.DAOFactory;
+import exiftoolsservice.ExifToolsBoundary;
+import filesystemservice.JavaIOFileSystemBoundary;
 import jakartamailservice.JakartaMailEmailBoundary;
 
 /** Classe con responsabilità di rappresentazione delle componenti condivise del sistema.
@@ -18,6 +22,10 @@ public class ApplicationContext {
     private final SessionController sessionController;
     // Riferimento alla boundary responsabile della gestione delle interazioni con il servizio di posta elettronica
     private final EmailBoundary emailBoundary;
+    // Riferimento alla boundary responsabile della gestione delle interazioni con il filesystem
+    private final FileSystemBoundary fileSystemBoundary;
+    // Riferimento alla boundary responsabile della gestione delle interazioni con il servizio di estrazione metadati Exif
+    private final ExifBoundary exifBoundary;
     // Riferimento componente responsabile della creazione delle istanze concrete di classi DAO
     private final DAOFactory daoFactory;
 
@@ -27,6 +35,10 @@ public class ApplicationContext {
 
         // Crea l'istanza concreta di boundary per la gestione delle interazioni con il servizio di posta elettronica
         this.emailBoundary = new JakartaMailEmailBoundary();
+        // Crea l'istanza concreta di boundary per la gestione delle interazioni con il filesystem
+        this.fileSystemBoundary = new JavaIOFileSystemBoundary();
+        // Crea l'istanza concreta di boundary per la gestione delle interazioni con il servizio di estrazione metadati Exif
+        this.exifBoundary = new ExifToolsBoundary();
         // Recupera il riferimento all'istanza di DaoFactory
         this.daoFactory = DAOFactory.getInstance();
         // Crea il controller per la gestione della sessione e ne assegna il riferimento a this.sessionController
@@ -56,6 +68,12 @@ public class ApplicationContext {
 
     // getter del riferimento all'EmailBoundary
     public EmailBoundary getEmailBoundary() {return emailBoundary;}
+
+    // getter del riferimento al FileSystemBoundary
+    public FileSystemBoundary getFileSystemBoundary() {return fileSystemBoundary;}
+
+    // getter del riferimento al ExifBoundary
+    public ExifBoundary getExifBoundary() {return exifBoundary;}
 
     // getter del riferimento alla DAOFactory
     public DAOFactory getDAOFactory() {return daoFactory;}
