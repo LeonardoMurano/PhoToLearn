@@ -310,49 +310,24 @@ public class ExifToolsBoundary implements ExifBoundary {
             );
         }
 
-        // Polling:
-        // Ripete l'interrogazione fino al completamento o al raggiungimento del limite dei tentativi
+        // Delega l'esecuzione del polling al metodo dedicato
+        return eseguiPolling(uriPolling);
+    }
+
+
+    // Interroga periodicamente ExifTools.com fino al completamento dell'elaborazione
+    private JsonNode eseguiPolling(URI uriPolling) {
+
         for (int tentativo = 0; tentativo < MAX_TENTATIVI; tentativo++) {
 
-            try {
-                // Rimane bloccato per INTERVALLO_POLLING tempo
-                Thread.sleep(INTERVALLO_POLLING);
+            // Attende prima di effettuare una nuova interrogazione
+            attendiIntervalloPolling();
 
-            } catch (InterruptedException ex) {
+            // Interroga il servizio e recupera la risposta JSON
+            JsonNode risultato = interrogaStatoElaborazione(uriPolling);
 
-                Thread.currentThread().interrupt();
-
-                throw new ExifToolsException(
-                        "Attesa del completamento dell'estrazione interrotta.",
-                        ex
-                );
-            }
-
-            // Costruisce la richiesta GET (richiesta di informazioni sullo stato dell'elaborazione)
-            HttpRequest richiestaPolling = HttpRequest.newBuilder()     /* crea un builder di richieste HTTP */
-                    .uri(uriPolling)                        /* specifica dell'indirizzo da interrogare */
-                    .header("X-API-Key", apiKey)      /* inserimento API key necessarie ad autenticarsi */
-                    .GET()                                  /* specifica il tipo di richiesta GET */
-                    .build();                               /* costruisce l'oggetto HttpRequest definitivo */
-
-            // Invia la richiesta GET e recupera la risposta
-            HttpResponse<String> rispostaPolling = inviaRichiesta(
-                    richiestaPolling
-            );
-
-            // Verifica che la richiesta GET di polling sia stata accettata
-            if (rispostaPolling.statusCode() != 200) {
-                throw new ExifToolsException(
-                        "Errore HTTP durante il controllo dell'elaborazione: "
-                                + rispostaPolling.statusCode()
-                );
-            }
-
-            // Deserializza la risposta JSON
-            risultato = deserializzaJson(rispostaPolling.body());
-
-            // Aggiorna lo stato dell'elaborazione
-            stato = risultato.path("status").asText();
+            // Recupera lo stato aggiornato
+            String stato = risultato.path("status").asText();
 
             if (stato.isBlank()) {
                 throw new ExifToolsException(
@@ -381,16 +356,54 @@ public class ExifToolsBoundary implements ExifBoundary {
                     && !"downloading".equals(stato)
                     && !"processing".equals(stato)) {
 
-                throw new ExifToolsException(
-                        "Stato dell'elaborazione EXIF non riconosciuto: " + stato
-                );
+                throw new ExifToolsException("Stato dell'elaborazione EXIF non riconosciuto: " + stato);
             }
         }
 
         // Se viene raggiunto il numero massimo di tentativi consentito, solleva un'eccezione
-        throw new ExifToolsException(
-                "Tempo massimo di attesa per l'estrazione EXIF superato."
-        );
+        throw new ExifToolsException("Tempo massimo di attesa per l'estrazione EXIF superato.");
+    }
+
+
+    // Attende l'intervallo previsto tra due interrogazioni
+    private void attendiIntervalloPolling() {
+
+        try {
+            // Rimane bloccato per INTERVALLO_POLLING tempo
+            Thread.sleep(INTERVALLO_POLLING);
+
+        } catch (InterruptedException ex) {
+
+            Thread.currentThread().interrupt();
+
+            throw new ExifToolsException("Attesa del completamento dell'estrazione interrotta.", ex);
+        }
+    }
+
+
+    // Interroga ExifTools.com per recuperare lo stato dell'elaborazione
+    private JsonNode interrogaStatoElaborazione(URI uriPolling) {
+
+        // Costruisce la richiesta GET (richiesta di informazioni sullo stato dell'elaborazione)
+        HttpRequest richiestaPolling = HttpRequest.newBuilder()     /* crea un builder di richieste HTTP */
+                .uri(uriPolling)                                    /* specifica dell'indirizzo da interrogare */
+                .header("X-API-Key", apiKey)                  /* inserimento API key necessarie ad autenticarsi */
+                .GET()                                              /* specifica il tipo di richiesta GET */
+                .build();                                           /* costruisce l'oggetto HttpRequest definitivo */
+
+        // Invia la richiesta GET e recupera la risposta
+        HttpResponse<String> rispostaPolling = inviaRichiesta(richiestaPolling);
+
+        // Verifica che la richiesta GET di polling sia stata accettata
+        if (rispostaPolling.statusCode() != 200) {
+            throw new ExifToolsException(
+                    "Errore HTTP durante il controllo dell'elaborazione: "
+                            + rispostaPolling.statusCode()
+            );
+        }
+
+        // Deserializza la risposta JSON
+        return deserializzaJson(rispostaPolling.body());
     }
 
 

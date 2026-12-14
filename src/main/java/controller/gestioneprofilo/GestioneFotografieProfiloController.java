@@ -6,7 +6,6 @@ import bean.presentazione.FotografiaBean;
 import bean.presentazione.PathnameBean;
 import boundary.ExifBoundary;
 import boundary.FileSystemBoundary;
-import model.DatiExifFotografia;
 import model.Fotografia;
 
 import java.nio.file.Path;

@@ -1,10 +1,8 @@
 package bean.presentazione;
 
-import java.io.File;
-
 public class FotografiaBean extends FileBean{
 
-    String nome;
+    private final String nome;
 
     public FotografiaBean(
             FileBean fileBean,

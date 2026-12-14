@@ -14,9 +14,9 @@ public class Fotografia {
     private final byte[] contenuto;
     private DatiExifFotografia datiExifFotografia;
 
-    private final static int DIMENSIONE_NOME_MAX = 255;
-    private final static int DIMENSIONE_CONTENUTO_MIN = 0;
-    private final static int DIMENSIONE_CONTENUTO_MAX = 16_777_215;
+    private static final int DIMENSIONE_NOME_MAX = 255;
+    private static final int DIMENSIONE_CONTENUTO_MIN = 0;
+    private static final int DIMENSIONE_CONTENUTO_MAX = 16_777_215;
 
 
     // Costruttore Fotografia
@@ -27,7 +27,7 @@ public class Fotografia {
         validaDatiFotografia(nome, contenuto);
 
         this.nome = nome;
-        this.contenuto =  Arrays.copyOf(contenuto, contenuto.length);;
+        this.contenuto =  Arrays.copyOf(contenuto, contenuto.length);
     }
 
 
