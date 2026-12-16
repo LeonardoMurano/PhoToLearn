@@ -8,10 +8,14 @@ import dao.interfacce.credenziali.CredenzialiDAO;
 import dao.interfacce.credenziali.CredenzialiDAOPersistence;
 import dao.interfacce.datiexiffotografia.DatiExifFotografiaDAOPersistence;
 import dao.interfacce.fotografia.FotografiaDAO;
+import dao.interfacce.fotografia.FotografiaDAOPersistence;
 import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
 import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
 import dao.interfacce.utenteregistrato.UtenteRegistratoDAO;
 import dao.interfacce.utenteregistrato.UtenteRegistratoDAOPersistence;
+
+import static config.TipologiaPersistenzaFotografia.DATABASE;
+import static config.TipologiaPersistenzaFotografia.FILESYSTEM;
 
 public class DatabaseDAOFactory extends DAOFactory {
 
@@ -23,6 +27,7 @@ public class DatabaseDAOFactory extends DAOFactory {
 
     private final CredenzialiDAOPersistence credenzialiDAOPersistence;
     private final UtenteRegistratoDAOPersistence utenteRegistratoDAOPersistence;
+    private final FotografiaDAOPersistence fotografiaDAOPersistence;
     private final DatiExifFotografiaDAOPersistence datiExifFotografiaDAOPersistence;
 
     // Costruttore di DatabaseDAOFactory
@@ -38,18 +43,27 @@ public class DatabaseDAOFactory extends DAOFactory {
         this.utenteRegistratoDAO = databaseUtenteRegistratoDAO;
         this.utenteRegistratoDAOPersistence = databaseUtenteRegistratoDAO;
 
-        this.fotografoAmatorialeDAO = new DatabaseFotografoAmatorialeDAO(credenzialiDAOPersistence, utenteRegistratoDAOPersistence);
-
-        this.fotografoProfessionistaDAO = new DatabaseFotografoProfessionistaDAO(credenzialiDAOPersistence);
-
         this.datiExifFotografiaDAOPersistence = new DatabaseDatiExifFotografiaDAO();
 
         // Fotografia è l'unica entity ad avere DAO implementata sia in database che filesystem
         // l'implementazione adottata è stabilita dalla proprietà TipologiaPersistenzaFotografia
-        this.fotografiaDAO = switch (tipoPersistenza) {
-            case DATABASE -> new DatabaseFotografiaDAO(datiExifFotografiaDAOPersistence);
-            case FILESYSTEM -> new FileSystemFotografiaDAO(/* stessi attributi */);
+        if(tipoPersistenza == DATABASE){
+            DatabaseFotografiaDAO databaseFotografiaDAO = new DatabaseFotografiaDAO(datiExifFotografiaDAOPersistence);
+            this.fotografiaDAO = databaseFotografiaDAO;
+            this.fotografiaDAOPersistence = databaseFotografiaDAO;
+        } else {
+            FileSystemFotografiaDAO fileSystemFotografiaDAO = new FileSystemFotografiaDAO(/* stessi attributi */);
+            this.fotografiaDAO = fileSystemFotografiaDAO;
+            this.fotografiaDAOPersistence = fileSystemFotografiaDAO;
         };
+
+        this.fotografoAmatorialeDAO = new DatabaseFotografoAmatorialeDAO(
+                credenzialiDAOPersistence,
+                utenteRegistratoDAOPersistence);
+
+        this.fotografoProfessionistaDAO = new DatabaseFotografoProfessionistaDAO(
+                credenzialiDAOPersistence,
+                fotografiaDAOPersistence);
     }
 
     // Getter delle DAO

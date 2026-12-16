@@ -11,7 +11,7 @@ import java.util.Objects;
 
 public class DatabaseDatiExifFotografiaDAO extends DatabaseAbstractDAO implements DatiExifFotografiaDAOPersistence {
 
-    /** Non possiede una propria cache: è previsto il recupero di DatiExifFotografiaDAO composta da Fotografia sempre
+    /** Non possiede una propria cache: è previsto il recupero di DatiExifFotografia composta da Fotografia sempre
      * all'interno di un'unica transazione: è sufficiente la cache di Fotografia per verificare se DatiExifFotografia
      * è presente o meno in memoria.
      */

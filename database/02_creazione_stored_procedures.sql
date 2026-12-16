@@ -458,26 +458,27 @@ DELIMITER ;
 
 
 -- -----------------------------------------------------
--- stored procedure CercaFotografiaFotografo
+-- stored procedure CercaFotografieFotografo
 -- -----------------------------------------------------
--- recupera dati della Fotografia p_Indice-esima tale che FotografoProfessionista = p_FotografoProfessionista
+-- recupera dati di al più p_Limite tali che FotografoProfessionista = p_FotografoProfessionista
 DELIMITER //
 
-CREATE PROCEDURE CercaFotografiaFotografo(
+CREATE PROCEDURE CercaFotografieFotografo(
     IN p_FotografoProfessionista VARCHAR(254),
-    IN p_Indice INT
+    IN p_Limite INT
 )
 BEGIN
-SELECT
-    IdFotografia,
-    NomeFile,
-    FileFotografia,
-    Luogo,
-    DescrizioneFoto
-FROM Fotografia
-WHERE FotografoProfessionista = p_FotografoProfessionista
-ORDER BY IdFotografia ASC
-    LIMIT 1 OFFSET p_Indice;
+    SELECT
+        IdFotografia,
+        NomeFile,
+        FileFotografia,
+        Luogo,
+        DescrizioneFoto
+    FROM Fotografia
+    WHERE FotografoProfessionista = p_FotografoProfessionista
+    ORDER BY IdFotografia ASC
+        LIMIT p_Limite;
+
 END //
 
 DELIMITER ;
@@ -487,6 +488,8 @@ DELIMITER ;
 -- stored procedure CercaDatiExifFotografia
 -- -----------------------------------------------------
 -- recupera dati EXIF della Fotografia tale che IdFotografia = p_IdFotografia
+DELIMITER //
+
 CREATE PROCEDURE CercaDatiExifFotografia(
     IN p_IdFotografia BIGINT
 )
@@ -500,4 +503,31 @@ BEGIN
         Iso
     FROM Fotografia
     WHERE IdFotografia = p_IdFotografia;
-END;
+
+END //
+
+DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- stored procedure AggiornaFotografia
+-- -----------------------------------------------------
+-- aggiorna i dati dell'istanza di Fotografia tale che IdFotografia = p_IdFotografia
+DELIMITER $$
+
+CREATE PROCEDURE AggiornaFotografia(
+    IN pIdFotografia INT UNSIGNED,
+    IN pLuogo VARCHAR(100),
+    IN pDescrizione VARCHAR(250)
+)
+BEGIN
+
+    UPDATE Fotografia
+    SET
+        Luogo = pLuogo,
+        DescrizioneFoto = pDescrizione
+    WHERE IdFotografia = pIdFotografia;
+
+END $$
+
+DELIMITER ;

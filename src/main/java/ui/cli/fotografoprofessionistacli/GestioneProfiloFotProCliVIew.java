@@ -3,6 +3,7 @@ package ui.cli.fotografoprofessionistacli;
 import bean.presentazione.*;
 import controller.gestioneprofilo.GestioneProfiloFotografoProfessionista;
 import exception.InvalidInputException;
+import model.Fotografia;
 import ui.cli.AbstractCliView;
 import ui.cli.CliView;
 import ui.cli.incommoncli.DashboardCliView;
@@ -177,6 +178,7 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
             case 1 -> aggiungiFotografia();
             case 2 -> modificaFotografia();
             case 3 -> eliminaFotografia();
+            case 4 -> {}
             default -> throw new InvalidInputException("Opzione selezionata non valida.");
         }
     }
@@ -203,7 +205,7 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
         String descrizioneFotografia = reader.readDescription("Aggiungere una descrizione (facoltativo): ");
 
         // invoca metodo per concludere l'aggiunta della fotografia
-        FotografiaBean fotografiaBean = concludiAggiuntaFotografia(luogo, descrizioneFotografia);
+        FotografiaBean fotografiaBean = ConcludiAggiuntaFotografia(luogo, descrizioneFotografia);
 
         printer.printInfo("Fotografia aggiunta con successo!");
         // invoca metodo per la stampa a schermo delle informazioni contenute in FotografiaBean
@@ -221,7 +223,7 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
     }
 
 
-    private FotografiaBean concludiAggiuntaFotografia(String luogo, String descrizioneFotografia){
+    private FotografiaBean ConcludiAggiuntaFotografia(String luogo, String descrizioneFotografia){
 
         // crea nuovo InfoFacoltativeFotografiaBean
         InfoFacoltativeFotografiaBean infoFacoltativeFotografiaBean = new InfoFacoltativeFotografiaBean(
@@ -231,6 +233,82 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
 
         // invoca metodo per la conclusione dell'aggiunta di una fotografia
         return gestioneProfiloController.completaCaricamentoFotografia(infoFacoltativeFotografiaBean);
+    }
+
+
+    private void eliminaFotografia(){
+
+    }
+
+
+    private void modificaFotografia(){
+
+        printer.printSubheading("MODIFICA FOTOGRAFIA");
+
+        // Invoca metodo che restituisce una lista delle fotografie composte dal FotografoProfessionista
+        List<FotografiaBean> listaFotografieProfilo = gestioneProfiloController.mostraListaFotografieProfilo();
+
+        if (listaFotografieProfilo.isEmpty()) {
+            printer.printInfo("Non sono presenti fotografie da modificare.");
+            return;
+        }
+
+        // meccanismo di scelta dell'azione da svolgere
+
+        List<String> options = new ArrayList<>();
+
+        for (FotografiaBean fotografia : listaFotografieProfilo) {
+            options.add(fotografia.getNome());
+        }
+        options.add("Annulla");
+
+        printer.printMenu(
+                "Seleziona una fotografia",
+                options
+        );
+
+
+        int scelta = reader.readInt("Selezionare una fotografia: ", 1, options.size());
+
+        if (scelta == options.size()) {
+            return;
+        }
+
+        FotografiaBean fotografiaSelezionata = listaFotografieProfilo.get(scelta - 1);
+
+        // Mostra le informazioni della fotografia selezionata
+        mostraFotografia(fotografiaSelezionata);
+
+        printer.printPrompt("Inserire i nuovi valori. Premere INVIO per mantenere quelli attuali.\n");
+        // l'utente aggiorna le informazioni della fotografia selezionata
+        String luogo = reader.readString("Luogo di scatto: ", fotografiaSelezionata.getLuogoScatto());
+        String descrizioneFotografia = reader.readDescription(
+                "descrizione fotografia",
+                "nuova descrizione - INVIO per mantenerla invariata; 0 per svuotarla:",
+                fotografiaSelezionata.getDescrizioneFotografia()
+        );
+
+        // Apporta le modifiche alla fotografia selezionata
+        FotografiaBean fotografiaAggiornata = apportaModifiche(luogo, descrizioneFotografia, scelta - 1);
+
+        printer.printSuccess("Fotografia aggiornata con successo!");
+
+        // Mostra le informazioni della fotografia selezionata
+        mostraFotografia(fotografiaAggiornata);
+    }
+
+
+    private FotografiaBean apportaModifiche(String nuovoLuogo, String nuovaDescrizioneFotografia, int indice){
+
+        // crea nuovo AggiornamentoFotografiaBean
+        AggiornamentoFotografiaBean aggiornamentoFotografiaBean = new AggiornamentoFotografiaBean(
+                nuovoLuogo,
+                nuovaDescrizioneFotografia,
+                indice
+        );
+
+        // invoca metodo per apportare l'aggiornamento di una fotografia
+        return gestioneProfiloController.completaAggiornamentoFotografia(aggiornamentoFotografiaBean);
     }
 
 
@@ -253,19 +331,5 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
         );
 
         printer.printDescription("descrizione fotografia", fotografiaBean.getDescrizioneFotografia());
-    }
-
-
-    private void eliminaFotografia(){
-
-    }
-
-
-    private void modificaFotografia(){
-
-        printer.printSubheading("MODIFICA FOTOGRAFIA");
-
-        // Invoca metodo che restituisce una lista delle fotografie composte dal FotografoProfessionista
-        gestioneProfiloController.mostraListaFotografieProfilo();
     }
 }

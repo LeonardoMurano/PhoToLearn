@@ -7,6 +7,7 @@ import controller.session.SessionController;
 import dao.DAOFactory;
 import exiftoolsservice.ExifToolsBoundary;
 import filesystemservice.JavaIOFileSystemBoundary;
+import imageoptimizationservice.ImageOptimizationService;
 import jakartamailservice.JakartaMailEmailBoundary;
 
 /** Classe con responsabilità di rappresentazione delle componenti condivise del sistema.
@@ -26,6 +27,8 @@ public class ApplicationContext {
     private final FileSystemBoundary fileSystemBoundary;
     // Riferimento alla boundary responsabile della gestione delle interazioni con il servizio di estrazione metadati Exif
     private final ExifBoundary exifBoundary;
+    // Riferimento al modulo responsabile dell'ottimizzazione delle immagini
+    private final ImageOptimizationService imageOptimizationService;
     // Riferimento componente responsabile della creazione delle istanze concrete di classi DAO
     private final DAOFactory daoFactory;
 
@@ -39,6 +42,8 @@ public class ApplicationContext {
         this.fileSystemBoundary = new JavaIOFileSystemBoundary();
         // Crea l'istanza concreta di boundary per la gestione delle interazioni con il servizio di estrazione metadati Exif
         this.exifBoundary = new ExifToolsBoundary();
+        // Crea l'istanza di ImageOptimizationService
+        this.imageOptimizationService = new ImageOptimizationService();
         // Recupera il riferimento all'istanza di DaoFactory
         this.daoFactory = DAOFactory.getInstance();
         // Crea il controller per la gestione della sessione e ne assegna il riferimento a this.sessionController
@@ -74,6 +79,11 @@ public class ApplicationContext {
 
     // getter del riferimento al ExifBoundary
     public ExifBoundary getExifBoundary() {return exifBoundary;}
+
+    // getter del riferimento a ImageOptimizationService
+    public ImageOptimizationService getImageOptimizationService() {
+        return imageOptimizationService;
+    }
 
     // getter del riferimento alla DAOFactory
     public DAOFactory getDAOFactory() {return daoFactory;}

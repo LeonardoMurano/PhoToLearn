@@ -6,11 +6,16 @@ import boundary.FileSystemBoundary;
 import context.ApplicationContext;
 import context.UserSessionContext;
 import dao.interfacce.fotografia.FotografiaDAO;
+import exception.FotografiaException;
+import imageoptimizationservice.ImageOptimizationService;
 import model.DatiExifFotografia;
 import model.Fotografia;
 import model.FotografoProfessionista;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 
 public class GestioneFotografieProfiloController {
@@ -22,12 +27,14 @@ public class GestioneFotografieProfiloController {
     private final FileSystemBoundary fileSystemBoundary;
     // Riferimento alla boundary responsabile della gestione delle interazioni con il servizio ExifTools.com
     private final ExifBoundary exifBoundary;
+    // Riferimento al modulo responsabile dell'ottimizzazione delle immagini
+    private final ImageOptimizationService imageOptimizationService;
 
     // Riferimento alle istanze di classi DAO utilizzate dal Controller
     private final FotografiaDAO fotografiaDAO;
 
     // Riferimento alla Model rappresentante la nuova fotografia
-    Fotografia nuovaFotografia;
+    private Fotografia nuovaFotografia;
 
 
     // costruttore GestioneFotografieProfiloController
@@ -48,14 +55,24 @@ public class GestioneFotografieProfiloController {
                 .getInstance()
                 .getDAOFactory()
                 .getFotografiaDAO();
+
+        this.imageOptimizationService = ApplicationContext
+                .getInstance()
+                .getImageOptimizationService();
     }
 
 
     // metodo che carica una fotografia dal filesystem e ne estrae i dati Exif, dato il suo pathname
     public void caricaFotografia(PathnameBean pathnameBean) {
 
+        // verifica se l'utente può aggiungere nuove fotografie al proprio profilo
+        verificaNumeroFotografie();
+
         // invoca la lettura dei byte che compongono la fotografia dal filesystem
         FileBean fileBean = fileSystemBoundary.leggiContenutoFile(pathnameBean);
+
+        // invoca servizio per l'ottimizzazione dell'immagine
+        byte[] contenutoOttimizzato = imageOptimizationService.ottimizza(fileBean.getContenuto());
 
         // recupera il nome della fotografia
         Path path = Path.of(pathnameBean.getPathname());
@@ -64,7 +81,7 @@ public class GestioneFotografieProfiloController {
         // costruisce un'istanza di Fotografia
         nuovaFotografia = new Fotografia(
                 nomeFile,
-                fileBean.getContenuto()
+                contenutoOttimizzato
         );
 
         // costruisce oggetto FotografiaBean
@@ -87,6 +104,19 @@ public class GestioneFotografieProfiloController {
     }
 
 
+    // Metodo che verifica se il FotografoProfessionista può aggiungere altre fotografie al proprio profilo
+    public void verificaNumeroFotografie() {
+
+        if (!(userSessionContext.getProfiloUtente() instanceof FotografoProfessionista profiloUtente)) {
+            throw new IllegalStateException("L'utente autenticato non è un fotografo professionista.");
+        }
+
+        if(profiloUtente.haRaggiuntoNumeroMassimoFotografie()){
+            throw new FotografiaException("Hai raggiunto il numero massimo di fotografie consentite.");
+        }
+    }
+
+
     // metodo che completa l'aggiunta di una nuova fotografia al profilo
     public FotografiaBean completaCaricamentoFotografia(InfoFacoltativeFotografiaBean infoFacoltativeFotografiaBean) {
 
@@ -104,22 +134,117 @@ public class GestioneFotografieProfiloController {
         profiloUtente.addFotografia(nuovaFotografia);
 
         // costruisce bean contenente le informazioni della nuova fotografia aggiunta al profilo
-        DatiExifFotografia datiExifNuovaFotografia = nuovaFotografia.getDatiExifFotografia();
-        DatiExifBean datiExifBean = new DatiExifBean(
-                datiExifNuovaFotografia.getData(),
-                datiExifNuovaFotografia.getOrario(),
-                datiExifNuovaFotografia.getModelloFotocamera(),
-                datiExifNuovaFotografia.getDiaframma(),
-                datiExifNuovaFotografia.getTempoPosa(),
-                datiExifNuovaFotografia.getIso()
+        return fotografiaToBean(
+                nuovaFotografia,
+                profiloUtente.getCredenziali().getUsername()
         );
+    }
+
+
+    // Metodo che coordina la costruzione di una lista di FotografiaBean
+    public List<FotografiaBean> mostraListaFotografieProfilo(){
+
+        if (!(userSessionContext.getProfiloUtente() instanceof FotografoProfessionista fotografo)) {
+            throw new IllegalStateException(
+                    "L'operazione è disponibile soltanto per i fotografi professionisti."
+            );
+        }
+
+        List<FotografiaBean> listaFotografieBean = new ArrayList<>();
+
+        // for-each fotografia composta dal FotografoProfessionista
+        // costruisce FotografiaBean e lo aggiunge a listaFotografieBean
+        for (Fotografia fotografia : fotografo.getFotografie()) {
+            listaFotografieBean
+                    .add(fotografiaToBean(
+                            fotografia,
+                            fotografo.getCredenziali().getUsername()
+                    )
+            );
+        }
+
+        return listaFotografieBean;
+    }
+
+
+    public FotografiaBean completaAggiornamentoFotografia(AggiornamentoFotografiaBean aggiornamentoFotografiaBean) {
+
+        Objects.requireNonNull(aggiornamentoFotografiaBean);
+
+        if (!(userSessionContext.getProfiloUtente() instanceof FotografoProfessionista fotografo)) {
+            throw new IllegalStateException(
+                    "L'operazione è disponibile soltanto per i fotografi professionisti."
+            );
+        }
+
+        int indice = aggiornamentoFotografiaBean.getIndice();
+        if (indice < 0 || indice >= fotografo.getFotografie().size()) {
+            throw new IllegalArgumentException(
+                    "L'indice della fotografia selezionata non è valido."
+            );
+        }
+
+        // Recupera riferimento alla fotografia cui sono state apportate le modifiche
+        Fotografia fotografiaModificata = fotografo.getFotografie().get(indice);
+
+        // Recupera le informazioni della fotografia aggiornate dal bean
+        String nuovoLuogo = aggiornamentoFotografiaBean.getLuogo();
+        String nuovaDescrizione =
+                aggiornamentoFotografiaBean.getDescrizioneFotografia();
+
+        // Verifica la validità dei valori aggiornati
+        fotografiaModificata.validaLuogoScatto(nuovoLuogo);
+        fotografiaModificata.validaDescrizione(nuovaDescrizione);
+
+        // Aggiorna la fotografia nello strato di persistenza
+        fotografiaDAO.aggiorna(
+                fotografiaModificata,
+                nuovoLuogo,
+                nuovaDescrizione
+        );
+
+        // Aggiorna l'oggetto di Fotografia in memoria
+        fotografiaModificata.setLuogoScatto(nuovoLuogo);
+        fotografiaModificata.setDescrizione(nuovaDescrizione);
+
+        // Costruisce bean contenente le informazioni della fotografia aggiornata
+        return fotografiaToBean(
+                fotografiaModificata,
+                fotografo.getCredenziali().getUsername()
+        );
+    }
+
+
+    // Metodo responsabile della costruzione di un'istanza FotografiaBean
+    private FotografiaBean fotografiaToBean(
+            Fotografia fotografia,
+            String usernameFotografo
+    ) {
+
+        // Recupera il riferimento all'istanza DatiExifFotografia composto da Fotografia
+        DatiExifFotografia datiExif = fotografia.getDatiExifFotografia();
+        if (datiExif == null) {
+            throw new IllegalStateException(
+                    "La fotografia non possiede un'istanza di DatiExifFotografia."
+            );
+        }
+
+        DatiExifBean datiExifBean = new DatiExifBean(
+                datiExif.getData(),
+                datiExif.getOrario(),
+                datiExif.getModelloFotocamera(),
+                datiExif.getDiaframma(),
+                datiExif.getTempoPosa(),
+                datiExif.getIso()
+        );
+
         return new FotografiaBean(
                 datiExifBean,
-                nuovaFotografia.getContenuto(),
-                nuovaFotografia.getNome(),
-                nuovaFotografia.getLuogoScatto(),
-                nuovaFotografia.getDescrizioneFotografia(),
-                profiloUtente.getCredenziali().getUsername()
+                fotografia.getContenuto(),
+                fotografia.getNome(),
+                fotografia.getLuogoScatto(),
+                fotografia.getDescrizioneFotografia(),
+                usernameFotografo
         );
     }
 }

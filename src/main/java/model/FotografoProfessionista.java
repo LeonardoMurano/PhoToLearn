@@ -1,6 +1,7 @@
 package model;
 
 import bean.dominio.InizializzazioneProfiloProfessionistaBean;
+import exception.FotografiaException;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -10,6 +11,8 @@ public class FotografoProfessionista extends UtenteRegistrato{
     private final String descrizioneProfilo;
     private final Set<Tematica> tematiche;
     private final List<Fotografia> fotografie;
+
+    private static final int NUMERO_MASSIMO_FOTOGRAFIE = 25;
 
 
     //costruttore FotografoProfessionista con attributi specifici del fotografo professionista definiti
@@ -37,8 +40,6 @@ public class FotografoProfessionista extends UtenteRegistrato{
     }
 
 
-    //DA AGGIUNGERE CONTROLLI SINTATTICI
-
     private void validaDatiSpecifici(InizializzazioneProfiloProfessionistaBean datiSpecificiFotPro) {
 
         // verifica la validità del riferimento a InizializzazioneProfiloProfessionistaBean
@@ -56,6 +57,17 @@ public class FotografoProfessionista extends UtenteRegistrato{
     }
 
 
+    public void validaAggiuntaFotografia(Fotografia fotografia) {
+
+        Objects.requireNonNull(fotografia);
+
+        if (haRaggiuntoNumeroMassimoFotografie()) {
+            throw new FotografiaException("Hai raggiunto il numero massimo di fotografie consentite.");
+        }
+    }
+
+
+
     // getter specifici di FotografoProfessionista
 
     public String getDescrizioneProfilo() {
@@ -70,9 +82,21 @@ public class FotografoProfessionista extends UtenteRegistrato{
         return new ArrayList<>(fotografie);
     }
 
+    public static int getNumeroMassimoFotografie(){
+        return NUMERO_MASSIMO_FOTOGRAFIE;
+    }
+
+
+    // metodo che restituisce un valore booleano in base a se FotografoProfessionista
+    // può aggiungere ulteriori fotografie al proprio profilo
+    public boolean haRaggiuntoNumeroMassimoFotografie() {
+        return fotografie.size() >= NUMERO_MASSIMO_FOTOGRAFIE;
+    }
+
 
     // metodo di aggiunta riferimento a Fotografia alla lista fotografie
     public void addFotografia(Fotografia fotografia) {
-        fotografie.add(Objects.requireNonNull(fotografia));
+        validaAggiuntaFotografia(fotografia);
+        fotografie.add(fotografia);
     }
 }

@@ -2,6 +2,8 @@ package dao.database;
 
 import dao.interfacce.datiexiffotografia.DatiExifFotografiaDAOPersistence;
 import dao.interfacce.fotografia.FotografiaDAO;
+import dao.interfacce.fotografia.FotografiaDAOPersistence;
+import exception.PersistenceException;
 import model.DatiExifFotografia;
 import model.Fotografia;
 import model.FotografoProfessionista;
@@ -9,15 +11,27 @@ import model.FotografoProfessionista;
 import java.sql.*;
 import java.util.*;
 
-public class DatabaseFotografiaDAO extends DatabaseAbstractDAO implements FotografiaDAO {
+public class DatabaseFotografiaDAO extends DatabaseAbstractDAO implements FotografiaDAO, FotografiaDAOPersistence {
+
+    /** E' previsto il recupero di DatiExifFotografia composta da Fotografia sempre all'interno di un'unica transazione:
+     *  è sufficiente la cache di Fotografia per verificare se DatiExifFotografia è presente o meno in memoria.
+     *  La cache serve per mantenere l'associazione Fotografia-idFotografia delle fotografie recuperate, dato che
+     *  idFotografia è la chiave primaria di Fotografia nel database e non è modellato nella Model Fotografia.
+     */
+    private final Map<Fotografia, Long> identificativiFotografie =
+            new IdentityHashMap<>();
+
+    // Associazioni in attesa della conferma della transazione
+    private final Map<Fotografia, Long> identificativiFotografieTemporanei =
+            new IdentityHashMap<>();
 
     private final DatiExifFotografiaDAOPersistence datiExifFotografiaDAOPersistence;
 
-    // cache delle fotografie deserializzate, indicizzati per email del FotografoProfessionista che le compone
-    private final Map<String, List<Fotografia>> cache = new HashMap<>();
-
-    // lista ausiliare, utilizzata per verificare se List<Fotografia> di una entry di cache è completa o parziale
-    private final Map<String, Boolean> caricamentoCompleto = new HashMap<>();
+    // Struttura temporanea per salvare durante il recupero l'associazione tra idFotografia e fotografia
+    private record FotografiaConId(
+            long idFotografia,
+            Fotografia fotografia
+    ) {}
 
 
     // Costruttore DatabaseFotografiaDAO
@@ -34,6 +48,8 @@ public class DatabaseFotografiaDAO extends DatabaseAbstractDAO implements Fotogr
             FotografoProfessionista profilo
     ) {
 
+        long idFotografia;
+
         // Recupera connessione al db
         // Try-with-resources: al termine del blocco try, invoca la chiusura di connection
         try (Connection connection = getConnection()) {
@@ -42,7 +58,7 @@ public class DatabaseFotografiaDAO extends DatabaseAbstractDAO implements Fotogr
             connection.setAutoCommit(false);
 
             // Esegue la transazione di registrazione
-            eseguiTransazioneRegistrazione(
+            idFotografia = eseguiTransazioneRegistrazione(
                     connection,
                     fotografia,
                     profilo
@@ -52,25 +68,27 @@ public class DatabaseFotografiaDAO extends DatabaseAbstractDAO implements Fotogr
             throw handleSQLException("Errore nella gestione della connessione al database.", ex);
         }
 
-
-        /** Inserisce il nuovo oggetto Fotografia nella cache:
-         * computeIfAbsent() aggiunge Fotografia alla lista con indice profilo se già esiste tale entry nella cache,
-         * altrimenti crea la entry indicizzata per profilo.
-         */
-        cache.computeIfAbsent(profilo.getEmail(), email -> new ArrayList<>()).add(fotografia);
+        // Aggiunge l'associazione fotografia-idFotografia alla cache
+        identificativiFotografie.put(
+                fotografia,
+                idFotografia
+        );
     }
 
 
     // Metodo che coordina la transazione per la serializzazione di una nuova fotografia
-    private void eseguiTransazioneRegistrazione(
+    private long eseguiTransazioneRegistrazione(
             Connection connection,
             Fotografia fotografia,
-            FotografoProfessionista profilo) {
+            FotografoProfessionista profilo
+    ) {
+
+        long idFotografia;
 
         try {
 
             // 1 - Serializzazione dell'oggetto Fotografia
-            long idFotografia = insertFotografia(
+            idFotografia = insertFotografia(
                     connection,
                     fotografia,
                     profilo
@@ -98,6 +116,8 @@ public class DatabaseFotografiaDAO extends DatabaseAbstractDAO implements Fotogr
 
             throw ex;
         }
+
+        return idFotografia;
     }
 
 
@@ -127,166 +147,168 @@ public class DatabaseFotografiaDAO extends DatabaseAbstractDAO implements Fotogr
     }
 
 
+    // Metodo con responsabilità di recupero della lista di fotografie composte da un FotografoProfessionista
     @Override
-    public Fotografia findByFotografo(
-            FotografoProfessionista fotografoProfessionista,
-            int indice
+    public List<Fotografia> findByFotografo(
+            String email,
+            Connection connection
     ) {
-        Objects.requireNonNull(fotografoProfessionista);
+        // Verifica validità argomenti attuali
+        Objects.requireNonNull(email);
+        Objects.requireNonNull(connection);
+        if (email.isBlank()) {
+            throw new IllegalArgumentException("L'email del fotografo non può essere vuota.");
+        }
 
-        if (indice < 0) {
-            throw new IllegalArgumentException(
-                    "L'indice della fotografia non può essere negativo."
+        // Svuota la cache identificativiFotografieTemporanei
+        annullaAssociazioniFotografie();
+
+
+        // 1 - Recupero delle fotografie composte dal fotografo professionista
+        List<FotografiaConId> fotografieConId = deserializzaFotografia(
+                email,
+                connection
+        );
+
+        // Inizializzazione lista contenente i riferimenti alle fotografie deserializzate
+        List<Fotografia> fotografie = new ArrayList<>();
+
+        // 2 - deserializzazione oggetto DatiExifFotografia composto da ogni Fotografia deserializzata
+        for (FotografiaConId fotografiaConId : fotografieConId) {
+
+            // deserializzazione oggetto DatiExifFotografia composto dalla fotografia deserializzata i-esima
+            DatiExifFotografia datiExifFotografia = datiExifFotografiaDAOPersistence
+                    .findByFotografia(
+                            fotografiaConId.idFotografia(),
+                            connection
+                    );
+
+            // Recupera dalla lista fotografiaConId il riferimento alla Fotografia deserializzata i-esima
+            Fotografia fotografia = fotografiaConId.fotografia();
+
+            // Setta il riferimento all'oggetto DatiExifFotografia composto dalla Fotografia deserializzata i-esima
+            if (datiExifFotografia != null) {
+                fotografia.setDatiExifFotografia(
+                        datiExifFotografia.getData(),
+                        datiExifFotografia.getOrario(),
+                        datiExifFotografia.getModelloFotocamera(),
+                        datiExifFotografia.getDiaframma(),
+                        datiExifFotografia.getTempoPosa(),
+                        datiExifFotografia.getIso()
+                );
+            }
+
+            // Aggiunge l'oggetto Fotografia deserializzato completo alla lista di fotografie deserializzate
+            fotografie.add(fotografia);
+
+            // Aggiunge l'associazione fotografia-idFotografia alla cache temporanea
+            // le entry di tale cache saranno trasferite nella cache principale solo dopo il commit
+            identificativiFotografieTemporanei.put(
+                    fotografia,
+                    fotografiaConId.idFotografia()
             );
         }
 
-        // Recupera la lista di fotografie presenti nella cache associate all'email del FotografoProfessionista
-        String email = fotografoProfessionista.getEmail();
-        List<Fotografia> fotografie = cache.get(email);
-
-        // Determina il numero di fotografie presenti nella cache associate all'email del FotografoProfessionista
-        // Se nella cache non esiste entry associata all'email del FotografoProfessionista, counterFotografieCaricate = 0
-        int counterFotografieCaricate;
-        if (fotografie == null) {
-            counterFotografieCaricate = 0;
-        } else {
-            counterFotografieCaricate = fotografie.size();
-        }
-
-        // Verifica se la fotografia i-esima è già presente nella cache
-        if (indice < counterFotografieCaricate) {
-            return fotografie.get(indice);
-        }
-
-        // Verifica se sono già state caricate tutte le fotografie composte dal FotografoProfessionista
-        if (Boolean.TRUE.equals(caricamentoCompleto.get(email))) {
-            return null;
-        }
-
-        // Consente esclusivamente il recupero della fotografia successiva o precedenti
-        // Necessario per mantenere la sequenzialità nella cache
-        if (indice != counterFotografieCaricate) {
-            throw new IllegalArgumentException(
-                    "È possibile recuperare soltanto la fotografia successiva o fotografia precedenti."
-            );
-        }
-
-        Fotografia fotografiaRecuperata;
-        // Recupera connessione al db
-        // Try-with-resources: al termine del blocco try, invoca la chiusura di connection
-        try (Connection connection = getConnection()) {
-
-            // Imposta la proprietà di autocommit della connessione al db recuperata a false
-            connection.setAutoCommit(false);
-
-            // Esegue la transazione di recupero della fotografia
-            fotografiaRecuperata = eseguiTransazioneRecupero(
-                    fotografoProfessionista,
-                    indice,
-                    connection
-            );
-
-        } catch (SQLException ex) {
-            throw handleSQLException("Errore nella gestione della connessione al database.", ex);
-        }
-
-        // Se non esiste una fotografia in questa posizione,
-        // sono state caricate tutte le fotografie del FotografoProfessionista
-        if (fotografiaRecuperata == null) {
-            caricamentoCompleto.put(email, true);
-            return null;
-        }
-
-        // Altrimenti, aggiorna la cache inserendovi la fotografia deserializzata.
-        cache.computeIfAbsent(email, chiave -> new ArrayList<>())
-                .add(fotografiaRecuperata);
-
-        caricamentoCompleto.put(email, false);
-
-        // Restituisce l'oggetto Fotografia deserializzato
-        return fotografiaRecuperata;
+        return fotografie;
     }
 
 
-    private Fotografia eseguiTransazioneRecupero(
-            FotografoProfessionista fotografoProfessionista,
-            int indice,
-            Connection connection
-    ) {
+    @Override
+    public void confermaAssociazioniFotografie() {
 
-        String sql = "{CALL CercaFotografiaFotografo(?, ?)}";
+        identificativiFotografie.putAll(identificativiFotografieTemporanei);
 
-        long idFotografia;
-        Fotografia fotografia;
-        DatiExifFotografia datiExifFotografia;
+        annullaAssociazioniFotografie();
+    }
 
-        try {
 
-            // 1 - deserializzazione oggetto Fotografia
-            try (CallableStatement statement = connection.prepareCall(sql)) {
+    @Override
+    public void annullaAssociazioniFotografie() {
 
-                statement.setString(1, fotografoProfessionista.getNome());
-                statement.setInt(2, indice);
+        identificativiFotografieTemporanei.clear();
+    }
 
-                try (ResultSet resultSet = statement.executeQuery()) {
 
-                    // Verifica se esiste una fotografia nella posizione richiesta
-                    if (!resultSet.next()) {
-                        return null;
-                    }
+    // Metodo con responsabilità di deserializzazione fotografie di un fotografo professionista
+    private List<FotografiaConId> deserializzaFotografia(
+            String email,
+            Connection connection)
+    {
+        String sql = "{CALL CercaFotografieFotografo(?, ?)}";
 
+        List<FotografiaConId> fotografieConId = new ArrayList<>();
+
+        try (CallableStatement statement = connection.prepareCall(sql)) {
+
+            statement.setString(1, email);
+            statement.setInt(2, FotografoProfessionista.getNumeroMassimoFotografie());
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                while (resultSet.next()) {
+
+                    // Recupera l'id associato nel db alla fotografia
+                    long idFotografia = resultSet.getLong("IdFotografia");
+
+                    // Costruisce nuovo oggetto Fotografia
                     String nome = resultSet.getString("NomeFile");
                     byte[] contenuto = resultSet.getBytes("FileFotografia");
                     String luogoScatto = resultSet.getString("Luogo");
                     String descrizioneFotografia = resultSet.getString("DescrizioneFoto");
 
-                    // Costruisce l'oggetto Fotografia deserializzato
-                    fotografia = new Fotografia(
+                    Fotografia fotografia = new Fotografia(
                             nome,
                             contenuto,
                             luogoScatto,
                             descrizioneFotografia
                     );
 
-
-                    // Recupera l'identificativo della fotografia
-                    idFotografia = resultSet.getLong("IdFotografia");
+                    // Aggiunge alla lista di FotografiaConId l'ennupla (idFotografia, fotografia)
+                    fotografieConId.add(new FotografiaConId(idFotografia, fotografia)
+                    );
                 }
             }
 
-            // 2 - deserializzazione oggetto DatiExifFotografia composto da Fotografia
-            datiExifFotografia = datiExifFotografiaDAOPersistence.findByFotografia(
-                    idFotografia,
-                    connection
-            );
-
-            // Esegue il commit di entrambe le operazioni
-            connection.commit();
-
         } catch (SQLException ex) {
-            rollback(connection, ex);
-
             throw handleSQLException(
-                    "Errore durante il recupero della fotografia.",
+                    "Errore durante il recupero delle fotografie del fotografo.",
                     ex
             );
-
-        } catch (RuntimeException ex) {
-            rollback(connection, ex);
-            throw ex;
         }
 
-        // Setta il riferimento all'oggetto DatiExifFotografia composta da Fotografia
-        fotografia.setDatiExifFotografia(
-                datiExifFotografia.getData(),
-                datiExifFotografia.getOrario(),
-                datiExifFotografia.getModelloFotocamera(),
-                datiExifFotografia.getDiaframma(),
-                datiExifFotografia.getTempoPosa(),
-                datiExifFotografia.getIso()
-        );
-        return fotografia;
+        return fotografieConId;
+    }
+
+
+    @Override
+    public void aggiorna(
+            Fotografia fotografia,
+            String nuovoLuogo,
+            String nuovaDescrizione
+    ) {
+        Objects.requireNonNull(fotografia);
+        Objects.requireNonNull(nuovoLuogo);
+        Objects.requireNonNull(nuovaDescrizione);
+
+        // Recupera l'idFotografia associato all'oggetto Fotografia
+        Long idFotografia = identificativiFotografie.get(fotografia);
+
+        if (idFotografia == null) {
+            throw new PersistenceException("Impossibile individuare l'identificativo della fotografia.");
+        }
+
+        try (Connection connection = getConnection();
+             CallableStatement statement =
+                     connection.prepareCall("{CALL AggiornaFotografia(?, ?, ?)}")) {
+
+            statement.setLong(1, idFotografia);
+            statement.setString(2, nuovoLuogo);
+            statement.setString(3, nuovaDescrizione);
+
+            statement.execute();
+
+        } catch (SQLException ex) {
+            throw handleSQLException("Errore durante l'aggiornamento della fotografia.", ex);
+        }
     }
 }
-
-

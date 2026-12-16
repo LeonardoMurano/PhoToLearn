@@ -7,7 +7,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Arrays;
-import java.util.UUID;
 
 public class Fotografia {
 
@@ -19,7 +18,7 @@ public class Fotografia {
 
     private static final int DIMENSIONE_NOME_MAX = 255;
     private static final int DIMENSIONE_CONTENUTO_MIN = 0;
-    private static final int DIMENSIONE_CONTENUTO_MAX = 16_777_215;
+    private static final int DIMENSIONE_CONTENUTO_MAX = 4_194_304;
     private static final String ESTENSIONE_JPG = ".jpg";
     private static final String ESTENSIONE_JPEG = ".jpeg";
     private static final int DIMENSIONE_LUOGO_MAX = 100;
@@ -87,7 +86,7 @@ public class Fotografia {
         }
     }
 
-    private void validaLuogoScatto(String luogoScatto){
+    public void validaLuogoScatto(String luogoScatto){
 
         if (luogoScatto != null
                 && luogoScatto.length() > DIMENSIONE_LUOGO_MAX) {
@@ -98,7 +97,7 @@ public class Fotografia {
         }
     }
 
-    private void validaDescrizione(String descrizioneFotografia){
+    public void validaDescrizione(String descrizioneFotografia){
 
         if (descrizioneFotografia != null
                 && descrizioneFotografia.length() > DIMENSIONE_DESCRIZIONE_MAX) {
@@ -149,7 +148,7 @@ public class Fotografia {
     }
 
     public byte[] getContenuto(){
-        return contenuto;
+        return Arrays.copyOf(contenuto, contenuto.length);
     }
 
     public DatiExifFotografia getDatiExifFotografia(){

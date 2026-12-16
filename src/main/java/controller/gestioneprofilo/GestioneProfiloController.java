@@ -4,12 +4,12 @@ import bean.dominio.InizializzazioneProfiloProfessionistaBean;
 import bean.presentazione.*;
 import context.ApplicationContext;
 import context.UserSessionContext;
-import dao.DAOFactory;
 import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
 import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
 import model.*;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -232,8 +232,17 @@ public class GestioneProfiloController implements GestioneProfiloFotografoAmator
 
 
     @Override
-    public ListaFotografieBean mostraListaFotografieProfilo(){
+    public List<FotografiaBean> mostraListaFotografieProfilo(){
 
-        return null;
+        // delega il recupero della lista di fotografie a gestioneFotografieProfiloController
+        return gestioneFotografieProfiloController.mostraListaFotografieProfilo();
+    }
+
+
+    @Override
+    public FotografiaBean completaAggiornamentoFotografia(AggiornamentoFotografiaBean aggiornamentoFotografiaBean){
+
+        // delega l'aggiornamento della fotografia a gestioneFotografieProfiloController
+        return gestioneFotografieProfiloController.completaAggiornamentoFotografia(aggiornamentoFotografiaBean);
     }
 }

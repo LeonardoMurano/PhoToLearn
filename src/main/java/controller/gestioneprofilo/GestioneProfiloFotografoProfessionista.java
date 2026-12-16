@@ -2,6 +2,8 @@ package controller.gestioneprofilo;
 
 import bean.presentazione.*;
 
+import java.util.List;
+
 public interface GestioneProfiloFotografoProfessionista {
 
     ProfiloBean mostraInfoProfilo();
@@ -16,5 +18,7 @@ public interface GestioneProfiloFotografoProfessionista {
 
     FotografiaBean completaCaricamentoFotografia(InfoFacoltativeFotografiaBean infoFacoltativeFotografiaBean);
 
-    ListaFotografieBean mostraListaFotografieProfilo();
+    List<FotografiaBean> mostraListaFotografieProfilo();
+
+    FotografiaBean completaAggiornamentoFotografia(AggiornamentoFotografiaBean aggiornamentoFotografiaBean);
 }
