@@ -264,8 +264,7 @@ public class DatabaseFotografiaDAO extends DatabaseAbstractDAO implements Fotogr
                     );
 
                     // Aggiunge alla lista di FotografiaConId l'ennupla (idFotografia, fotografia)
-                    fotografieConId.add(new FotografiaConId(idFotografia, fotografia)
-                    );
+                    fotografieConId.add(new FotografiaConId(idFotografia, fotografia));
                 }
             }
 
@@ -280,6 +279,7 @@ public class DatabaseFotografiaDAO extends DatabaseAbstractDAO implements Fotogr
     }
 
 
+    // Metodo con responsabilità di aggiornamento di un'istanza di Fotografia
     @Override
     public void aggiorna(
             Fotografia fotografia,
@@ -309,6 +309,51 @@ public class DatabaseFotografiaDAO extends DatabaseAbstractDAO implements Fotogr
 
         } catch (SQLException ex) {
             throw handleSQLException("Errore durante l'aggiornamento della fotografia.", ex);
+        }
+    }
+
+
+    // Metodo con responsabilità di eliminazione di un'istanza di Fotografia
+    @Override
+    public void elimina(Fotografia fotografia){
+
+        /** Nel sistema Fotografia compone DatiExifFotografia: è necessario eliminare anch'esso.
+         * Nel database, Fotografia e DatiExifFotografia sono uniti in un unico schema relazionale:
+         * per eliminare DatiExifFotografia dal db è sufficiente eliminare l'istanza di Fotografia
+         * in esso presente; non sono quindi previste chiamate a metodi di DatiExifFotografiaDAOPersistence.
+         * Nel sistema, dopo l'esecuzione del metodo, viene rimosso l'unico riferimento all'oggetto Fotografia;
+         * esso compone a sua volta DatiExifFotografia. Dunque, entrambi gli oggetti diventano irragiungibili
+         * e vengono eliminati dal garbage collector.
+         */
+
+        String sql = "{CALL EliminaFotografia(?)}";
+
+        Objects.requireNonNull(fotografia);
+
+        // Recupera l'idFotografia associato all'oggetto Fotografia
+        Long idFotografia = identificativiFotografie.get(fotografia);
+
+        if (idFotografia == null) {
+            throw new PersistenceException("Impossibile individuare l'identificativo della fotografia.");
+        }
+
+        try (Connection connection = getConnection()) {
+
+            try (CallableStatement callableStatement =
+                         connection.prepareCall(sql)) {
+
+                callableStatement.setLong(1, idFotografia);
+
+                // Rimuove la fotografia dal database
+                callableStatement.execute();
+
+                // Rimuove l'entry associata alla fotografia rimossa dalla cache identificativiFotografie
+                identificativiFotografie.remove(fotografia);
+            }
+
+        } catch (SQLException ex) {
+
+            throw handleSQLException("Errore durante l'eliminazione della fotografia.", ex);
         }
     }
 }

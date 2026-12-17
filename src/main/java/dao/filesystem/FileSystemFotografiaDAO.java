@@ -17,6 +17,8 @@ public class FileSystemFotografiaDAO implements FotografiaDAO, FotografiaDAOPers
 
     public void aggiorna(Fotografia fotografia, String nuovoLuogo, String nuovaDescrizione){}
 
+    public void elimina(Fotografia fotografia){}
+
     @Override
     public List<Fotografia> findByFotografo(String email, Connection connection){
         return null;

@@ -238,6 +238,39 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
 
     private void eliminaFotografia(){
 
+        printer.printSubheading("ELIMINA FOTOGRAFIA");
+
+        // Invoca metodo per far selezionare all'utente una fotografia del proprio profilo
+        FotografiaBean fotografiaSelezionata = selezionaFotografia();
+
+        // Se il valore restituito è null non è stata selezionata alcuna fotografia
+        if (fotografiaSelezionata == null) {
+            return;
+        }
+
+        // Mostra le informazioni della fotografia selezionata
+        mostraFotografia(fotografiaSelezionata);
+
+        // Stampa a schermo delle opzioni disponibili
+        printer.printMenu(
+                "Eliminazione",
+                List.of("Conferma",
+                        "Annulla"
+                )
+        );
+
+        // Meccanismo di scelta
+        int scelta = reader.readInt(
+                "Selezionare una fotografia: ",
+                1,
+                2
+        );
+
+        if (scelta == 1) {
+
+            gestioneProfiloController.eliminaFotografia(fotografiaSelezionata);
+            printer.printSuccess("Fotografia eliminata con successo!");
+        }
     }
 
 
@@ -245,36 +278,13 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
 
         printer.printSubheading("MODIFICA FOTOGRAFIA");
 
-        // Invoca metodo che restituisce una lista delle fotografie composte dal FotografoProfessionista
-        List<FotografiaBean> listaFotografieProfilo = gestioneProfiloController.mostraListaFotografieProfilo();
+        // Invoca metodo per far selezionare all'utente una fotografia del proprio profilo
+        FotografiaBean fotografiaSelezionata = selezionaFotografia();
 
-        if (listaFotografieProfilo.isEmpty()) {
-            printer.printInfo("Non sono presenti fotografie da modificare.");
+        // Se il valore restituito è null non è stata selezionata alcuna fotografia
+        if (fotografiaSelezionata == null) {
             return;
         }
-
-        // meccanismo di scelta dell'azione da svolgere
-
-        List<String> options = new ArrayList<>();
-
-        for (FotografiaBean fotografia : listaFotografieProfilo) {
-            options.add(fotografia.getNome());
-        }
-        options.add("Annulla");
-
-        printer.printMenu(
-                "Seleziona una fotografia",
-                options
-        );
-
-
-        int scelta = reader.readInt("Selezionare una fotografia: ", 1, options.size());
-
-        if (scelta == options.size()) {
-            return;
-        }
-
-        FotografiaBean fotografiaSelezionata = listaFotografieProfilo.get(scelta - 1);
 
         // Mostra le informazioni della fotografia selezionata
         mostraFotografia(fotografiaSelezionata);
@@ -289,7 +299,7 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
         );
 
         // Apporta le modifiche alla fotografia selezionata
-        FotografiaBean fotografiaAggiornata = apportaModifiche(luogo, descrizioneFotografia, scelta - 1);
+        FotografiaBean fotografiaAggiornata = apportaModifiche(luogo, descrizioneFotografia, fotografiaSelezionata.getIndice());
 
         printer.printSuccess("Fotografia aggiornata con successo!");
 
@@ -301,7 +311,7 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
     private FotografiaBean apportaModifiche(String nuovoLuogo, String nuovaDescrizioneFotografia, int indice){
 
         // crea nuovo AggiornamentoFotografiaBean
-        AggiornamentoFotografiaBean aggiornamentoFotografiaBean = new AggiornamentoFotografiaBean(
+        InfoFacoltativeFotografiaBean aggiornamentoFotografiaBean = new InfoFacoltativeFotografiaBean(
                 nuovoLuogo,
                 nuovaDescrizioneFotografia,
                 indice
@@ -309,6 +319,47 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
 
         // invoca metodo per apportare l'aggiornamento di una fotografia
         return gestioneProfiloController.completaAggiornamentoFotografia(aggiornamentoFotografiaBean);
+    }
+
+
+    private FotografiaBean selezionaFotografia() {
+
+        // Invoca metodo che restituisce una lista delle fotografie composte dal FotografoProfessionista
+        List<FotografiaBean> listaFotografieProfilo = gestioneProfiloController.mostraListaFotografieProfilo();
+
+        if (listaFotografieProfilo.isEmpty()) {
+            printer.printInfo("Il profilo non possiede alcuna fotografia.");
+            return null;
+        }
+
+        // Prepara le opzioni del menu
+        List<String> options = new ArrayList<>();
+
+        for (FotografiaBean fotografia : listaFotografieProfilo) {
+            options.add(fotografia.getNome());
+        }
+        options.add("Annulla");
+
+        // Stampa a schermo del menù
+        printer.printMenu(
+                "Seleziona una fotografia",
+                options
+        );
+
+        // Meccanismo di scelta
+        int scelta = reader.readInt(
+                "Selezionare una fotografia: ",
+                1,
+                options.size()
+        );
+
+        // Se l'opzione scelta è "Annulla", restituisci null
+        if (scelta == options.size()) {
+            return null;
+        }
+
+        // Altrimenti, restituisci FotografiaBean che corrisponde alla fotografia selezionata
+        return listaFotografieProfilo.get(scelta - 1);
     }
 
 

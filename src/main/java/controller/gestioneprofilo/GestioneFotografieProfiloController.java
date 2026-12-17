@@ -141,8 +141,9 @@ public class GestioneFotografieProfiloController {
     }
 
 
-    // Metodo che coordina la costruzione di una lista di FotografiaBean
-    public List<FotografiaBean> mostraListaFotografieProfilo(){
+    public void eliminaFotografia(FotografiaBean eliminazioneFotografiaBean){
+
+        Objects.requireNonNull(eliminazioneFotografiaBean);
 
         if (!(userSessionContext.getProfiloUtente() instanceof FotografoProfessionista fotografo)) {
             throw new IllegalStateException(
@@ -150,24 +151,18 @@ public class GestioneFotografieProfiloController {
             );
         }
 
-        List<FotografiaBean> listaFotografieBean = new ArrayList<>();
+        // Recupera il riferimento alla fotografia da eliminare
+        Fotografia fotografiaDaEliminare = fotografo.getFotografie().get(eliminazioneFotografiaBean.getIndice());
 
-        // for-each fotografia composta dal FotografoProfessionista
-        // costruisce FotografiaBean e lo aggiunge a listaFotografieBean
-        for (Fotografia fotografia : fotografo.getFotografie()) {
-            listaFotografieBean
-                    .add(fotografiaToBean(
-                            fotografia,
-                            fotografo.getCredenziali().getUsername()
-                    )
-            );
-        }
+        // Invoca metodo di FotografiaDAO responsabile dell'eliminazione della fotografia dallo strato di persistenza
+        fotografiaDAO.elimina(fotografiaDaEliminare);
 
-        return listaFotografieBean;
+        // Rimuove il riferimento alla fotografiaDaEliminare dalla lista di fotografie composte da FotografoProfessionista
+        fotografo.removeFotografia(eliminazioneFotografiaBean.getIndice());
     }
 
 
-    public FotografiaBean completaAggiornamentoFotografia(AggiornamentoFotografiaBean aggiornamentoFotografiaBean) {
+    public FotografiaBean completaAggiornamentoFotografia(InfoFacoltativeFotografiaBean aggiornamentoFotografiaBean) {
 
         Objects.requireNonNull(aggiornamentoFotografiaBean);
 
@@ -212,6 +207,37 @@ public class GestioneFotografieProfiloController {
                 fotografiaModificata,
                 fotografo.getCredenziali().getUsername()
         );
+    }
+
+
+    // Metodo che coordina la costruzione di una lista di FotografiaBean
+    public List<FotografiaBean> mostraListaFotografieProfilo(){
+
+        if (!(userSessionContext.getProfiloUtente() instanceof FotografoProfessionista fotografo)) {
+            throw new IllegalStateException(
+                    "L'operazione è disponibile soltanto per i fotografi professionisti."
+            );
+        }
+
+        List<FotografiaBean> listaFotografieBean = new ArrayList<>();
+
+        // for-each fotografia composta dal FotografoProfessionista
+        // costruisce FotografiaBean e lo aggiunge a listaFotografieBean
+        int index = 0;
+        for(Fotografia fotografia : fotografo.getFotografie()){
+
+            FotografiaBean fotografiaBean = fotografiaToBean(
+                    fotografia,
+                    fotografo.getCredenziali().getUsername()
+            );
+
+            fotografiaBean.setIndice(index);
+
+            listaFotografieBean.add(fotografiaBean);
+            index++;
+        }
+
+        return listaFotografieBean;
     }
 
 

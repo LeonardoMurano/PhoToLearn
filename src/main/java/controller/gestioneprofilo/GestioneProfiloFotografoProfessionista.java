@@ -18,7 +18,9 @@ public interface GestioneProfiloFotografoProfessionista {
 
     FotografiaBean completaCaricamentoFotografia(InfoFacoltativeFotografiaBean infoFacoltativeFotografiaBean);
 
-    List<FotografiaBean> mostraListaFotografieProfilo();
+    FotografiaBean completaAggiornamentoFotografia(InfoFacoltativeFotografiaBean aggiornamentoFotografiaBean);
 
-    FotografiaBean completaAggiornamentoFotografia(AggiornamentoFotografiaBean aggiornamentoFotografiaBean);
+    void eliminaFotografia(FotografiaBean eliminazioneFotografiaBean);
+
+    List<FotografiaBean> mostraListaFotografieProfilo();
 }

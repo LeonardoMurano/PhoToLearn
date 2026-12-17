@@ -232,17 +232,26 @@ public class GestioneProfiloController implements GestioneProfiloFotografoAmator
 
 
     @Override
+    public FotografiaBean completaAggiornamentoFotografia(InfoFacoltativeFotografiaBean aggiornamentoFotografiaBean){
+
+        // delega l'aggiornamento della fotografia a gestioneFotografieProfiloController
+        return gestioneFotografieProfiloController.completaAggiornamentoFotografia(aggiornamentoFotografiaBean);
+    }
+
+
+    @Override
+    public void eliminaFotografia(FotografiaBean eliminazioneFotografiaBean){
+
+        // delega l'eliminazione della fotografia a gestioneFotografieProfiloController
+        gestioneFotografieProfiloController.eliminaFotografia(eliminazioneFotografiaBean);
+    }
+
+
+    @Override
     public List<FotografiaBean> mostraListaFotografieProfilo(){
 
         // delega il recupero della lista di fotografie a gestioneFotografieProfiloController
         return gestioneFotografieProfiloController.mostraListaFotografieProfilo();
     }
 
-
-    @Override
-    public FotografiaBean completaAggiornamentoFotografia(AggiornamentoFotografiaBean aggiornamentoFotografiaBean){
-
-        // delega l'aggiornamento della fotografia a gestioneFotografieProfiloController
-        return gestioneFotografieProfiloController.completaAggiornamentoFotografia(aggiornamentoFotografiaBean);
-    }
 }

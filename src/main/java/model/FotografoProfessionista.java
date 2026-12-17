@@ -40,7 +40,7 @@ public class FotografoProfessionista extends UtenteRegistrato{
     }
 
 
-    private void validaDatiSpecifici(InizializzazioneProfiloProfessionistaBean datiSpecificiFotPro) {
+    private static void validaDatiSpecifici(InizializzazioneProfiloProfessionistaBean datiSpecificiFotPro) {
 
         // verifica la validità del riferimento a InizializzazioneProfiloProfessionistaBean
         Objects.requireNonNull(
@@ -98,5 +98,17 @@ public class FotografoProfessionista extends UtenteRegistrato{
     public void addFotografia(Fotografia fotografia) {
         validaAggiuntaFotografia(fotografia);
         fotografie.add(fotografia);
+    }
+
+    // metodo di rimozione riferimento a Fotografia dalla lista fotografie
+    public void removeFotografia(int indice) {
+
+        if (indice < 0 || indice >= fotografie.size()) {
+            throw new IndexOutOfBoundsException(
+                    "Indice della fotografia non valido."
+            );
+        }
+
+        fotografie.remove(indice);
     }
 }

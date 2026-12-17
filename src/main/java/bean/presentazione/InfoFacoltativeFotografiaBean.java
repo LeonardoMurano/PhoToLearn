@@ -4,6 +4,7 @@ public class InfoFacoltativeFotografiaBean {
 
     private final String luogo;
     private final String descrizioneFotografia;
+    private Integer indice;
 
 
     public InfoFacoltativeFotografiaBean(
@@ -12,6 +13,17 @@ public class InfoFacoltativeFotografiaBean {
     ) {
         this.luogo = luogo;
         this.descrizioneFotografia = descrizioneFotografia;
+        this.indice = null;
+    }
+
+    public InfoFacoltativeFotografiaBean(
+            String luogo,
+            String descrizioneFotografia,
+            int indice
+    ) {
+        this.luogo = luogo;
+        this.descrizioneFotografia = descrizioneFotografia;
+        this.indice = indice;
     }
 
 
@@ -22,4 +34,14 @@ public class InfoFacoltativeFotografiaBean {
     public String getDescrizioneFotografia() {
         return descrizioneFotografia;
     }
+
+    public int getIndice() {
+        if (indice == null) {
+            throw new IllegalStateException(
+                    "L'indice di FotografiaBean non è stato inizializzato."
+            );
+        }
+        return indice;
+    }
+
 }

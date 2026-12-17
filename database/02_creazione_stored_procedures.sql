@@ -531,3 +531,27 @@ BEGIN
 END $$
 
 DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- stored procedure EliminaFotografia
+-- -----------------------------------------------------
+-- elimina l'istanza di Fotografia tale che IdFotografia = p_IdFotografia
+DELIMITER //
+
+CREATE PROCEDURE EliminaFotografia(
+    IN p_IdFotografia BIGINT
+)
+BEGIN
+
+    DELETE FROM Fotografia
+    WHERE IdFotografia = p_IdFotografia;
+
+    IF ROW_COUNT() = 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Fotografia non trovata.';
+    END IF;
+
+END //
+
+DELIMITER ;
