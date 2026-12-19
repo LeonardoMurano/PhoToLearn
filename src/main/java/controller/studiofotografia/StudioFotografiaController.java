@@ -1,11 +1,12 @@
 package controller.studiofotografia;
 
+import bean.presentazione.DatiExifBean;
+import bean.presentazione.FotografiaBean;
 import bean.presentazione.ProfiloBean;
 import bean.presentazione.ProfiloFotografoProfessionistaBean;
 import context.ApplicationContext;
 import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
-import model.FotografoProfessionista;
-import model.Tematica;
+import model.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +16,9 @@ public class StudioFotografiaController implements StudioFotografiaFotografoAmat
 
     private final FotografoProfessionistaDAO fotografoProfessionistaDAO;
 
-    private final static int DIMENSIONE_PAGINA = 5;
+    private FotografoProfessionista fotografoSelezionato;
+
+    private static final int DIMENSIONE_PAGINA = 5;
 
 
     public StudioFotografiaController(){
@@ -32,11 +35,10 @@ public class StudioFotografiaController implements StudioFotografiaFotografoAmat
              int numeroPagina
     ){
         // Invoca metodo DAO per la deserializzazione di una pagina di oggetti FotografoProfessionista
-        List<FotografoProfessionista> fotografi =
-                fotografoProfessionistaDAO.findPagina(
-                        numeroPagina,
-                        DIMENSIONE_PAGINA
-                );
+        List<FotografoProfessionista> fotografi = fotografoProfessionistaDAO.findPagina(
+                numeroPagina,
+                DIMENSIONE_PAGINA
+        );
 
         // Costruisce lista di ProfiloFotografoProfessionistaBean (1 per ogni FotografoProfessionista deserializzato)
         List<ProfiloFotografoProfessionistaBean> risultati = new ArrayList<>();
@@ -67,6 +69,90 @@ public class StudioFotografiaController implements StudioFotografiaFotografoAmat
                         .stream()
                         .map(Tematica::getDescrizione)
                         .collect(Collectors.toSet())
+        );
+    }
+
+
+    @Override
+    public List<FotografiaBean> recuperaFotografieFotografoSelezionato(
+            ProfiloFotografoProfessionistaBean fotografoSelezionatoBean
+    ){
+        // Costruisce oggetto Credenziali del FotografoProfessionista di cui recuperare le informazioni
+        Credenziali credenziali = new Credenziali(
+                fotografoSelezionatoBean.getUsername(),
+                fotografoSelezionatoBean.getRuolo()
+                );
+
+        // Invoca metodo per il recupero completo del FotografoProfessionista selezionato
+        UtenteRegistrato fotografo = fotografoProfessionistaDAO.findByCredentials(credenziali);
+        if (!(fotografo instanceof FotografoProfessionista fotografoProfessionista)) {
+            throw new IllegalArgumentException(
+                    "Il profilo recuperato non è di tipo compatibile con l'operazione svolta."
+            );
+        }
+
+        this.fotografoSelezionato = fotografoProfessionista;
+
+        // Invoca metodo per la costruzione di una lista di FotografiaBean
+        return mostraListaFotografieProfilo(fotografoSelezionato);
+    }
+
+
+    // Metodo che coordina la costruzione di una lista di FotografiaBean
+    private List<FotografiaBean> mostraListaFotografieProfilo(FotografoProfessionista fotografo){
+
+        List<FotografiaBean> listaFotografieBean = new ArrayList<>();
+
+        // for-each fotografia composta dal FotografoProfessionista
+        // costruisce FotografiaBean e lo aggiunge a listaFotografieBean
+        int index = 0;
+        for(Fotografia fotografia : fotografo.getFotografie()){
+
+            FotografiaBean fotografiaBean = fotografiaToBean(
+                    fotografia,
+                    fotografo.getCredenziali().getUsername()
+            );
+
+            fotografiaBean.setIndice(index);
+
+            listaFotografieBean.add(fotografiaBean);
+            index++;
+        }
+
+        return listaFotografieBean;
+    }
+
+
+    // Metodo responsabile della costruzione di un'istanza FotografiaBean
+    private FotografiaBean fotografiaToBean(
+            Fotografia fotografia,
+            String usernameFotografo
+    ) {
+
+        // Recupera il riferimento all'istanza DatiExifFotografia composto da Fotografia
+        DatiExifFotografia datiExif = fotografia.getDatiExifFotografia();
+        if (datiExif == null) {
+            throw new IllegalStateException(
+                    "La fotografia non possiede un'istanza di DatiExifFotografia."
+            );
+        }
+
+        DatiExifBean datiExifBean = new DatiExifBean(
+                datiExif.getData(),
+                datiExif.getOrario(),
+                datiExif.getModelloFotocamera(),
+                datiExif.getDiaframma(),
+                datiExif.getTempoPosa(),
+                datiExif.getIso()
+        );
+
+        return new FotografiaBean(
+                datiExifBean,
+                fotografia.getContenuto(),
+                fotografia.getNome(),
+                fotografia.getLuogoScatto(),
+                fotografia.getDescrizioneFotografia(),
+                usernameFotografo
         );
     }
 }

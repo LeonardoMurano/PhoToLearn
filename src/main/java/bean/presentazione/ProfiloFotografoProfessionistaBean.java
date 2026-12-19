@@ -1,5 +1,7 @@
 package bean.presentazione;
 
+import model.Ruolo;
+
 import java.util.HashSet;
 import java.util.Set;
 
@@ -7,6 +9,7 @@ public class ProfiloFotografoProfessionistaBean extends ProfiloBean {
 
     private String descrizioneProfilo;
     private Set<String> tematiche;
+    private final Ruolo ruolo;
 
 
     public ProfiloFotografoProfessionistaBean(
@@ -21,6 +24,7 @@ public class ProfiloFotografoProfessionistaBean extends ProfiloBean {
         } else {
             this.tematiche = new HashSet<>(tematiche);
         }
+        this.ruolo = Ruolo.FOTOGRAFOPROFESSIONISTA;
     }
 
 
@@ -42,5 +46,9 @@ public class ProfiloFotografoProfessionistaBean extends ProfiloBean {
         } else {
             this.tematiche = new HashSet<>(tematiche);
         }
+    }
+
+    public Ruolo getRuolo() {
+        return ruolo;
     }
 }

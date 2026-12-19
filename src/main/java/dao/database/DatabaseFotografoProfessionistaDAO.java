@@ -47,42 +47,61 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
 
         Objects.requireNonNull(credenziali);
 
-        // Verifica se il fotografo professionista è già presente in memoria
-        FotografoProfessionista fotografoProfessionista = cache.get(credenziali.getUsername());
+        String username = credenziali.getUsername();
+
+        // 1 - Verifica se il fotografo professionista è già presente nella cache dei profili completi
+        FotografoProfessionista fotografoProfessionista = cache.get(username);
+
         if (fotografoProfessionista != null) {
             return fotografoProfessionista;
         }
 
-        //recupera connessione al db
-        //try-with-resources: al termine del blocco try, invoca la chiusura di connection
-        try (Connection connection = getConnection()) {
 
-            connection.setAutoCommit(false);
+        fotografoProfessionista = cachePaginazione.get(username);
 
-            fotografoProfessionista = eseguiTransazioneFindByCredentials(
-                    credenziali,
-                    connection
-            );
+        // 2 - Verifica se è necessario effettuare accesso al database
+        // Se un oggetto FotografoProfessionista è presente in cachePaginazione ed è completo,
+        // è sufficiente aggiornare le cache senza accedere al database.
+        if (fotografoProfessionista == null
+                || !fotografoProfessionista.getFlagFotografieCaricate()) {
 
-        } catch (SQLException ex){
-            throw handleSQLException("Errore nella gestione della connessione al database.", ex);
+            //recupera connessione al db
+            //try-with-resources: al termine del blocco try, invoca la chiusura di connection
+            try (Connection connection = getConnection()) {
+
+                connection.setAutoCommit(false);
+
+                // 3 - Determina quali dati è necessario recuperare dal database
+
+                // Verifica se il fotografo professionista è già presente in paginazioneCache
+                if (fotografoProfessionista != null) {
+
+                    // Recupera esclusivamente le fotografie composte dal FotografoProfessionista
+                    eseguiTransazioneRecuperoFotografie(fotografoProfessionista, connection);
+
+                } else {
+
+                    // Se non presente in nessuna cache, esegue il recupero completo dal database
+                    fotografoProfessionista = eseguiTransazioneRecuperoCompletoProfilo(
+                            credenziali,
+                            connection
+                    );
+
+                }
+
+            } catch (SQLException ex) {
+                throw handleSQLException("Errore nella gestione della connessione al database.", ex);
+            }
         }
 
-        // Inserisce il nuovo oggetto deserializzato nella cache
+        // 4 - Aggiorna le cache
         if (fotografoProfessionista != null) {
 
-            String username = credenziali.getUsername();
+            // Inserisce FotografoProfessionista completo deserializzato in cache
+            cache.put(username, fotografoProfessionista);
 
-            cache.put(
-                    username,
-                    fotografoProfessionista
-            );
-
-            // Rimuove l'eventuale versione parziale dalla cache della paginazione
+            // Rimuove FotografoProfessionista dalla cachePaginazione, se presente
             cachePaginazione.remove(username);
-
-            // Inserisce gli oggetti Fotografia nella cache di FotografiaDAO
-            fotografiaDAOPersistence.confermaAssociazioniFotografie();
         }
 
         return fotografoProfessionista;
@@ -90,13 +109,14 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
 
 
     // Coordina la transazione per la deserializzazione di un FotografoProfessionista
-    private FotografoProfessionista eseguiTransazioneFindByCredentials(
+    private FotografoProfessionista eseguiTransazioneRecuperoCompletoProfilo(
             Credenziali credenziali,
             Connection connection) {
 
         String sql = "{CALL CercaFotografoProfessionista(?)}";
 
         FotografoProfessionista fotografoProfessionista;
+        List<Fotografia> fotografie;
 
         try {
 
@@ -123,41 +143,105 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
                 }
             }
 
-            // 2 - Recupera tutte le fotografieFotografoProfessionista del fotografo professionista (delegata a metodo di FotografiaDAO)
-            List<Fotografia> fotografieFotografoProfessionista =
-                    fotografiaDAOPersistence.findByFotografo(
-                            fotografoProfessionista.getEmail(),
-                            connection
-                    );
+            // 2 - Recupera tutte le fotografieFotografoProfessionista del fotografo professionista
+            fotografie = caricaFotografie(
+                    fotografoProfessionista,
+                    connection
+            );
 
-            // 3 - Completa la costruzione del fotografo professionista
-            fotografoProfessionista.caricaListaFotografie(fotografieFotografoProfessionista);
-
-            // Esegue il commit di entrambe le operazioni di serializzazione
+            // Esegue il commit di entrambe le operazioni di deserializzazione
             connection.commit();
 
         } catch (SQLException ex) {
 
-            // Se la transazione non va a buon fine esegue il rollback
-            rollback(connection, ex);
-
-            // Svuota la cache temporanea di FotografiaDAO
-            fotografiaDAOPersistence.annullaAssociazioniFotografie();
+            coordinaRollback(connection, ex);
 
             throw handleSQLException("Errore durante il recupero del profilo del fotografo professionista.", ex);
 
         } catch (RuntimeException ex) {
 
-            // Se la transazione non va a buon fine esegue il rollback
-            rollback(connection, ex);
-
-            // Svuota la cache temporanea di FotografiaDAO
-            fotografiaDAOPersistence.annullaAssociazioniFotografie();
+            coordinaRollback(connection, ex);
 
             throw ex;
         }
 
+        // Completa la costruzione del fotografo professionista
+        fotografoProfessionista.caricaListaFotografie(fotografie);
+
+        // Inserisce gli oggetti Fotografia nella cache di FotografiaDAO
+        fotografiaDAOPersistence.confermaAssociazioniFotografie();
+
         return fotografoProfessionista;
+    }
+
+
+    // Coordina la transazione per il caricamento delle fotografie
+    private void eseguiTransazioneRecuperoFotografie(
+            FotografoProfessionista fotografoProfessionista,
+            Connection connection
+    ) {
+
+        List<Fotografia> fotografie;
+
+        try {
+
+            // Recupera e associa le fotografie a un FotografoProfessionista
+            fotografie = caricaFotografie(
+                    fotografoProfessionista,
+                    connection
+            );
+
+            // Esegue il commit delle operazioni di deserializzazione
+            connection.commit();
+
+        } catch (SQLException ex) {
+
+            coordinaRollback(connection, ex);
+
+            throw handleSQLException(
+                    "Errore durante il caricamento delle fotografie del fotografo professionista.",
+                    ex
+            );
+
+        } catch (RuntimeException ex) {
+
+            coordinaRollback(connection, ex);
+
+            throw ex;
+        }
+
+        // Completa la costruzione del fotografo professionista
+        fotografoProfessionista.caricaListaFotografie(fotografie);
+
+        // Inserisce gli oggetti Fotografia nella cache di FotografiaDAO
+        fotografiaDAOPersistence.confermaAssociazioniFotografie();
+    }
+
+
+    // Metodo che recupera e associa le fotografie a un FotografoProfessionista
+    private List<Fotografia> caricaFotografie(
+            FotografoProfessionista fotografoProfessionista,
+            Connection connection
+    ) {
+        // Recupera tutte le fotografieFotografoProfessionista del fotografo professionista
+        // delegata a metodo di FotografiaDAO
+        return fotografiaDAOPersistence
+                .findByFotografo(
+                        fotografoProfessionista.getEmail(),
+                        connection
+                );
+    }
+
+
+    // Metodo di coordinamento della gestione del rollback nel caso di transazione fallita
+    // che interessa FotografoProfessionistaDatabaseDAO e FotografiaDAOPersistence
+    private void coordinaRollback(Connection connection, Exception ex) {
+
+        // Se la transazione non va a buon fine esegue il rollback
+        rollback(connection, ex);
+
+        // Svuota la cache temporanea di FotografiaDAO
+        fotografiaDAOPersistence.annullaAssociazioniFotografie();
     }
 
 
