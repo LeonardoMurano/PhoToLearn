@@ -4,7 +4,7 @@ public class InfoFacoltativeFotografiaBean {
 
     private final String luogo;
     private final String descrizioneFotografia;
-    private Integer indice;
+    private final Integer indice;
 
 
     public InfoFacoltativeFotografiaBean(

@@ -22,8 +22,13 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
     private final CredenzialiDAOPersistence credenzialiDAOPersistence;
     private final FotografiaDAOPersistence fotografiaDAOPersistence;
 
-    // cache dei fotografi professionisti deserializzati, indicizzati per username
+    // Cache dei fotografi professionisti con fotografie caricate,
+    // indicizzati per username
     private final Map<String, FotografoProfessionista> cache = new HashMap<>();
+
+    // Cache dei fotografi professionisti deserializzati tramite paginazione,
+    // indicizzati per username
+    private final Map<String, FotografoProfessionista> cachePaginazione = new HashMap<>();
 
 
     // costruttore DatabaseFotografoAmatorialeDAO
@@ -65,10 +70,16 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
 
         // Inserisce il nuovo oggetto deserializzato nella cache
         if (fotografoProfessionista != null) {
+
+            String username = credenziali.getUsername();
+
             cache.put(
-                    credenziali.getUsername(),
+                    username,
                     fotografoProfessionista
             );
+
+            // Rimuove l'eventuale versione parziale dalla cache della paginazione
+            cachePaginazione.remove(username);
 
             // Inserisce gli oggetti Fotografia nella cache di FotografiaDAO
             fotografiaDAOPersistence.confermaAssociazioniFotografie();
@@ -120,9 +131,7 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
                     );
 
             // 3 - Completa la costruzione del fotografo professionista
-            for (Fotografia fotografia : fotografieFotografoProfessionista) {
-                fotografoProfessionista.addFotografia(fotografia);
-            }
+            fotografoProfessionista.caricaListaFotografie(fotografieFotografoProfessionista);
 
             // Esegue il commit di entrambe le operazioni di serializzazione
             connection.commit();
@@ -152,55 +161,6 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
     }
 
 
-    // Metodo che ricostruisce un FotografoProfessionista a partire dal ResultSet
-    private FotografoProfessionista ricostruisciFotografoProfessionista(ResultSet resultSet, Credenziali credenziali) throws SQLException {
-
-
-        //memorizza gli attributi in comune a tutte le ennuple del resultSet
-        String nome = resultSet.getString("Nome");
-        String cognome = resultSet.getString("Cognome");
-        String email = resultSet.getString("Email");
-        LocalDate dataNascita = resultSet.getObject("DataNascita", LocalDate.class);
-        String descrizioneProfilo = resultSet.getString("DescrizioneProfilo");
-
-        Set<Tematica> tematiche = new HashSet<>();
-
-        //memorizza i valori dell'attributo NomeTematica, diversi per ogni ennupla del resultSet
-        do {
-            String nomeTematica = resultSet.getString("NomeTematica");
-
-            //l'if serve a gestire il caso in cui un FotografoProfessionista non possiede nessuna tematica associata
-            if (nomeTematica != null) {
-                try {
-                    //aggiunge la tematica i-esima al Set tematiche, dopo averla mappata nell'enum Tematica
-                    tematiche.add(Tematica.valueOf(nomeTematica));
-
-                } catch (IllegalArgumentException ex) {
-                    throw new PersistenceException("Tematica non riconosciuta nel database: " + nomeTematica, ex);
-                }
-            }
-
-        } while (resultSet.next());
-
-        // Ricostruisce il profilo del fotografoProfessionista professionista a partire dai dati recuperati dal database
-        InizializzazioneProfiloProfessionistaBean specificheFotPro =
-                new InizializzazioneProfiloProfessionistaBean(
-                        descrizioneProfilo,
-                        tematiche,
-                        null
-                );
-
-        return new FotografoProfessionista(
-                nome,
-                cognome,
-                email,
-                dataNascita,
-                credenziali,
-                specificheFotPro
-        );
-    }
-
-
     // Metodo che serializza un oggetto FotografoProfessionista rappresentante il profilo di un nuovo utente registrato al sistema
     @Override
     public void registra(FotografoProfessionista profilo) {
@@ -220,8 +180,16 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
             throw handleSQLException("Errore nella gestione della connessione al database.", ex);
         }
 
-        // Inserisce il nuovo oggetto nella cache
-        cache.put(profilo.getCredenziali().getUsername(), profilo);
+        String username = profilo.getCredenziali().getUsername();
+
+        // Rimuove eventuali versioni precedenti del profilo dalla cache
+        cache.remove(username);
+        cachePaginazione.remove(username);
+
+        // Inserisce il profilo nella cache completa soltanto se le fotografie sono caricate
+        if (profilo.getFlagFotografieCaricate()) {
+            cache.put(username, profilo);
+        }
 
         // Inserisce l'oggetto Credenziali nella cache di CredenzialiDAO
         credenzialiDAOPersistence.aggiornaCache(profilo.getCredenziali());
@@ -294,9 +262,17 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
             throw handleSQLException("Errore nella gestione della connessione al database.", ex);
         }
 
-        // Inserisce l'oggetto nella cache
+        String username = profiloAggiornato.getCredenziali().getUsername();
+
+        // Rimuove l'eventuale versione parziale dalla cache della paginazione
+        cachePaginazione.remove(username);
+
         // Se l'oggetto modificato era presente in cache, lo sostituisce con la versione aggiornata
-        cache.put(profiloAggiornato.getCredenziali().getUsername(), profiloAggiornato);
+        if (profiloAggiornato.getFlagFotografieCaricate()) {
+            cache.put(username, profiloAggiornato);
+        } else {
+            cache.remove(username);
+        }
 
         // Inserisce l'oggetto Credenziali nella cache di CredenzialiDAO
         // Se l'oggetto modificato era presente in cache, lo sostituisce con la versione aggiornata
@@ -383,5 +359,260 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
                 statement.execute();
             }
         }
+    }
+
+
+    // metodo che restituisce una pagina di oggetti FotografoProfessionista
+    @Override
+    public List<FotografoProfessionista> findPagina(
+            int numeroPagina,
+            int dimensionePagina
+    ) {
+
+        if (numeroPagina < 0) {
+            throw new IllegalArgumentException(
+                    "Il numero della pagina non può essere negativo"
+            );
+        }
+
+        if (dimensionePagina <= 0) {
+            throw new IllegalArgumentException(
+                    "La dimensione della pagina deve essere positiva"
+            );
+        }
+
+        // Calcola l'offset della pagina
+        long offset = (long) numeroPagina * dimensionePagina;
+
+        List<FotografoProfessionista> fotografi = new ArrayList<>();
+
+        //recupera connessione al db
+        //try-with-resources: al termine del blocco try, invoca la chiusura di connection
+        try (Connection connection = getConnection()) {
+
+            //imposta la proprietà di autocommit della connessione al db recuperata a false
+            connection.setAutoCommit(false);
+
+            fotografi = eseguiTransazioneFindPagina(
+                    dimensionePagina,
+                    offset,
+                    connection);
+
+        } catch (SQLException ex) {
+
+            throw handleSQLException(
+                    "Errore nella gestione della connessione al database.",
+                    ex
+            );
+        }
+
+        return fotografi;
+    }
+
+
+    private List<FotografoProfessionista> eseguiTransazioneFindPagina(
+            int dimensionePagina,
+            long offset,
+            Connection connection
+    ) {
+
+        String sql1 = "{CALL CercaFotografiProfessionistiPaginati(?, ?)}";
+
+        // Username dei fotografi appartenenti alla pagina richiesta
+        List<String> usernamePagina = new ArrayList<>();
+
+        // Profili che non erano presenti in nessuna delle due cache
+        Map<String, FotografoProfessionista> nuoviProfili = new HashMap<>();
+
+        // Lista di FotografoProfessionista deserializzati
+        List<FotografoProfessionista> fotografiPagina = new ArrayList<>();
+
+
+        // 1 - Recupera dal db lo username di ogni FotografoProfessionista appartenente alla pagina
+        try (CallableStatement statement = connection.prepareCall(sql1)) {
+
+            statement.setInt(1, dimensionePagina);
+            statement.setLong(2, offset);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    usernamePagina.add(resultSet.getString("username"));
+                }
+            }
+
+            // 2 - Recupero delle istanze FotografoProfessionista, direttamente dalle cache se presenti
+            for (String username : usernamePagina) {
+
+                FotografoProfessionista fotografo = cache.get(username);
+
+                if (fotografo == null) {
+                    fotografo = cachePaginazione.get(username);
+                }
+
+                // Se il fotografo non è in cache, recupera i suoi dati dal db
+                if (fotografo == null) {
+                    fotografo = recuperaFotografoProfessionistaPaginato(
+                            username,
+                            connection
+                    );
+
+                    nuoviProfili.put(username, fotografo);
+                }
+
+                fotografiPagina.add(fotografo);
+            }
+
+
+            // esegue il commit di tutte le operazioni di deserializzazione
+            connection.commit();
+
+        } catch (SQLException ex) {
+
+            // Se la transazione non va a buon fine esegue il rollback
+            rollback(connection, ex);
+
+            throw handleSQLException(
+                    "Errore durante il recupero della pagina di fotografi professionisti.",
+                    ex
+            );
+
+        } catch (RuntimeException ex) {
+
+            // Se la transazione non va a buon fine esegue il rollback
+            rollback(connection, ex);
+
+            throw ex;
+        }
+
+        // Esegue aggiornamento delle cache
+        for (Map.Entry<String, FotografoProfessionista> entry : nuoviProfili.entrySet()) {
+
+            String username = entry.getKey();
+            FotografoProfessionista fotografo = entry.getValue();
+
+            // Aggiunge il nuovo profilo in cachePaginazione, verificando che non sia in cache
+            if (!cache.containsKey(username)) {
+                cachePaginazione.put(username, fotografo);
+            }
+
+            // Aggiorna la cache di CredenzialiDAOPersistence
+            credenzialiDAOPersistence.aggiornaCache(
+                    fotografo.getCredenziali()
+            );
+        }
+
+
+        // Restituisce la lista di FotografoProfessionista deserializzati
+        return fotografiPagina;
+
+    }
+
+
+    private FotografoProfessionista recuperaFotografoProfessionistaPaginato(
+            String username,
+            Connection connection
+    ) throws SQLException {
+
+        // 1 - Deserializzazione oggetto Credenziali composta da FotografoProfessionista
+        Credenziali credenziali =
+                credenzialiDAOPersistence.getCredenzialiPasswordHidden(
+                        username,
+                        connection
+                );
+
+        if (credenziali == null) {
+            throw new PersistenceException(
+                    "Credenziali non trovate per il fotografo professionista: "
+                            + username
+            );
+        }
+
+
+        // 2 - Deserializzazione oggetto FotografoProfessionista (fotografie composte escluse)
+        String sql = "{CALL CercaFotografoProfessionista(?)}";
+
+        try (CallableStatement statement = connection.prepareCall(sql)) {
+            statement.setString(1, username);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return ricostruisciFotografoProfessionista(
+                            resultSet,
+                            credenziali
+                    );
+                }
+
+                throw new PersistenceException(
+                        "Profilo non trovato per il fotografo professionista: "
+                                + username
+                );
+            }
+        }
+    }
+
+
+    // Metodo che ricostruisce un FotografoProfessionista a partire dal ResultSet (fotografie composte escluse)
+    private FotografoProfessionista ricostruisciFotografoProfessionista(
+            ResultSet resultSet,
+            Credenziali credenziali
+    ) throws SQLException {
+
+        String nome = resultSet.getString("Nome");
+        String cognome = resultSet.getString("Cognome");
+        String email = resultSet.getString("Email");
+
+        LocalDate dataNascita =
+                resultSet.getObject("DataNascita", LocalDate.class);
+
+        String descrizioneProfilo =
+                resultSet.getString("DescrizioneProfilo");
+
+        Set<Tematica> tematiche =
+                estraiTematiche(resultSet.getString("Tematiche"));
+
+        InizializzazioneProfiloProfessionistaBean specificheFotPro =
+                new InizializzazioneProfiloProfessionistaBean(
+                        descrizioneProfilo,
+                        tematiche,
+                        null
+                );
+
+        return new FotografoProfessionista(
+                nome,
+                cognome,
+                email,
+                dataNascita,
+                credenziali,
+                specificheFotPro
+        );
+    }
+
+
+    /** Metodo responsabile della costruzione di un Set di tematiche a partire dalla
+     * tematicheString contenuta nel ResultSet: le tematiche deserializzate sono restituite in
+     * sequenza in un'unica stringa, utilizzando come separatore il simbolo '|'.
+     */
+    private Set<Tematica> estraiTematiche(String tematicheString) {
+
+        Set<Tematica> tematiche = new HashSet<>();
+
+        if (tematicheString != null && !tematicheString.isBlank()) {
+
+            String[] nomiTematiche = tematicheString.split("\\|");
+
+            for (String nomeTematica : nomiTematiche) {
+                try {
+                    tematiche.add(Tematica.valueOf(nomeTematica));
+
+                } catch (IllegalArgumentException ex) {
+                    throw new PersistenceException(
+                            "Tematica non riconosciuta nel database: " + nomeTematica,
+                            ex
+                    );
+                }
+            }
+        }
+
+        return tematiche;
     }
 }

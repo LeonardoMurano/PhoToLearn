@@ -12,5 +12,7 @@ public interface CredenzialiDAOPersistence {
 
     void aggiornaPassword(Credenziali credenziali, Connection connection) throws SQLException;
 
+    Credenziali getCredenzialiPasswordHidden(String username, Connection connection) throws SQLException;
+
     void aggiornaCache(Credenziali credenziali);
 }

@@ -70,10 +70,12 @@ DELIMITER ;
 -- -----------------------------------------------------
 -- stored procedure CercaFotografoProfessionista
 -- -----------------------------------------------------
--- restituisce attributi propri di FotografoProfessionista, in funzione di Credenziali.username
+-- restituisce istanze di FotografoProfessionista tali che fp.NomeUtente = p_NomeUtente
 DELIMITER //
 
-CREATE PROCEDURE CercaFotografoProfessionista(IN p_NomeUtente VARCHAR(20))
+CREATE PROCEDURE CercaFotografoProfessionista(
+    IN p_NomeUtente VARCHAR(20)
+)
 BEGIN
     SELECT
         fp.Nome,
@@ -81,11 +83,21 @@ BEGIN
         fp.Email,
         fp.DataNascita,
         fp.DescrizioneProfilo,
-        tr.Tematica AS NomeTematica
+        GROUP_CONCAT(
+            DISTINCT tr.Tematica
+                ORDER BY tr.Tematica
+                SEPARATOR '|'
+            ) AS Tematiche
     FROM FotografoProfessionista fp
-      LEFT JOIN Tratta tr
-        ON fp.Email = tr.FotografoProfessionista
-    WHERE fp.NomeUtente = p_NomeUtente;
+         LEFT JOIN Tratta tr
+                   ON fp.Email = tr.FotografoProfessionista
+    WHERE fp.NomeUtente = p_NomeUtente
+    GROUP BY
+        fp.Email,
+        fp.Nome,
+        fp.Cognome,
+        fp.DataNascita,
+        fp.DescrizioneProfilo;
 
 END //
 
@@ -553,5 +565,52 @@ BEGIN
     END IF;
 
 END //
+
+DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- Stored procedure CercaFotografiProfessionistiPaginati
+-- -----------------------------------------------------
+-- Restituisce una pagina di FotografoProfessionista in funzione di p_Limite, p_Offset.
+-- Le fotografie non vengono recuperate.
+DELIMITER //
+
+CREATE PROCEDURE CercaFotografiProfessionistiPaginati(
+    IN p_Limite INT,
+    IN p_Offset BIGINT
+)
+BEGIN
+SELECT fp.NomeUtente AS username
+FROM (
+         SELECT Email
+         FROM FotografoProfessionista
+         ORDER BY Email ASC
+             LIMIT p_Limite OFFSET p_Offset
+     ) AS pagina
+         INNER JOIN FotografoProfessionista fp
+                    ON fp.Email = pagina.Email
+ORDER BY fp.Email ASC;
+END //
+
+DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- Stored procedure CercaCredenzialiPasswordHidden
+-- -----------------------------------------------------
+-- Restituisce l'istanza Credenziali tale che NomeUtente = p_NomeUtente, senza restituirne la password.
+DELIMITER //
+
+CREATE PROCEDURE CercaCredenzialiPasswordHidden(
+    IN p_NomeUtente VARCHAR(20)
+)
+BEGIN
+    SELECT
+        NomeUtente,
+        Ruolo
+    FROM Credenziali
+    WHERE NomeUtente = p_NomeUtente;
+    END //
 
 DELIMITER ;

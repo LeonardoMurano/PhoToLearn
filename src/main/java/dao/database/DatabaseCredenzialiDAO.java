@@ -20,9 +20,9 @@ public class DatabaseCredenzialiDAO extends DatabaseAbstractDAO implements Crede
     @Override
     public Credenziali findByUsername(String nomeUtente) {
 
-        // Verifica se le credenziali sono già presenti in memoria
+        // Verifica se le credenziali con password valorizzata sono già presenti in memoria
         Credenziali credenziali = cache.get(nomeUtente);
-        if (credenziali != null) {
+        if (credenziali != null && !credenziali.isPasswordHidden()) {
             return credenziali;
         }
 
@@ -100,6 +100,12 @@ public class DatabaseCredenzialiDAO extends DatabaseAbstractDAO implements Crede
 
         String sql = "{CALL RegistraCredenziali(?, ?, ?)}";
 
+        if (credenziali.isPasswordHidden()) {
+            throw new IllegalArgumentException(
+                    "Le credenziali utilizzate possiedono PASSWORD_HIDDEN."
+            );
+        }
+
         //prepara la query da eseguire
         //try-with-resources: al termine del blocco try, invoca la chiusura di statement
         try (CallableStatement statement = connection.prepareCall(sql)) {
@@ -121,6 +127,12 @@ public class DatabaseCredenzialiDAO extends DatabaseAbstractDAO implements Crede
 
         String sql = "{CALL AggiornaPasswordCredenziali(?, ?)}";
 
+        if (credenziali.isPasswordHidden()) {
+            throw new IllegalArgumentException(
+                    "Le credenziali utilizzate possiedono PASSWORD_HIDDEN."
+            );
+        }
+
         //prepara la query da eseguire
         //try-with-resources: al termine del blocco try, invoca la chiusura di statement
         try (CallableStatement statement = connection.prepareCall(sql)) {
@@ -133,9 +145,55 @@ public class DatabaseCredenzialiDAO extends DatabaseAbstractDAO implements Crede
     }
 
 
+    /** Metodo che deserializza un oggetto Credenziali utilizzando una connessione esistente.
+     * La connessione è gestita dal DAO chiamante.
+     */
+    public Credenziali getCredenzialiPasswordHidden(String username, Connection connection) throws SQLException{
+
+        // Verifica se le credenziali sono già presenti in memoria
+        Credenziali credenziali = cache.get(username);
+        if (credenziali != null) {
+            return credenziali;
+        }
+
+        String sql = "{CALL CercaCredenzialiPasswordHidden(?)}";
+
+        try (PreparedStatement statement = connection.prepareCall(sql)) {
+
+            statement.setString(1, username);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                // Restituisce l'oggetto Credenziali deserializzato
+                if (resultSet.next()) {
+                    return new Credenziali(
+                            resultSet.getString("NomeUtente"),
+                            Ruolo.valueOf(resultSet.getString("Ruolo"))
+                    );
+                }
+
+                // Se non trova oggetto Credenziali che possiede username, restituisce null
+                return null;
+            }
+
+        }
+    }
+
+
     // Metodo invocato da altre DAO per aggiornare la cache di Credenziali, in seguito al commit
     @Override
     public void aggiornaCache(Credenziali credenziali) {
+
+        Credenziali credenzialiInCache =
+                cache.get(credenziali.getUsername());
+
+        // Evita di sostituire credenziali complete con credenziali prive di password
+        if (credenzialiInCache != null
+                && !credenzialiInCache.isPasswordHidden()
+                && credenziali.isPasswordHidden()) {
+            return;
+        }
+
         cache.put(credenziali.getUsername(), credenziali);
     }
 }

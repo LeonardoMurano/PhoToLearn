@@ -3,6 +3,7 @@ package context;
 import bean.presentazione.TipologiaProfiloBean;
 import controller.gestioneprofilo.GestioneFotografieProfiloController;
 import controller.gestioneprofilo.GestioneProfiloController;
+import controller.studiofotografia.StudioFotografiaController;
 import model.FotografoAmatoriale;
 import model.FotografoProfessionista;
 import model.Ruolo;
@@ -109,5 +110,9 @@ public class UserSessionContext {
 
     public GestioneFotografieProfiloController createGestioneFotografieProfiloController() {
         return new GestioneFotografieProfiloController(this);
+    }
+
+    public StudioFotografiaController createStudioFotografiaController() {
+        return new StudioFotografiaController();
     }
 }

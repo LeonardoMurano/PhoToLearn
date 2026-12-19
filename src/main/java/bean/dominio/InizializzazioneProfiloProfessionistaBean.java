@@ -17,6 +17,7 @@ public class InizializzazioneProfiloProfessionistaBean {
     private final String descrizioneProfilo;
     private final Set<Tematica> tematiche;
     private final List<Fotografia> fotografie;
+    private final boolean flagFotografie;
 
     public InizializzazioneProfiloProfessionistaBean(
             String descrizioneProfilo,
@@ -33,8 +34,12 @@ public class InizializzazioneProfiloProfessionistaBean {
 
         if (fotografie==null) {
             this.fotografie = new ArrayList<Fotografia>();
+            flagFotografie = false;
+
         } else {
             this.fotografie = new ArrayList<Fotografia>(fotografie);
+            flagFotografie = true;
+
         }
     }
 
@@ -48,5 +53,9 @@ public class InizializzazioneProfiloProfessionistaBean {
 
     public List<Fotografia> getFotografie() {
         return new ArrayList<Fotografia>(fotografie);
+    }
+
+    public boolean getFlagFotografie() {
+        return flagFotografie;
     }
 }
