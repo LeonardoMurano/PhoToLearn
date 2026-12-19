@@ -16,6 +16,11 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
 
     private StudioFotografiaFotografoAmatoriale studioFotografiaController;
 
+    private record NavigazionePagina(
+            int numeroPagina,
+            List<ProfiloFotografoProfessionistaBean> fotografi
+    ) {}
+
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
 
@@ -98,26 +103,10 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
 
             // 2 - Costruisce le opzioni del menù
 
-            List<String> options = new ArrayList<>();
-
-            // Aggiunge un'opzione per ogni FotografoProfessionista appartenente alla pagina richiesta
-            for (ProfiloFotografoProfessionistaBean fotografo : listaFotografiProfessionisti) {
-
-                String tematiche = String.join(", ", fotografo.getTematiche());
-
-                String descrizione = fotografo.getUsername()
-                        + " - Tematiche: "
-                        + (tematiche.isEmpty() ? "Nessuna" : tematiche);
-
-                options.add(descrizione);
-            }
-
-            // Aggiunge le opzioni di navigazione
-            options.add("Pagina successiva");
-            if (numeroPagina > 0) {
-                options.add("Pagina precedente");
-            }
-            options.add("Annulla");
+            List<String> options = costruisciOpzioniMenu(
+                    listaFotografiProfessionisti,
+                    numeroPagina
+            );
 
             // Stampa il menù contenente options
             printer.printMenu("Selezionare un fotografo professionista", options);
@@ -134,37 +123,33 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
 
             int numeroFotografi = listaFotografiProfessionisti.size();
 
+
             if (scelta <= numeroFotografi) {
 
+                // Se viene selezionato un FotografoProfessionista, restituisce il bean corrispondente
                 return listaFotografiProfessionisti.get(scelta - 1);
 
-            } else if (scelta == numeroFotografi + 1) {
+            } else if (scelta == numeroFotografi + 1
+                    || (numeroPagina > 0 && scelta == numeroFotografi + 2)) {
 
-                // Richiede la pagina successiva
-                List<ProfiloFotografoProfessionistaBean> nuovaPagina =
-                        studioFotografiaController.recuperaListaFotografiProfessionisti(
-                                numeroPagina + 1
-                        );
-
-                if (nuovaPagina.isEmpty()) {
-                    printer.printInfo("Non ci sono altre pagine.");
+                // Determina se è necessario andare alla pagina successiva o precedente
+                boolean paginaSuccessiva;
+                if(scelta == numeroFotografi + 1){
+                    paginaSuccessiva = true;
                 } else {
-                    numeroPagina++;
-                    listaFotografiProfessionisti = nuovaPagina;
+                    paginaSuccessiva = false;
                 }
 
-            } else if (numeroPagina > 0 && scelta == numeroFotografi + 2) {
+                // Invoca metodo per il cambio di pagina
+                NavigazionePagina navigazione = cambiaPagina(
+                        numeroPagina,
+                        listaFotografiProfessionisti,
+                        paginaSuccessiva
+                );
 
-                List<ProfiloFotografoProfessionistaBean> nuovaPagina =
-                        studioFotografiaController.recuperaListaFotografiProfessionisti(
-                                numeroPagina - 1
-                        );
-
-                if (nuovaPagina.isEmpty()) {
-                    throw new IllegalStateException("Impossibile recuperare la pagina precedente.");
-                }
-                numeroPagina--;
-                listaFotografiProfessionisti = nuovaPagina;
+                // Estrae dal record navigazione gli attributi inerenti la nuova pagina caricata
+                numeroPagina = navigazione.numeroPagina();
+                listaFotografiProfessionisti = navigazione.fotografi();
 
             } else {
 
@@ -176,6 +161,83 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
         printer.printInfo("Selezione fotografo professionista annullata.");
 
         return null;
+    }
+
+
+    private List<String> costruisciOpzioniMenu(
+            List<ProfiloFotografoProfessionistaBean> fotografi,
+            int numeroPagina
+    ) {
+
+        List<String> options = new ArrayList<>();
+
+        // Aggiunge un'opzione per ogni fotografo professionista
+        for (ProfiloFotografoProfessionistaBean fotografo : fotografi) {
+
+            String tematiche = String.join(", ", fotografo.getTematiche());
+
+            String descrizione = fotografo.getUsername()
+                    + " - Tematiche: "
+                    + (tematiche.isEmpty() ? "Nessuna" : tematiche);
+
+            options.add(descrizione);
+        }
+
+        // Aggiunge le opzioni di navigazione
+        options.add("Pagina successiva");
+
+        if (numeroPagina > 0) {
+            options.add("Pagina precedente");
+        }
+
+        options.add("Annulla");
+
+        return options;
+    }
+
+
+    private NavigazionePagina cambiaPagina(
+            int numeroPagina,
+            List<ProfiloFotografoProfessionistaBean> fotografiCorrenti,
+            boolean paginaSuccessiva
+    ) {
+
+        // Determina il numero della nuova pagina
+        int nuovaPagina;
+        if(paginaSuccessiva) {
+            nuovaPagina = numeroPagina + 1;
+        } else {
+            nuovaPagina = numeroPagina - 1;
+        }
+
+        // Invoca metodo per il caricamento della nuova pagina di FotografoProfessionista
+        List<ProfiloFotografoProfessionistaBean> fotografi =
+                studioFotografiaController.recuperaListaFotografiProfessionisti(
+                        nuovaPagina
+                );
+
+        // Gestione del caso in cui la nuova pagina restituita è vuota
+        if (fotografi.isEmpty()) {
+
+            // Se una pagina successiva è vuota allora si è arrivati all'ultima pagina
+            if (paginaSuccessiva) {
+                printer.printInfo("Non ci sono altre pagine.");
+
+                // Restituisce l'ultima pagina caricata
+                return new NavigazionePagina(
+                        numeroPagina,
+                        fotografiCorrenti
+                );
+            }
+
+            // Se una pagina precedente è vuota solleva eccezione
+            throw new IllegalStateException(
+                    "Impossibile recuperare la pagina precedente."
+            );
+        }
+
+        // Restituisce nuova istanza di un record, contenente le informazioni della nuova pagina
+        return new NavigazionePagina(nuovaPagina, fotografi);
     }
 
 
