@@ -204,6 +204,8 @@ public class GestioneProfiloFotProCliVIew extends AbstractCliView {
         String luogo = reader.readString("Aggiungere il luogo di scatto (facoltativo): ", "");
         String descrizioneFotografia = reader.readDescription("Aggiungere una descrizione (facoltativo): ");
 
+        printer.printInfo("Finalizzazione aggiunta fotografia...");
+
         // invoca metodo per concludere l'aggiunta della fotografia
         FotografiaBean fotografiaBean = ConcludiAggiuntaFotografia(luogo, descrizioneFotografia);
 

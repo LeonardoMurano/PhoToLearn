@@ -3,6 +3,7 @@ package jakartamailservice.factory;
 import config.ConfigurationManager;
 import jakartamailservice.builder.CorpoEmailBuilder;
 import bean.mailservice.EmailBean;
+import model.FotografoAmatoriale;
 
 /** Classe con responsabilità di costruzione di nuovi oggetti Email:
  * applicazione del pattern singleton - può esistere al più una istanza di EmailFactory
@@ -96,6 +97,28 @@ public class EmailFactory {
                                 + usernameFotografoPro
                                 + "'."
                 )
+                .aggiungiInformazioniNotifiche()
+                .aggiungiConclusione()
+                .costruisci();
+
+        return new EmailBean(mittente, destinatario, oggetto, corpo);
+    }
+
+
+    public EmailBean creaEmailNotificaNuovaFotografia(
+            String destinatario,
+            String usernameDestinatario,
+            String usernameFotografoPro
+    ) {
+        String oggetto = "E' stata aggiunta una nuova fotografia - PhoToLearn";
+
+        String corpo = new CorpoEmailBuilder()
+                .aggiungiIntroduzione(usernameDestinatario)
+                .aggiungiMessaggioNotifica(
+                        usernameFotografoPro,
+                        "aggiunto una nuova fotografia"
+                )
+                .aggiungiMotivazioneEmail(usernameFotografoPro)
                 .aggiungiInformazioniNotifiche()
                 .aggiungiConclusione()
                 .costruisci();

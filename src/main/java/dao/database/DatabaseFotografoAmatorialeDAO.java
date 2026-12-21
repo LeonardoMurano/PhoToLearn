@@ -388,6 +388,7 @@ public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implemen
             Map<String, FotografoProfessionista> nuoviProfiliProfessionisti
     ) {
         List<FotografoAmatoriale> listaAmatoriali = new ArrayList<>();
+        List<String> usernames = new ArrayList<>();
 
         String sql = "{CALL CercaAmatorialiConNotificheAttive(?)}";
 
@@ -403,34 +404,37 @@ public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implemen
 
                     while (resultSet.next()) {
 
-                        String username = resultSet.getString("username");
-
-                        // 2 - Verifica se il profilo è già presente nella cache.
-                        FotografoAmatoriale profilo = cache.get(username);
-
-                        if (profilo == null) {
-
-                            // 3 - Se non presente, recupera e ricostruisce il profilo.
-                            profilo = recuperaFotografoAmatorialeByUsername(
-                                    username,
-                                    connection,
-                                    nuoviProfiliProfessionisti
-                            );
-
-                            // Aggiunge il profilo di FotografoAmatoriale recuperato alla lista nuoviProfili
-                            nuoviProfili.add(profilo);
-                        }
-
-                        // 4 - Aggiunge il profilo di FotografoAmatoriale recuperato alla lista listaAmatoriali
-                        listaAmatoriali.add(profilo);
+                        usernames.add(resultSet.getString("username"));
                     }
                 }
             }
 
+            // Il resultSet viene chiuso prima di eseguire nuova query sulla stessa connection
+
+            for (String username : usernames) {
+                // 2 - Verifica se il profilo i-esimo è già presente nella cache
+                FotografoAmatoriale profilo = cache.get(username);
+
+                if (profilo == null) {
+
+                    // 3 - Se non presente, recupera e ricostruisce il profilo i-esimo
+                    profilo = recuperaFotografoAmatorialeByUsername(
+                            username,
+                            connection,
+                            nuoviProfiliProfessionisti
+                    );
+
+                    // Aggiunge il profilo di FotografoAmatoriale i-esimo recuperato alla lista nuoviProfili
+                    nuoviProfili.add(profilo);
+                }
+
+                // 4 - Aggiunge il profilo di FotografoAmatoriale i-esimo recuperato alla lista listaAmatoriali
+                listaAmatoriali.add(profilo);
+
+            }
+
             // Esegue il commit dell'intera transazione
             connection.commit();
-
-            return listaAmatoriali;
 
         } catch (SQLException ex) {
 
@@ -449,6 +453,8 @@ public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implemen
 
             throw ex;
         }
+
+        return listaAmatoriali;
     }
 
 

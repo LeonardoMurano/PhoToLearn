@@ -1,16 +1,21 @@
 package controller.gestioneprofilo;
 
+import bean.mailservice.EmailBean;
 import bean.presentazione.*;
+import boundary.EmailBoundary;
 import boundary.ExifBoundary;
 import boundary.FileSystemBoundary;
 import context.ApplicationContext;
 import context.UserSessionContext;
+import dao.DAOFactory;
 import dao.interfacce.fotografia.FotografiaDAO;
+import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
+import exception.EmailSendingException;
 import exception.FotografiaException;
+import exception.PersistenceException;
 import imageoptimizationservice.ImageOptimizationService;
-import model.DatiExifFotografia;
-import model.Fotografia;
-import model.FotografoProfessionista;
+import jakartamailservice.factory.EmailFactory;
+import model.*;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -27,11 +32,14 @@ public class GestioneFotografieProfiloController {
     private final FileSystemBoundary fileSystemBoundary;
     // Riferimento alla boundary responsabile della gestione delle interazioni con il servizio ExifTools.com
     private final ExifBoundary exifBoundary;
+
+    private final EmailBoundary emailBoundary;
     // Riferimento al modulo responsabile dell'ottimizzazione delle immagini
     private final ImageOptimizationService imageOptimizationService;
 
     // Riferimento alle istanze di classi DAO utilizzate dal Controller
     private final FotografiaDAO fotografiaDAO;
+    private final FotografoAmatorialeDAO fotografoAmatorialeDAO;
 
     // Riferimento alla Model rappresentante la nuova fotografia
     private Fotografia nuovaFotografia;
@@ -43,21 +51,26 @@ public class GestioneFotografieProfiloController {
     ) {
         this.userSessionContext = userSessionContext;
 
-        this.fileSystemBoundary = ApplicationContext
-                .getInstance()
+        ApplicationContext applicationContext = ApplicationContext.getInstance();
+
+        this.fileSystemBoundary = applicationContext
                 .getFileSystemBoundary();
 
-        this.exifBoundary = ApplicationContext
-                .getInstance()
+        this.exifBoundary = applicationContext
                 .getExifBoundary();
 
-        this.fotografiaDAO = ApplicationContext
-                .getInstance()
-                .getDAOFactory()
+        this.emailBoundary = applicationContext
+                .getEmailBoundary();
+
+        DAOFactory daoFactory = applicationContext.getDAOFactory();
+
+        this.fotografiaDAO = daoFactory
                 .getFotografiaDAO();
 
-        this.imageOptimizationService = ApplicationContext
-                .getInstance()
+        this.fotografoAmatorialeDAO = daoFactory
+                .getFotografoAmatorialeDAO();
+
+        this.imageOptimizationService = applicationContext
                 .getImageOptimizationService();
     }
 
@@ -107,9 +120,7 @@ public class GestioneFotografieProfiloController {
     // Metodo che verifica se il FotografoProfessionista può aggiungere altre fotografie al proprio profilo
     public void verificaNumeroFotografie() {
 
-        if (!(userSessionContext.getProfiloUtente() instanceof FotografoProfessionista profiloUtente)) {
-            throw new IllegalStateException("L'utente autenticato non è un fotografo professionista.");
-        }
+        FotografoProfessionista profiloUtente = recuperaFotografoProfessionistaAutenticato();
 
         if(profiloUtente.haRaggiuntoNumeroMassimoFotografie()){
             throw new FotografiaException("Hai raggiunto il numero massimo di fotografie consentite.");
@@ -125,13 +136,14 @@ public class GestioneFotografieProfiloController {
         nuovaFotografia.setDescrizione(infoFacoltativeFotografiaBean.getDescrizioneFotografia());
 
         // serializza il nuovo oggetto Fotografia, associandolo al FotografoProfessionista autenticato
-        if (!(userSessionContext.getProfiloUtente() instanceof FotografoProfessionista profiloUtente)) {
-            throw new IllegalStateException("L'utente autenticato non è un fotografo professionista.");
-        }
+        FotografoProfessionista profiloUtente = recuperaFotografoProfessionistaAutenticato();
         fotografiaDAO.registra(nuovaFotografia, profiloUtente);
 
         // aggiunge la nuova fotografia alla lista di fotografie composte dal FotografoProfessionista autenticato
         profiloUtente.addFotografia(nuovaFotografia);
+
+        // Invoca metodo per notificare i FotografoAmatoriale seguaci della nuova fotografia aggiunta
+        inviaEmailNotificaNuovaFotografia(profiloUtente);
 
         // costruisce bean contenente le informazioni della nuova fotografia aggiunta al profilo
         return fotografiaToBean(
@@ -141,15 +153,52 @@ public class GestioneFotografieProfiloController {
     }
 
 
+    private void inviaEmailNotificaNuovaFotografia(FotografoProfessionista fotografo) {
+
+        String usernameFotografoProfessionista = fotografo
+                .getCredenziali()
+                .getUsername();
+
+        try {
+
+            // Recupera gli amatoriali che seguono il professionista autenticato.
+            List<FotografoAmatoriale> listaSeguaci =
+                    fotografoAmatorialeDAO.findAmatorialiConNotificheAttiveVerso(
+                            fotografo.getEmail()
+                    );
+
+            // Invia un'email di notifica a ciascun fotografo amatoriale
+            for (FotografoAmatoriale seguace : listaSeguaci) {
+
+                EmailBean email = EmailFactory.getInstance().creaEmailNotificaNuovaFotografia(
+                        seguace.getEmail(),
+                        seguace.getCredenziali().getUsername(),
+                        usernameFotografoProfessionista
+                );
+
+                try {
+
+                    emailBoundary.trasmettiEmail(email);
+
+                } catch (EmailSendingException _) {
+                    // l'aggiunta della fotografia è comunque conclusa con successo: l'eccezione viene ignorata
+                    // procede con il tentativo di invio email al successivo seguace.
+                }
+            }
+
+        } catch (PersistenceException ex) {
+
+            throw new FotografiaException(ex.getMessage(), ex);
+            // l'aggiunta della fotografia è comunque conclusa con successo: l'eccezione viene ignorata
+        }
+    }
+
+
     public void eliminaFotografia(FotografiaBean eliminazioneFotografiaBean){
 
         Objects.requireNonNull(eliminazioneFotografiaBean);
 
-        if (!(userSessionContext.getProfiloUtente() instanceof FotografoProfessionista fotografo)) {
-            throw new IllegalStateException(
-                    "L'operazione è disponibile soltanto per i fotografi professionisti."
-            );
-        }
+        FotografoProfessionista fotografo = recuperaFotografoProfessionistaAutenticato();
 
         // Recupera il riferimento alla fotografia da eliminare
         Fotografia fotografiaDaEliminare = fotografo.getFotografie().get(eliminazioneFotografiaBean.getIndice());
@@ -166,11 +215,7 @@ public class GestioneFotografieProfiloController {
 
         Objects.requireNonNull(aggiornamentoFotografiaBean);
 
-        if (!(userSessionContext.getProfiloUtente() instanceof FotografoProfessionista fotografo)) {
-            throw new IllegalStateException(
-                    "L'operazione è disponibile soltanto per i fotografi professionisti."
-            );
-        }
+        FotografoProfessionista fotografo = recuperaFotografoProfessionistaAutenticato();
 
         int indice = aggiornamentoFotografiaBean.getIndice();
         if (indice < 0 || indice >= fotografo.getFotografie().size()) {
@@ -213,11 +258,7 @@ public class GestioneFotografieProfiloController {
     // Metodo che coordina la costruzione di una lista di FotografiaBean
     public List<FotografiaBean> mostraListaFotografieProfilo(){
 
-        if (!(userSessionContext.getProfiloUtente() instanceof FotografoProfessionista fotografo)) {
-            throw new IllegalStateException(
-                    "L'operazione è disponibile soltanto per i fotografi professionisti."
-            );
-        }
+        FotografoProfessionista fotografo = recuperaFotografoProfessionistaAutenticato();
 
         List<FotografiaBean> listaFotografieBean = new ArrayList<>();
 
@@ -272,5 +313,16 @@ public class GestioneFotografieProfiloController {
                 fotografia.getDescrizioneFotografia(),
                 usernameFotografo
         );
+    }
+
+
+    private FotografoProfessionista recuperaFotografoProfessionistaAutenticato() {
+        if (!(userSessionContext.getProfiloUtente()
+                instanceof FotografoProfessionista profiloFotografoProfessionista)
+        ) {
+            throw new IllegalStateException("L'utente autenticato non è un fotografo professionista.");
+        }
+
+        return profiloFotografoProfessionista;
     }
 }

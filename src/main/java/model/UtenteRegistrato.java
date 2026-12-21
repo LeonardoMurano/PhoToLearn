@@ -14,7 +14,7 @@ public abstract class UtenteRegistrato {
     private final Credenziali credenziali;
 
     //costruttore UtenteRegistrato completo
-    public UtenteRegistrato(
+    protected UtenteRegistrato(
             String nome,
             String cognome,
             String email,

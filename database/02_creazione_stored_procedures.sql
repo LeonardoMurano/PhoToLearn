@@ -7,6 +7,8 @@
 -- stored procedure CercaCredenziali
 -- -----------------------------------------------------
 -- restituisce Credenziali, in funzione di Credenziali.username
+DROP PROCEDURE IF EXISTS CercaCredenziali;
+
 DELIMITER //
 
 CREATE PROCEDURE CercaCredenziali(IN p_NomeUtente VARCHAR(20))
@@ -24,6 +26,8 @@ DELIMITER ;
 -- stored procedure CercaFotografoAmatoriale
 -- -----------------------------------------------------
 -- restituisce attributi propri di FotografoAmatoriale, in funzione di Credenziali.username
+DROP PROCEDURE IF EXISTS CercaFotografoAmatoriale;
+
 DELIMITER //
 
 CREATE PROCEDURE CercaFotografoAmatoriale(IN p_NomeUtente VARCHAR(20))
@@ -48,6 +52,8 @@ DELIMITER ;
 -- -----------------------------------------------------
 -- Restituisce gli username dei fotografi professionisti associati al fotografo amatoriale in ConNotificheAttive,
 -- in funzione dell'email del fotografo amatoriale.
+DROP PROCEDURE IF EXISTS CercaProfessionistiConNotificheAttive;
+
 DELIMITER //
 
 CREATE PROCEDURE CercaProfessionistiConNotificheAttive(
@@ -71,6 +77,8 @@ DELIMITER ;
 -- stored procedure CercaFotografoProfessionista
 -- -----------------------------------------------------
 -- restituisce istanze di FotografoProfessionista tali che fp.NomeUtente = p_NomeUtente
+DROP PROCEDURE IF EXISTS CercaFotografoProfessionista;
+
 DELIMITER //
 
 CREATE PROCEDURE CercaFotografoProfessionista(
@@ -108,6 +116,8 @@ DELIMITER ;
 -- stored procedure VerificaEsistenzaUsername
 -- -----------------------------------------------------
 -- restituisce TRUE se esiste istanza di Credenziali con Credenziali.Username == p_username, FALSE altrimenti
+DROP PROCEDURE IF EXISTS VerificaEsistenzaUsername;
+
 DELIMITER //
 
 CREATE PROCEDURE VerificaEsistenzaUsername(
@@ -130,6 +140,8 @@ DELIMITER ;
 -- stored procedure VerificaEsistenzaEmail
 -- -----------------------------------------------------
 -- restituisce TRUE se esiste istanza di FotografoAmatoriale||FotografoProfessionista con email == p_email, FALSE altrimenti
+DROP PROCEDURE IF EXISTS VerificaEsistenzaEmail;
+
 DELIMITER //
 
 CREATE PROCEDURE VerificaEsistenzaEmail(
@@ -158,6 +170,8 @@ DELIMITER ;
 -- stored procedure RegistraCredenziali
 -- -----------------------------------------------------
 -- inserisce nel database un'istanza Credenziali
+DROP PROCEDURE IF EXISTS RegistraCredenziali;
+
 DELIMITER //
 
 CREATE PROCEDURE RegistraCredenziali(
@@ -186,6 +200,8 @@ DELIMITER ;
 -- stored procedure RegistraFotografoAmatoriale
 -- -----------------------------------------------------
 -- inserisce nel database un'istanza di FotografoAmatoriale
+DROP PROCEDURE IF EXISTS RegistraFotografoAmatoriale;
+
 DELIMITER //
 
 CREATE PROCEDURE RegistraFotografoAmatoriale(
@@ -220,6 +236,8 @@ DELIMITER ;
 -- stored procedure RegistraFotografoProfessionista
 -- -----------------------------------------------------
 -- inserisce nel database un'istanza di FotografoProfessionista
+DROP PROCEDURE IF EXISTS RegistraFotografoProfessionista;
+
 DELIMITER //
 
 CREATE PROCEDURE RegistraFotografoProfessionista(
@@ -257,6 +275,8 @@ DELIMITER ;
 -- stored procedure AggiornaPasswordCredenziali
 -- -----------------------------------------------------
 -- aggiorna l'istanza di Credenziali tale che NomeUtente = p_NomeUtente
+DROP PROCEDURE IF EXISTS AggiornaPasswordCredenziali;
+
 DELIMITER //
 
 CREATE PROCEDURE AggiornaPasswordCredenziali(
@@ -286,6 +306,8 @@ DELIMITER ;
 -- stored procedure AggiornaFotografoAmatoriale
 -- -----------------------------------------------------
 -- aggiorna l'istanza di FotografoAmatoriale tale che Email = p_Email
+DROP PROCEDURE IF EXISTS AggiornaFotografoAmatoriale;
+
 DELIMITER //
 
 CREATE PROCEDURE AggiornaFotografoAmatoriale(
@@ -321,6 +343,8 @@ DELIMITER ;
 -- stored procedure AggiornaFotografoProfessionista
 -- -----------------------------------------------------
 -- aggiorna l'istanza di FotografoProfessionista tale che Email = p_Email
+DROP PROCEDURE IF EXISTS AggiornaFotografoProfessionista;
+
 DELIMITER //
 
 CREATE PROCEDURE AggiornaFotografoProfessionista(
@@ -358,6 +382,8 @@ DELIMITER ;
 -- stored procedure EliminaTematicheFotografoProfessionista
 -- -----------------------------------------------------
 -- elimina le istanze di Tratta tali che FotografoProfessionista = p_Email
+DROP PROCEDURE IF EXISTS EliminaTematicheFotografoProfessionista;
+
 DELIMITER //
 
 CREATE PROCEDURE EliminaTematicheFotografoProfessionista(
@@ -377,6 +403,8 @@ DELIMITER ;
 -- stored procedure InserisciTematicaFotografoProfessionista
 -- -----------------------------------------------------
 -- inserisce nel database un'istanza di Tratta
+DROP PROCEDURE IF EXISTS InserisciTematicaFotografoProfessionista;
+
 DELIMITER //
 
 CREATE PROCEDURE InserisciTematicaFotografoProfessionista(
@@ -403,6 +431,8 @@ DELIMITER ;
 -- stored procedure RegistraFotografia
 -- -----------------------------------------------------
 -- inserisce nel database un'istanza di Fotografia, dati Exif esclusi, e restituisce p_IdFotografia
+DROP PROCEDURE IF EXISTS RegistraFotografia;
+
 DELIMITER $$
 
 CREATE PROCEDURE RegistraFotografia(
@@ -441,6 +471,8 @@ DELIMITER ;
 -- stored procedure AggiornaDatiExifFotografia
 -- -----------------------------------------------------
 -- aggiorna i dati EXIF dell'istanza di Fotografia tale che IdFotografia = p_IdFotografia
+DROP PROCEDURE IF EXISTS AggiornaDatiExifFotografia;
+
 DELIMITER //
 
 CREATE PROCEDURE AggiornaDatiExifFotografia(
@@ -473,6 +505,8 @@ DELIMITER ;
 -- stored procedure CercaFotografieFotografo
 -- -----------------------------------------------------
 -- recupera dati di al più p_Limite tali che FotografoProfessionista = p_FotografoProfessionista
+DROP PROCEDURE IF EXISTS CercaFotografieFotografo;
+
 DELIMITER //
 
 CREATE PROCEDURE CercaFotografieFotografo(
@@ -500,6 +534,8 @@ DELIMITER ;
 -- stored procedure CercaDatiExifFotografia
 -- -----------------------------------------------------
 -- recupera dati EXIF della Fotografia tale che IdFotografia = p_IdFotografia
+DROP PROCEDURE IF EXISTS CercaDatiExifFotografia;
+
 DELIMITER //
 
 CREATE PROCEDURE CercaDatiExifFotografia(
@@ -525,6 +561,8 @@ DELIMITER ;
 -- stored procedure AggiornaFotografia
 -- -----------------------------------------------------
 -- aggiorna i dati dell'istanza di Fotografia tale che IdFotografia = p_IdFotografia
+DROP PROCEDURE IF EXISTS AggiornaFotografia;
+
 DELIMITER $$
 
 CREATE PROCEDURE AggiornaFotografia(
@@ -549,6 +587,8 @@ DELIMITER ;
 -- stored procedure EliminaFotografia
 -- -----------------------------------------------------
 -- elimina l'istanza di Fotografia tale che IdFotografia = p_IdFotografia
+DROP PROCEDURE IF EXISTS EliminaFotografia;
+
 DELIMITER //
 
 CREATE PROCEDURE EliminaFotografia(
@@ -574,6 +614,8 @@ DELIMITER ;
 -- -----------------------------------------------------
 -- Restituisce una pagina di FotografoProfessionista in funzione di p_Limite, p_Offset.
 -- Le fotografie non vengono recuperate.
+DROP PROCEDURE IF EXISTS CercaFotografiProfessionistiPaginati;
+
 DELIMITER //
 
 CREATE PROCEDURE CercaFotografiProfessionistiPaginati(
@@ -600,6 +642,8 @@ DELIMITER ;
 -- Stored procedure CercaCredenzialiPasswordHidden
 -- -----------------------------------------------------
 -- Restituisce l'istanza Credenziali tale che NomeUtente = p_NomeUtente, senza restituirne la password.
+DROP PROCEDURE IF EXISTS CercaCredenzialiPasswordHidden;
+
 DELIMITER //
 
 CREATE PROCEDURE CercaCredenzialiPasswordHidden(
@@ -620,6 +664,8 @@ DELIMITER ;
 -- stored procedure AttivaNotifiche
 -- -----------------------------------------------------
 -- Inserisce una relazione tra fotografo amatoriale e fotografo professionista in ConNotificheAttive.
+DROP PROCEDURE IF EXISTS AttivaNotifiche;
+
 DELIMITER //
 
 CREATE PROCEDURE AttivaNotifiche(
@@ -645,6 +691,8 @@ DELIMITER ;
 -- stored procedure DisattivaNotifiche
 -- -----------------------------------------------------
 -- Elimina la relazione tra fotografo amatoriale e fotografo professionista da ConNotificheAttive.
+DROP PROCEDURE IF EXISTS DisattivaNotifiche;
+
 DELIMITER //
 
 CREATE PROCEDURE DisattivaNotifiche(
@@ -655,6 +703,31 @@ CREATE PROCEDURE DisattivaNotifiche(
     DELETE FROM ConNotificheAttive
     WHERE FotografoAmatoriale = p_EmailAmatoriale
       AND FotografoProfessionista = p_EmailProfessionista;
+
+END //
+
+DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- stored procedure CercaAmatorialiConNotificheAttive
+-- -----------------------------------------------------
+-- Restituisce le istanze di FotografoAmatoriale tali che cna.FotografoProfessionista = p_EmailProfessionista
+DROP PROCEDURE IF EXISTS CercaAmatorialiConNotificheAttive;
+
+DELIMITER //
+
+CREATE PROCEDURE CercaAmatorialiConNotificheAttive(
+    IN p_EmailProfessionista VARCHAR(254)
+)
+BEGIN
+
+    SELECT
+        fa.NomeUtente AS username
+    FROM ConNotificheAttive cna
+         INNER JOIN FotografoAmatoriale fa
+                    ON cna.FotografoAmatoriale = fa.Email
+    WHERE cna.FotografoProfessionista = p_EmailProfessionista;
 
 END //
 

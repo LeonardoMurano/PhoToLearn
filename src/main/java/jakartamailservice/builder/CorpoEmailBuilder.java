@@ -21,7 +21,8 @@ public class CorpoEmailBuilder {
     public CorpoEmailBuilder aggiungiIntroduzione(String username) {
         corpo.append("Gentile ")
                 .append(username)
-                .append(",\n\n");
+                .append(",")
+                .append("\n\n");
         return this;
     }
 
@@ -40,6 +41,26 @@ public class CorpoEmailBuilder {
         return this;
     }
 
+    public CorpoEmailBuilder aggiungiMessaggioNotifica(String username, String eventoNotificato){
+        corpo.append("Ti informiamo che '")
+                .append(username)
+                .append("' ha appena ")
+                .append(eventoNotificato)
+                .append(".")
+                .append("\n")
+                .append("Accedi a PhoToLearn per visualizzare ulteriori informazioni.")
+                .append("\n\n");
+        return this;
+    }
+
+    public CorpoEmailBuilder aggiungiMotivazioneEmail(String motivazione) {
+        corpo.append("Hai ricevuto quest'email in quanto hai attivato le notifiche sulle novità riguardanti '")
+                .append(motivazione)
+                .append("'.")
+                .append("\n\n");
+        return this;
+    }
+
     public CorpoEmailBuilder aggiungiInformazioniNotifiche(){
         corpo.append("E' possibile modificare quest'impostazione in qualsiasi momento dall'applicazione PhoToLearn.")
                 .append("\n\n");
@@ -47,7 +68,8 @@ public class CorpoEmailBuilder {
     }
 
     public CorpoEmailBuilder aggiungiConclusione() {
-        corpo.append("------------------\n")
+        corpo.append("------------------")
+                .append("\n")
                 .append("Se non hai richiesto quest'operazione, puoi ignorare questa email.");
         return this;
     }
