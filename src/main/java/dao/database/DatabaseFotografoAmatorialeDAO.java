@@ -2,24 +2,22 @@ package dao.database;
 
 import dao.interfacce.credenziali.CredenzialiDAOPersistence;
 import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
-import dao.interfacce.utenteregistrato.UtenteRegistratoDAOPersistence;
+import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAOPersistence;
 import model.Credenziali;
 import model.FotografoAmatoriale;
-import model.UtenteRegistrato;
+import model.FotografoProfessionista;
 
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implements FotografoAmatorialeDAO {
 
     private final CredenzialiDAOPersistence credenzialiDAOPersistence;
-    private final UtenteRegistratoDAOPersistence utenteRegistratoDAOPersistence;
+    private final FotografoProfessionistaDAOPersistence fotografoProfessionistaDAOPersistence;
 
     // cache dei fotografi amatoriali deserializzati, indicizzati per username
     private final Map<String, FotografoAmatoriale> cache = new HashMap<>();
@@ -27,72 +25,89 @@ public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implemen
     // costruttore DatabaseFotografoAmatorialeDAO
     public DatabaseFotografoAmatorialeDAO(
             CredenzialiDAOPersistence credenzialiDAOPersistence,
-            UtenteRegistratoDAOPersistence utenteRegistratoDAOPersistence
+            FotografoProfessionistaDAOPersistence fotografoProfessionistaDAOPersistence
     ) {
         super();
         this.credenzialiDAOPersistence = credenzialiDAOPersistence;
-        this.utenteRegistratoDAOPersistence = utenteRegistratoDAOPersistence;
+        this.fotografoProfessionistaDAOPersistence = fotografoProfessionistaDAOPersistence;
     }
 
-    // metodo che restituisce un oggetto FotografoAmatoriale, date le sue credenziali
+
     @Override
     public FotografoAmatoriale findByCredentials(Credenziali credenziali) {
 
-        // verifica se il fotografoAmatoriale amatoriale è già presente in memoria
-        FotografoAmatoriale fotografoAmatoriale = cache.get(credenziali.getUsername());
+        Objects.requireNonNull(credenziali);
+
+        // Verifica se il l'istanza di FotografoAmatoriale richiesta è già presente in cache
+        FotografoAmatoriale fotografoAmatoriale =
+                cache.get(credenziali.getUsername());
+
         if (fotografoAmatoriale != null) {
             return fotografoAmatoriale;
         }
 
-        String sql = "{CALL CercaFotografoAmatoriale(?)}";
+        Map<String, FotografoProfessionista> nuoviProfiliProfessionisti = new HashMap<>();
 
-        String nome;
-        String cognome;
-        String email;
-        LocalDate dataNascita;
+        try (Connection connection = getConnection()) {
 
-        //recupera connessione al db e prepara la query da eseguire
-        //try-with-resources: al termine del blocco try, invoca la chiusura di statement && connection
-        try (Connection connection = getConnection();
-             CallableStatement statement = connection.prepareCall(sql)) {
+            connection.setAutoCommit(false);
 
-            statement.setString(1, credenziali.getUsername());
+            // Recupera il profilo completo del fotografo amatoriale
+            fotografoAmatoriale = eseguiTransazioneFindByCredentials(
+                    credenziali,
+                    connection,
+                    nuoviProfiliProfessionisti
+            );
 
-            //esegue la query
-            //try-with-resources: al termine del blocco try, invoca la chiusura di resultSet
-            try (ResultSet resultSet = statement.executeQuery()) {
-
-                //se il resultSet è vuoto, restituisci null
-                if (!resultSet.next()) {
-                    return null;
-                }
-
-                //altrimenti, memorizza il contenuto del resultSet
-                nome = resultSet.getString("Nome");
-                cognome = resultSet.getString("Cognome");
-                email = resultSet.getString("Email");
-                dataNascita = resultSet.getObject("DataNascita", LocalDate.class);
-            }
-        }catch (SQLException ex){
-            throw handleSQLException("Impossibile recuperare il profilo del fotografoAmatoriale amatoriale.", ex);
+        } catch (SQLException ex) {
+            throw handleSQLException(
+                    "Impossibile recuperare il profilo del fotografo amatoriale.",
+                    ex
+            );
         }
 
-        // Recupera la lista dei fotografi professionisti per i quali il fotografoAmatoriale amatoriale ha attivato le notifiche
-        List<UtenteRegistrato> listaProfessionisti =
-                utenteRegistratoDAOPersistence.findProfessionistiConNotificheAttive(email);
+        if (fotografoAmatoriale != null) {
+            cache.put(credenziali.getUsername(), fotografoAmatoriale);
 
-        // Ricostruisce il profilo del fotografo amatoriale a partire dai dati recuperati dal database.
-        fotografoAmatoriale = new FotografoAmatoriale(
-                nome,
-                cognome,
-                email,
-                dataNascita,
-                credenziali,
-                listaProfessionisti
-        );
+            fotografoProfessionistaDAOPersistence.aggiornaCache(
+                    new ArrayList<>(nuoviProfiliProfessionisti.values())
+            );
+        }
 
-        // Inserisce il nuovo oggetto nella cache
-        cache.put(credenziali.getUsername(), fotografoAmatoriale);
+        return fotografoAmatoriale;
+    }
+
+
+    private FotografoAmatoriale eseguiTransazioneFindByCredentials(
+            Credenziali credenziali,
+            Connection connection,
+            Map<String, FotografoProfessionista> nuoviProfiliProfessionisti
+    ) {
+        FotografoAmatoriale fotografoAmatoriale;
+
+        try {
+            // Recupera il profilo completo del fotografo amatoriale
+            fotografoAmatoriale = ricostruisciFotografoAmatoriale(
+                    credenziali,
+                    connection,
+                    nuoviProfiliProfessionisti
+            );
+
+            // Esegue il commit di entrambe le operazioni
+            connection.commit();
+
+        } catch (SQLException ex) {
+            // Se la transazione non va a buon fine esegue il rollback
+            rollback(connection, ex);
+
+            throw handleSQLException("Errore durante il recupero del fotografo amatoriale.", ex);
+
+        } catch (RuntimeException ex) {
+            // Se la transazione non va a buon fine esegue il rollback
+            rollback(connection, ex);
+
+            throw ex;
+        }
 
         return fotografoAmatoriale;
     }
@@ -235,5 +250,283 @@ public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implemen
 
             throw ex;
         }
+    }
+
+    // Metodo di aggiunta nello strato di persistenza di un FotografoProfessionista per il quale
+    // il fotografoAmatoriale possiede notifiche attive
+    @Override
+    public void attivaNotifiche(
+            String emailAmatoriale,
+            String emailProfessionista
+    ) {
+        validaEmailNotifiche(emailAmatoriale, emailProfessionista);
+
+        eseguiTransazioneAggiornamentoNotifiche(
+                "{CALL AttivaNotifiche(?, ?)}",
+                emailAmatoriale,
+                emailProfessionista
+        );
+    }
+
+
+    // Metodo di rimozione dallo strato di persistenza di un FotografoProfessionista per il quale
+    // il fotografoAmatoriale possiede notifiche attive
+    @Override
+    public void disattivaNotifiche(
+            String emailAmatoriale,
+            String emailProfessionista
+    ) {
+        validaEmailNotifiche(emailAmatoriale, emailProfessionista);
+
+        eseguiTransazioneAggiornamentoNotifiche(
+                "{CALL DisattivaNotifiche(?, ?)}",
+                emailAmatoriale,
+                emailProfessionista
+        );
+    }
+
+
+    private void validaEmailNotifiche(
+            String emailAmatoriale,
+            String emailProfessionista
+    ) {
+        Objects.requireNonNull(emailAmatoriale);
+        Objects.requireNonNull(emailProfessionista);
+
+        if (emailAmatoriale.isBlank() || emailProfessionista.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Le email dei fotografi non possono essere vuote."
+            );
+        }
+    }
+
+
+    // Metodo di coordinamento della transazione di attivazione/disattivazione delle notifiche
+    private void eseguiTransazioneAggiornamentoNotifiche(
+            String sql,
+            String emailAmatoriale,
+            String emailProfessionista
+    ) {
+        try (Connection connection = getConnection()) {
+
+            // La stored procedure passata dipende dal parametro attuale sql
+            try (CallableStatement statement = connection.prepareCall(sql)) {
+
+                statement.setString(1, emailAmatoriale);
+                statement.setString(2, emailProfessionista);
+
+                statement.execute();
+
+            }
+
+        } catch (SQLException ex) {
+
+            throw handleSQLException("Errore durante la commutazione delle notifiche.", ex);
+        }
+    }
+
+
+    // Restituisce una lista di FotografoAmatoriale tali da possedere notifiche attive verso
+    // il FotografoProfessionista che possiede emailProfessionista
+    @Override
+    public List<FotografoAmatoriale> findAmatorialiConNotificheAttiveVerso(
+            String emailProfessionista
+    ) {
+        Objects.requireNonNull(emailProfessionista);
+
+        if (emailProfessionista.isBlank()) {
+            throw new IllegalArgumentException(
+                    "L'email del fotografo professionista non può essere vuota."
+            );
+        }
+
+        List<FotografoAmatoriale> nuoviProfili = new ArrayList<>();
+
+        Map<String, FotografoProfessionista> nuoviProfiliProfessionisti = new HashMap<>();
+
+        List<FotografoAmatoriale> listaAmatoriali;
+
+        try (Connection connection = getConnection()) {
+
+            //imposta la proprietà di autocommit della connessione al db recuperata a false
+            connection.setAutoCommit(false);
+
+            // Esegue la transazione
+            listaAmatoriali = eseguiTransazioneFindAmatorialiConNotificheAttiveVerso(
+                    emailProfessionista,
+                    connection,
+                    nuoviProfili,
+                    nuoviProfiliProfessionisti
+            );
+
+        } catch (SQLException ex) {
+            throw handleSQLException(
+                    "Errore nella gestione della connessione al database.",
+                    ex
+            );
+        }
+
+        // Aggiorna le cache
+        for (FotografoAmatoriale profilo : nuoviProfili) {
+            cache.put(profilo.getCredenziali().getUsername(), profilo);
+            credenzialiDAOPersistence.aggiornaCache(profilo.getCredenziali());
+        }
+
+        fotografoProfessionistaDAOPersistence.aggiornaCache(
+                new ArrayList<>(nuoviProfiliProfessionisti.values())
+        );
+
+
+        return listaAmatoriali;
+    }
+
+
+    private List<FotografoAmatoriale> eseguiTransazioneFindAmatorialiConNotificheAttiveVerso(
+            String emailProfessionista,
+            Connection connection,
+            List<FotografoAmatoriale> nuoviProfili,
+            Map<String, FotografoProfessionista> nuoviProfiliProfessionisti
+    ) {
+        List<FotografoAmatoriale> listaAmatoriali = new ArrayList<>();
+
+        String sql = "{CALL CercaAmatorialiConNotificheAttive(?)}";
+
+        try {
+
+            // 1 - Recupera gli username dei fotografi amatoriali tali da
+            // avere notifiche verso il FotografoProfessionista attive
+            try (CallableStatement statement = connection.prepareCall(sql)) {
+
+                statement.setString(1, emailProfessionista);
+
+                try (ResultSet resultSet = statement.executeQuery()) {
+
+                    while (resultSet.next()) {
+
+                        String username = resultSet.getString("username");
+
+                        // 2 - Verifica se il profilo è già presente nella cache.
+                        FotografoAmatoriale profilo = cache.get(username);
+
+                        if (profilo == null) {
+
+                            // 3 - Se non presente, recupera e ricostruisce il profilo.
+                            profilo = recuperaFotografoAmatorialeByUsername(
+                                    username,
+                                    connection,
+                                    nuoviProfiliProfessionisti
+                            );
+
+                            // Aggiunge il profilo di FotografoAmatoriale recuperato alla lista nuoviProfili
+                            nuoviProfili.add(profilo);
+                        }
+
+                        // 4 - Aggiunge il profilo di FotografoAmatoriale recuperato alla lista listaAmatoriali
+                        listaAmatoriali.add(profilo);
+                    }
+                }
+            }
+
+            // Esegue il commit dell'intera transazione
+            connection.commit();
+
+            return listaAmatoriali;
+
+        } catch (SQLException ex) {
+
+            // Se la transazione non va a buon fine esegue il rollback
+            rollback(connection, ex);
+
+            throw handleSQLException(
+                    "Errore durante il recupero dei fotografi amatoriali.",
+                    ex
+            );
+
+        } catch (RuntimeException ex) {
+
+            // Se la transazione non va a buon fine esegue il rollback
+            rollback(connection, ex);
+
+            throw ex;
+        }
+    }
+
+
+    // Ricostruisce un profilo completo di FotografoAmatoriale, in cui la password non è presente
+    private FotografoAmatoriale recuperaFotografoAmatorialeByUsername(
+            String username,
+            Connection connection,
+            Map<String, FotografoProfessionista> nuoviProfiliProfessionisti
+    ) throws SQLException {
+
+        // 1 - Recupera le credenziali senza password
+        Credenziali credenziali =
+                credenzialiDAOPersistence.getCredenzialiPasswordHidden(
+                        username,
+                        connection
+                );
+
+        // 2 - Recupera i dati anagrafici
+        FotografoAmatoriale profilo =
+                ricostruisciFotografoAmatoriale(credenziali, connection, nuoviProfiliProfessionisti);
+
+        if (profilo == null) {
+            throw new IllegalStateException(
+                    "Impossibile recuperare il fotografo amatoriale con username: "
+                            + username
+            );
+        }
+
+        return profilo;
+    }
+
+
+    private FotografoAmatoriale ricostruisciFotografoAmatoriale(
+            Credenziali credenziali,
+            Connection connection,
+            Map<String, FotografoProfessionista> nuoviProfiliProfessionisti
+    ) throws SQLException {
+
+        String sql = "{CALL CercaFotografoAmatoriale(?)}";
+
+        String nome;
+        String cognome;
+        String email;
+        LocalDate dataNascita;
+
+        try (CallableStatement statement = connection.prepareCall(sql)) {
+
+            statement.setString(1, credenziali.getUsername());
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                if (!resultSet.next()) {
+                    return null;
+                }
+
+                nome = resultSet.getString("Nome");
+                cognome = resultSet.getString("Cognome");
+                email = resultSet.getString("Email");
+                dataNascita = resultSet.getObject("DataNascita", LocalDate.class);
+            }
+        }
+
+        // Recupera i professionisti verso cui il fotografo amatoriale
+        // possiede notifiche attive.
+        List<FotografoProfessionista> listaProfessionisti =
+                fotografoProfessionistaDAOPersistence.findProfessionistiConNotificheAttive(
+                        email,
+                        connection,
+                        nuoviProfiliProfessionisti
+                );
+
+        return new FotografoAmatoriale(
+                nome,
+                cognome,
+                email,
+                dataNascita,
+                credenziali,
+                listaProfessionisti
+        );
     }
 }

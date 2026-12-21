@@ -18,6 +18,13 @@ public class CorpoEmailBuilder {
         return this;
     }
 
+    public CorpoEmailBuilder aggiungiIntroduzione(String username) {
+        corpo.append("Gentile ")
+                .append(username)
+                .append(",\n\n");
+        return this;
+    }
+
     public CorpoEmailBuilder aggiungiCodiceVerifica(String token) {
         corpo.append("Il tuo codice di verifica è: ")
                 .append(token)
@@ -33,8 +40,21 @@ public class CorpoEmailBuilder {
         return this;
     }
 
+    public CorpoEmailBuilder aggiungiInformazioniNotifiche(){
+        corpo.append("E' possibile modificare quest'impostazione in qualsiasi momento dall'applicazione PhoToLearn.")
+                .append("\n\n");
+        return this;
+    }
+
     public CorpoEmailBuilder aggiungiConclusione() {
-        corpo.append("Se non hai richiesto quest'operazione, puoi ignorare questa email.");
+        corpo.append("------------------\n")
+                .append("Se non hai richiesto quest'operazione, puoi ignorare questa email.");
+        return this;
+    }
+
+    public CorpoEmailBuilder aggiungiCustomText(String testo){
+        corpo.append(testo)
+                .append("\n\n");
         return this;
     }
 

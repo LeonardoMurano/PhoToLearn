@@ -4,6 +4,7 @@ import bean.dominio.InizializzazioneProfiloProfessionistaBean;
 import dao.interfacce.credenziali.CredenzialiDAOPersistence;
 import dao.interfacce.fotografia.FotografiaDAOPersistence;
 import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
+import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAOPersistence;
 import exception.PersistenceException;
 import model.Credenziali;
 import model.Fotografia;
@@ -17,7 +18,10 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.*;
 
-public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO implements FotografoProfessionistaDAO {
+public class DatabaseFotografoProfessionistaDAO
+        extends DatabaseAbstractDAO
+        implements FotografoProfessionistaDAO, FotografoProfessionistaDAOPersistence
+{
 
     private final CredenzialiDAOPersistence credenzialiDAOPersistence;
     private final FotografiaDAOPersistence fotografiaDAOPersistence;
@@ -31,13 +35,13 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
     private final Map<String, FotografoProfessionista> cachePaginazione = new HashMap<>();
 
 
-    // costruttore DatabaseFotografoAmatorialeDAO
+    // costruttore DatabaseFotografoProfessionistaDAO
     public DatabaseFotografoProfessionistaDAO(
             CredenzialiDAOPersistence credenzialiDAOPersistence,
             FotografiaDAOPersistence fotografiaDAOPersistence) {
         super();
-        this.credenzialiDAOPersistence = credenzialiDAOPersistence;
-        this.fotografiaDAOPersistence = fotografiaDAOPersistence;
+        this.credenzialiDAOPersistence = Objects.requireNonNull(credenzialiDAOPersistence);
+        this.fotografiaDAOPersistence = Objects.requireNonNull(fotografiaDAOPersistence);
     }
 
 
@@ -527,25 +531,15 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
             // 2 - Recupero delle istanze FotografoProfessionista, direttamente dalle cache se presenti
             for (String username : usernamePagina) {
 
-                FotografoProfessionista fotografo = cache.get(username);
-
-                if (fotografo == null) {
-                    fotografo = cachePaginazione.get(username);
-                }
-
-                // Se il fotografo non è in cache, recupera i suoi dati dal db
-                if (fotografo == null) {
-                    fotografo = recuperaFotografoProfessionistaPaginato(
-                            username,
-                            connection
-                    );
-
-                    nuoviProfili.put(username, fotografo);
-                }
+                FotografoProfessionista fotografo =
+                        recuperaDaCacheODatabase(
+                                username,
+                                connection,
+                                nuoviProfili
+                        );
 
                 fotografiPagina.add(fotografo);
             }
-
 
             // esegue il commit di tutte le operazioni di deserializzazione
             connection.commit();
@@ -569,22 +563,7 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
         }
 
         // Esegue aggiornamento delle cache
-        for (Map.Entry<String, FotografoProfessionista> entry : nuoviProfili.entrySet()) {
-
-            String username = entry.getKey();
-            FotografoProfessionista fotografo = entry.getValue();
-
-            // Aggiunge il nuovo profilo in cachePaginazione, verificando che non sia in cache
-            if (!cache.containsKey(username)) {
-                cachePaginazione.put(username, fotografo);
-            }
-
-            // Aggiorna la cache di CredenzialiDAOPersistence
-            credenzialiDAOPersistence.aggiornaCache(
-                    fotografo.getCredenziali()
-            );
-        }
-
+        aggiornaCache(new ArrayList<>(nuoviProfili.values()));
 
         // Restituisce la lista di FotografoProfessionista deserializzati
         return fotografiPagina;
@@ -592,7 +571,115 @@ public class DatabaseFotografoProfessionistaDAO extends DatabaseAbstractDAO impl
     }
 
 
-    private FotografoProfessionista recuperaFotografoProfessionistaPaginato(
+    @Override
+    public List<FotografoProfessionista> findProfessionistiConNotificheAttive(
+            String emailAmatoriale,
+            Connection connection,
+            Map<String, FotografoProfessionista> nuoviProfili
+    ) throws SQLException {
+
+        Objects.requireNonNull(emailAmatoriale);
+        Objects.requireNonNull(connection);
+        Objects.requireNonNull(nuoviProfili);
+
+        if (emailAmatoriale.isBlank()) {
+            throw new IllegalArgumentException(
+                    "L'email del fotografo amatoriale non può essere vuota."
+            );
+        }
+
+        String sql = "{CALL CercaProfessionistiConNotificheAttive(?)}";
+
+        List<FotografoProfessionista> fotografi = new ArrayList<>();
+
+        try (CallableStatement statement = connection.prepareCall(sql)) {
+
+            statement.setString(1, emailAmatoriale);
+
+            // 1 - Recupera username dei FotografoProfessionista composti da FotografoAmatoriale
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                while (resultSet.next()) {
+
+                    String username = resultSet.getString("username");
+
+                    // 2 - Recupera oggetto FotografoProfessionista completamente deserializzato
+                    FotografoProfessionista fotografo =
+                            recuperaDaCacheODatabase(
+                                    username,
+                                    connection,
+                                    nuoviProfili
+                            );
+
+
+                    // Aggiunge oggetto deserializzato alla lista restituita come risultato
+                    fotografi.add(fotografo);
+                }
+            }
+
+            return fotografi;
+        }
+    }
+
+
+    @Override
+    public void aggiornaCache(List<FotografoProfessionista> fotografi) {
+
+        Objects.requireNonNull(fotografi);
+
+        // Aggiunge alle cache ogni nuovo oggetto deserializzato
+        for (FotografoProfessionista fotografo : fotografi) {
+
+            String username = fotografo.getCredenziali().getUsername();
+
+            // Se l'oggetto i-esimo non è presente nella cache completa, lo aggiunge in cachePaginazione
+            if (!cache.containsKey(username)) {
+                cachePaginazione.put(username, fotografo);
+            }
+
+            // Invoca l'aggiornamento della cache di credenzialiDAOPersistence
+            credenzialiDAOPersistence.aggiornaCache(
+                    fotografo.getCredenziali()
+            );
+        }
+    }
+
+
+    // Recupera un FotografoProfessionista dalle cache oppure dal database
+    private FotografoProfessionista recuperaDaCacheODatabase(
+            String username,
+            Connection connection,
+            Map<String, FotografoProfessionista> nuoviProfili
+    ) throws SQLException {
+
+        // 1 - Verifica presenza nella cache completa
+        FotografoProfessionista fotografo = cache.get(username);
+
+        // 2 - Verifica presenza nella cache di paginazione
+        if (fotografo == null) {
+            fotografo = cachePaginazione.get(username);
+        }
+
+        // 3 - Verifica presenza tra i profili già recuperati nella transazione
+        if (fotografo == null) {
+            fotografo = nuoviProfili.get(username);
+        }
+
+        // 4 - Se non presente, recupera il profilo dal database
+        if (fotografo == null) {
+            fotografo = recuperaFotografoProfessionistaByUsername(
+                    username,
+                    connection
+            );
+
+            nuoviProfili.put(username, fotografo);
+        }
+
+        return fotografo;
+    }
+
+
+    private FotografoProfessionista recuperaFotografoProfessionistaByUsername(
             String username,
             Connection connection
     ) throws SQLException {

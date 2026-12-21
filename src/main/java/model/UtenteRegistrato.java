@@ -5,7 +5,7 @@ import exception.InvalidInputException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
-public class UtenteRegistrato {
+public abstract class UtenteRegistrato {
 
     private final String nome;
     private final String cognome;
@@ -29,29 +29,6 @@ public class UtenteRegistrato {
         this.email = email;
         this.dataNascita = dataNascita;
         this.credenziali = credenziali;
-    }
-
-    //costruttore UtenteRegistrato con dataNascita e credenziali impostate a null
-    public UtenteRegistrato(
-            String nome,
-            String cognome,
-            String email,
-            LocalDate dataNascita) {
-
-        this(nome, cognome, email, dataNascita, null);
-    }
-
-    //costruttore UtenteRegistrato che costruisce l'oggetto Credenziali che compone
-    public UtenteRegistrato(
-            String nome,
-            String cognome,
-            String email,
-            LocalDate dataNascita,
-            String username,
-            String password,
-            Ruolo ruolo){
-
-        this(nome, cognome, email, dataNascita, new Credenziali(username, password, ruolo));
     }
 
 

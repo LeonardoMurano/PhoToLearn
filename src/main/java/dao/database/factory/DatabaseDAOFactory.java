@@ -5,17 +5,14 @@ import dao.*;
 import dao.database.*;
 import dao.filesystem.FileSystemFotografiaDAO;
 import dao.interfacce.credenziali.CredenzialiDAO;
-import dao.interfacce.credenziali.CredenzialiDAOPersistence;
 import dao.interfacce.datiexiffotografia.DatiExifFotografiaDAOPersistence;
 import dao.interfacce.fotografia.FotografiaDAO;
 import dao.interfacce.fotografia.FotografiaDAOPersistence;
 import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
 import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
 import dao.interfacce.utenteregistrato.UtenteRegistratoDAO;
-import dao.interfacce.utenteregistrato.UtenteRegistratoDAOPersistence;
 
 import static config.TipologiaPersistenzaFotografia.DATABASE;
-import static config.TipologiaPersistenzaFotografia.FILESYSTEM;
 
 public class DatabaseDAOFactory extends DAOFactory {
 
@@ -25,11 +22,6 @@ public class DatabaseDAOFactory extends DAOFactory {
     private final UtenteRegistratoDAO utenteRegistratoDAO;
     private final FotografiaDAO fotografiaDAO;
 
-    private final CredenzialiDAOPersistence credenzialiDAOPersistence;
-    private final UtenteRegistratoDAOPersistence utenteRegistratoDAOPersistence;
-    private final FotografiaDAOPersistence fotografiaDAOPersistence;
-    private final DatiExifFotografiaDAOPersistence datiExifFotografiaDAOPersistence;
-
     // Costruttore di DatabaseDAOFactory
     // public per consentire l'invocazione da parte di DAOFactory
     // per convenzione, la responsabilità di creator di DatabaseDAOFactory è assegnata unicamente a DAOFactory
@@ -37,33 +29,36 @@ public class DatabaseDAOFactory extends DAOFactory {
 
         DatabaseCredenzialiDAO databaseCredenzialiDAO = new DatabaseCredenzialiDAO();
         this.credenzialiDAO = databaseCredenzialiDAO;
-        this.credenzialiDAOPersistence = databaseCredenzialiDAO;
 
-        DatabaseUtenteRegistratoDAO databaseUtenteRegistratoDAO = new DatabaseUtenteRegistratoDAO();
-        this.utenteRegistratoDAO = databaseUtenteRegistratoDAO;
-        this.utenteRegistratoDAOPersistence = databaseUtenteRegistratoDAO;
+        this.utenteRegistratoDAO = new DatabaseUtenteRegistratoDAO();
 
-        this.datiExifFotografiaDAOPersistence = new DatabaseDatiExifFotografiaDAO();
+        DatiExifFotografiaDAOPersistence datiExifFotografiaDAOPersistence = new DatabaseDatiExifFotografiaDAO();
 
         // Fotografia è l'unica entity ad avere DAO implementata sia in database che filesystem
         // l'implementazione adottata è stabilita dalla proprietà TipologiaPersistenzaFotografia
+        FotografiaDAOPersistence fotografiaDAOPersistence;
         if(tipoPersistenza == DATABASE){
             DatabaseFotografiaDAO databaseFotografiaDAO = new DatabaseFotografiaDAO(datiExifFotografiaDAOPersistence);
             this.fotografiaDAO = databaseFotografiaDAO;
-            this.fotografiaDAOPersistence = databaseFotografiaDAO;
+            fotografiaDAOPersistence = databaseFotografiaDAO;
         } else {
             FileSystemFotografiaDAO fileSystemFotografiaDAO = new FileSystemFotografiaDAO(/* stessi attributi */);
             this.fotografiaDAO = fileSystemFotografiaDAO;
-            this.fotografiaDAOPersistence = fileSystemFotografiaDAO;
-        };
+            fotografiaDAOPersistence = fileSystemFotografiaDAO;
+        }
+
+        DatabaseFotografoProfessionistaDAO databaseFotografoProfessionistaDAO =
+                new DatabaseFotografoProfessionistaDAO(
+                        databaseCredenzialiDAO,
+                        fotografiaDAOPersistence
+                );
+
+        this.fotografoProfessionistaDAO = databaseFotografoProfessionistaDAO;
 
         this.fotografoAmatorialeDAO = new DatabaseFotografoAmatorialeDAO(
-                credenzialiDAOPersistence,
-                utenteRegistratoDAOPersistence);
-
-        this.fotografoProfessionistaDAO = new DatabaseFotografoProfessionistaDAO(
-                credenzialiDAOPersistence,
-                fotografiaDAOPersistence);
+                databaseCredenzialiDAO,
+                databaseFotografoProfessionistaDAO
+        );
     }
 
     // Getter delle DAO

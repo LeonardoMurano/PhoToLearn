@@ -46,21 +46,21 @@ DELIMITER ;
 -- -----------------------------------------------------
 -- stored procedure CercaProfessionistiConNotificheAttive
 -- -----------------------------------------------------
--- restituisce istanze di UtenteRegistrato tali da essere associati al FotografoAmatoriale in ConNotificheAttive,
--- in funzione di FotografoAmatoriale.email
+-- Restituisce gli username dei fotografi professionisti associati al fotografo amatoriale in ConNotificheAttive,
+-- in funzione dell'email del fotografo amatoriale.
 DELIMITER //
 
-CREATE PROCEDURE CercaProfessionistiConNotificheAttive(IN p_EmailAmatoriale VARCHAR(254))
+CREATE PROCEDURE CercaProfessionistiConNotificheAttive(
+    IN p_EmailAmatoriale VARCHAR(254)
+)
 BEGIN
     SELECT
-        fp.Nome,
-        fp.Cognome,
-        fp.Email,
-        fp.DataNascita
+        fp.NomeUtente AS username
     FROM ConNotificheAttive cna
-      INNER JOIN FotografoProfessionista fp
-        ON cna.FotografoProfessionista = fp.Email
-    WHERE cna.FotografoAmatoriale = p_EmailAmatoriale;
+         INNER JOIN FotografoProfessionista fp
+                    ON cna.FotografoProfessionista = fp.Email
+    WHERE cna.FotografoAmatoriale = p_EmailAmatoriale
+    ORDER BY fp.Email ASC;
 
 END //
 
@@ -612,5 +612,50 @@ BEGIN
     FROM Credenziali
     WHERE NomeUtente = p_NomeUtente;
     END //
+
+DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- stored procedure AttivaNotifiche
+-- -----------------------------------------------------
+-- Inserisce una relazione tra fotografo amatoriale e fotografo professionista in ConNotificheAttive.
+DELIMITER //
+
+CREATE PROCEDURE AttivaNotifiche(
+    IN p_EmailAmatoriale VARCHAR(254),
+    IN p_EmailProfessionista VARCHAR(254)
+)
+BEGIN
+    INSERT INTO ConNotificheAttive (
+        FotografoAmatoriale,
+        FotografoProfessionista
+    )
+    VALUES (
+        p_EmailAmatoriale,
+        p_EmailProfessionista
+    );
+
+END //
+
+DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- stored procedure DisattivaNotifiche
+-- -----------------------------------------------------
+-- Elimina la relazione tra fotografo amatoriale e fotografo professionista da ConNotificheAttive.
+DELIMITER //
+
+CREATE PROCEDURE DisattivaNotifiche(
+    IN p_EmailAmatoriale VARCHAR(254),
+    IN p_EmailProfessionista VARCHAR(254)
+)
+    BEGIN
+    DELETE FROM ConNotificheAttive
+    WHERE FotografoAmatoriale = p_EmailAmatoriale
+      AND FotografoProfessionista = p_EmailProfessionista;
+
+END //
 
 DELIMITER ;

@@ -57,4 +57,49 @@ public class EmailFactory {
 
         return new EmailBean(mittente, destinatario, oggetto, corpo);
     }
+
+
+    public EmailBean creaEmailConfermaAttivazioneNotifiche(
+            String destinatario,
+            String usernameDestinatario,
+            String usernameFotografoPro
+    ) {
+        String oggetto = "Attivazione notifiche completata con successo - PhoToLearn";
+
+        String corpo = new CorpoEmailBuilder()
+                .aggiungiIntroduzione(usernameDestinatario)
+                .aggiungiEsitoSuccesso("attivazione delle notifiche")
+                .aggiungiCustomText(
+                        "Da ora in avanti riceverà le notifiche per ogni nuova fotografia caricata da "
+                                + usernameFotografoPro
+                )
+                .aggiungiInformazioniNotifiche()
+                .aggiungiConclusione()
+                .costruisci();
+
+        return new EmailBean(mittente, destinatario, oggetto, corpo);
+    }
+
+
+    public EmailBean creaEmailConfermaDisattivazioneNotifiche(
+            String destinatario,
+            String usernameDestinatario,
+            String usernameFotografoPro
+    ) {
+        String oggetto = "Disattivazione notifiche completata con successo - PhoToLearn";
+
+        String corpo = new CorpoEmailBuilder()
+                .aggiungiIntroduzione(usernameDestinatario)
+                .aggiungiEsitoSuccesso("disattivazione delle notifiche")
+                .aggiungiCustomText(
+                        "Non riceverà più notifiche per ogni nuova fotografia caricata da '"
+                                + usernameFotografoPro
+                                + "'."
+                )
+                .aggiungiInformazioniNotifiche()
+                .aggiungiConclusione()
+                .costruisci();
+
+        return new EmailBean(mittente, destinatario, oggetto, corpo);
+    }
 }

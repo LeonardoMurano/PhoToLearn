@@ -67,8 +67,8 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
 
                 switch (scelta) {
                     case 1 -> visualizzaFotografie(listaFotografieBean);
-                    case 2 -> richiediSpiegazioni();
-                    case 3 -> gestisciNotifiche();
+                    case 2 -> richiediSpiegazioni(fotografoSelezionatoBean);
+                    case 3 -> gestisciNotifiche(fotografoSelezionatoBean);
                     case 4 -> {
                         return new DashboardCliView();
                     }
@@ -342,12 +342,51 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
     }
 
 
-    private void gestisciNotifiche(){
-        printer.printSuccess("gestisci notifiche - implementazione stub");
+    private void gestisciNotifiche(ProfiloFotografoProfessionistaBean profiloFotografoProfessionista){
+
+        // Invoca metodo per l'inizializzazione dello UC estensivo "Gestione Notifiche"
+        studioFotografiaController.iniziaGestioneNotifiche();
+
+        // Invoca metodo per verificare se il fotografo amatoriale autenticato possiede o meno notifiche attive
+        boolean statoNotifiche =
+                studioFotografiaController.verificaStatoNotifiche();
+
+        if (statoNotifiche) {
+            printer.printInfo("Notifiche per "
+                            +  profiloFotografoProfessionista.getUsername()
+                            + " attive."
+            );
+            printer.printSubheading("Disattiva notifiche");
+        } else {
+            printer.printInfo("Notifiche per "
+                    +  profiloFotografoProfessionista.getUsername()
+                    + " non attive."
+            );
+            printer.printSubheading("Attiva notifiche");
+        }
+
+        printer.printMenu(
+                null,
+                List.of("Conferma", "Annulla")
+        );
+
+        int scelta = reader.readInt("Selezionare un'opzione: ", 1, 2);
+
+        if (scelta == 2) {
+            printer.printInfo("Operazione annullata.");
+            return;
+        }
+
+        printer.printInfo("Elaborazione della richiesta in corso...");
+
+        // Invoca metodo per commutare lo stato delle notifiche verso il fotografo selezionato
+        studioFotografiaController.switchStatoNotifiche();
+
+        printer.printSuccess("Operazione completata con successo!");
     }
 
 
-    private void richiediSpiegazioni(){
+    private void richiediSpiegazioni(ProfiloFotografoProfessionistaBean fotografoSelezionatoBean){
         printer.printSuccess("richiedi spiegazioni - implementazione stub");
     }
 }

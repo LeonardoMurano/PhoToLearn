@@ -5,6 +5,7 @@ import bean.presentazione.FotografiaBean;
 import bean.presentazione.ProfiloBean;
 import bean.presentazione.ProfiloFotografoProfessionistaBean;
 import context.ApplicationContext;
+import context.UserSessionContext;
 import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
 import model.*;
 
@@ -14,14 +15,24 @@ import java.util.stream.Collectors;
 
 public class StudioFotografiaController implements StudioFotografiaFotografoAmatoriale, StudioFotografiaFotografoProfessionista{
 
+    // riferimento all'oggetto contenente le informazioni sulla sessione utente
+    UserSessionContext userSessionContext;
+
+    // riferimento alle istanze di classi DAO utilizzate dal Controller
     private final FotografoProfessionistaDAO fotografoProfessionistaDAO;
+
+    // riferimento al controller responsabile del coordinamento dello UC estensivo "Gestione notifiche"
+    private GestioneNotificheController gestioneNotificheController;
 
     private FotografoProfessionista fotografoSelezionato;
 
-    private static final int DIMENSIONE_PAGINA = 5;
+    private static final int DIMENSIONE_PAGINA = 3;
 
 
-    public StudioFotografiaController(){
+    public StudioFotografiaController(
+            UserSessionContext userSessionContext
+    ){
+        this.userSessionContext = userSessionContext;
 
         this.fotografoProfessionistaDAO = ApplicationContext
                 .getInstance()
@@ -93,6 +104,7 @@ public class StudioFotografiaController implements StudioFotografiaFotografoAmat
 
         this.fotografoSelezionato = fotografoProfessionista;
 
+
         // Invoca metodo per la costruzione di una lista di FotografiaBean
         return mostraListaFotografieProfilo(fotografoSelezionato);
     }
@@ -154,5 +166,27 @@ public class StudioFotografiaController implements StudioFotografiaFotografoAmat
                 fotografia.getDescrizioneFotografia(),
                 usernameFotografo
         );
+    }
+
+
+    @Override
+    public void iniziaGestioneNotifiche(){
+        // Invoca la creazione del controller applicativo con responsabilità
+        // di coordinazione dello UC "Gestione notifiche"
+        gestioneNotificheController = userSessionContext.createGestioneNotificheController(fotografoSelezionato);
+    }
+
+
+    @Override
+    public boolean verificaStatoNotifiche(){
+        // Delega la verifica dello stato delle notifiche a GestioneNotificheController
+        return gestioneNotificheController.verificaStatoNotifiche();
+    }
+
+
+    @Override
+    public void switchStatoNotifiche(){
+        // Delega la commutazione dello stato delle notifiche a GestioneNotificheController
+        gestioneNotificheController.switchStatoNotifiche();
     }
 }
