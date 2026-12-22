@@ -3,10 +3,12 @@ package dao;
 import config.ConfigurationManager;
 import config.ModalitaEsecuzione;
 import dao.database.factory.DatabaseDAOFactory;
+import dao.interfacce.conversazione.ConversazioneDAO;
 import dao.interfacce.credenziali.CredenzialiDAO;
 import dao.interfacce.fotografia.FotografiaDAO;
 import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
 import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
+import dao.interfacce.messaggio.MessaggioDAO;
 import dao.interfacce.utenteregistrato.UtenteRegistratoDAO;
 /* import dao.inmemory.factory.InMemoryDAOFactory; */
 
@@ -58,4 +60,8 @@ public abstract class DAOFactory {
     public abstract UtenteRegistratoDAO getUtenteRegistratoDAO();
 
     public abstract FotografiaDAO getFotografiaDAO();
+
+    public abstract ConversazioneDAO getConversazioneDAO();
+
+    public abstract MessaggioDAO getMessaggioDAO();
 }

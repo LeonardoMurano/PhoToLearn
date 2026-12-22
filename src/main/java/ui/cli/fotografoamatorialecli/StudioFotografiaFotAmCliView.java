@@ -1,7 +1,6 @@
 package ui.cli.fotografoamatorialecli;
 
-import bean.presentazione.FotografiaBean;
-import bean.presentazione.ProfiloFotografoProfessionistaBean;
+import bean.presentazione.*;
 import controller.studiofotografia.StudioFotografiaFotografoAmatoriale;
 import exception.InvalidInputException;
 import ui.cli.AbstractCliView;
@@ -22,6 +21,7 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
     ) {}
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
 
     @Override
@@ -34,7 +34,8 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
         printer.printInfo("""
                 Seleziona il fotografo professionista più adatto alle tue esigenze:
                        - studia le sue fotografie e impara come sono state scattate;
-                       - scrivi richieste di chiarimento e chiedi consigli."""
+                       - scrivi richieste di chiarimento e chiedi consigli;
+                       - attiva le notifiche per restare aggiornato su tutte le nuove fotografie aggiunte al profilo."""
         );
 
         try {
@@ -387,6 +388,138 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
 
 
     private void richiediSpiegazioni(ProfiloFotografoProfessionistaBean fotografoSelezionatoBean){
-        printer.printSuccess("richiedi spiegazioni - implementazione stub");
+
+        // Invoca metodo per l'inizializzazione dello UC estensivo "Richiesta Spiegazione"
+        studioFotografiaController.iniziaRichiestaSpiegazione();
+
+        printer.printHeader("RICHIESTA SPIEGAZIONE");
+
+        // Invoca metodo per il caricamento della conversazione con il FotografoProfessionista selezionato
+        ConversazioneBean conversazioneBean = studioFotografiaController
+                .recuperaConversazione();
+
+        // Mostra a schermo il contenuto di ConversazioneBean
+        mostraConversazione(conversazioneBean);
+
+        // Meccanismo di scelta
+        printer.printMenu(
+                "Opzioni disponibili",
+                List.of("Scrivi nuovo messaggio",
+                        "Indietro")
+        );
+
+        int scelta = reader.readInt("Selezionare un'opzione: ", 1, 2);
+
+        if (scelta == 2) {
+            printer.printInfo("Uscita dalla conversazione.");
+            return;
+        }
+
+        // Invoca metodo per l'aggiunta di un nuovo messaggio alla conversazione
+        aggiungiRichiestaSpiegazioni(fotografoSelezionatoBean);
+    }
+
+
+    private void mostraConversazione(ConversazioneBean conversazioneBean){
+
+
+        // 1 - Stampa le informazioni inerenti la conversazione
+        printer.printList(
+                "INFORMAZIONI CONVERSAZIONE",
+                List.of(
+                        "Fotografo amatoriale: "
+                                + conversazioneBean.getUsernameMittente(),
+
+                        "Fotografo professionista: "
+                                + conversazioneBean.getUsernameDestinatario(),
+
+                        "Data creazione: "
+                                + conversazioneBean.getDataCreazione().format(DATE_TIME_FORMATTER)
+                )
+        );
+
+        List<MessaggioBean> messaggi = conversazioneBean.getMessaggi();
+
+        if(messaggi.isEmpty()){
+            printer.printInfo("La conversazione non contiene messaggi.");
+            return;
+        }
+
+        // 2 - Stampa le informazioni inerenti i messaggi composti dalla conversazione
+        printer.printSubheading("MESSAGGI");
+
+        for (MessaggioBean messaggio : messaggi) {
+
+            mostraMessaggio(conversazioneBean, messaggio);
+        }
+
+    }
+
+
+    private void mostraMessaggio(
+            ConversazioneBean conversazioneBean,
+            MessaggioBean messaggioBean
+    ){
+        String mittente;
+
+        if (messaggioBean.getTipologiaMittente().getTipologia()
+                == TipologiaProfiloBean.Tipologia.FOTOGRAFO_AMATORIALE) {
+
+            mittente = "Tu";
+
+        } else {
+            mittente = conversazioneBean.getUsernameDestinatario();
+        }
+
+        String dataInvio = messaggioBean.getDataOrarioInvio().format(DATE_TIME_FORMATTER);
+
+        printer.printMessage(
+                mittente,
+                dataInvio,
+                messaggioBean.getContenuto()
+        );
+    }
+
+
+    private void aggiungiRichiestaSpiegazioni(ProfiloFotografoProfessionistaBean fotografoSelezionatoBean){
+
+        int scelta;
+        String contenuto = "";
+
+        do {
+            contenuto = reader.readDescription(
+                    "Il tuo messaggio",
+                    "Inserire il contenuto del messaggio (max 250 caratteri):",
+                    contenuto
+            );
+
+            printer.printMenu(
+                    "Invio messaggio",
+                    List.of("Conferma", "Modifica", "Annulla")
+            );
+
+            scelta = reader.readInt("Selezionare un'opzione: ", 1, 3);
+
+        } while (scelta == 2);
+
+        if (scelta == 3) {
+            printer.printInfo("Operazione annullata.");
+            return;
+        }
+
+        printer.printInfo("Invio richiesta di spiegazioni in corso...");
+
+        // Invoca metodo per la costruzione del NuovoMessaggioBean
+        costruisciNuovoMessaggioBean(contenuto);
+
+        printer.printSuccess("Richiesta di chiarimento inviata con successo!");
+    }
+
+
+    private void costruisciNuovoMessaggioBean(String contenuto){
+
+        NuovoMessaggioBean nuovoMessaggioBean = new NuovoMessaggioBean(contenuto);
+
+        studioFotografiaController.aggiungiNuovaRichiesta(nuovoMessaggioBean);
     }
 }

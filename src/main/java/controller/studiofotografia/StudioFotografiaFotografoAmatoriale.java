@@ -1,7 +1,11 @@
 package controller.studiofotografia;
 
+import bean.presentazione.ConversazioneBean;
 import bean.presentazione.FotografiaBean;
+import bean.presentazione.NuovoMessaggioBean;
 import bean.presentazione.ProfiloFotografoProfessionistaBean;
+import model.Conversazione;
+import model.FotografoProfessionista;
 
 import java.util.List;
 
@@ -16,4 +20,10 @@ public interface StudioFotografiaFotografoAmatoriale {
     boolean verificaStatoNotifiche();
 
     void switchStatoNotifiche();
+
+    void iniziaRichiestaSpiegazione();
+
+    ConversazioneBean recuperaConversazione();
+
+    void aggiungiNuovaRichiesta(NuovoMessaggioBean nuovoMessaggio);
 }

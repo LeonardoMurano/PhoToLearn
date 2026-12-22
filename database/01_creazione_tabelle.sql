@@ -320,6 +320,56 @@ CREATE TABLE IF NOT EXISTS `PhoToLearn`.`Partecipa` (
 ENGINE = InnoDB;
 
 
+-- -----------------------------------------------------
+-- Table `PhoToLearn`.`Conversazione`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `PhoToLearn`.`Conversazione` (
+    `FotografoAmatoriale` VARCHAR(254) NOT NULL,
+    `FotografoProfessionista` VARCHAR(254) NOT NULL,
+    `DataCreazione` DATETIME NOT NULL,
+    PRIMARY KEY (`FotografoAmatoriale`, `FotografoProfessionista`),
+    INDEX `fk_Conversazione_FotografoProfessionista1_idx` (`FotografoProfessionista` ASC) VISIBLE,
+    CONSTRAINT `fk_Conversazione_FotografoAmatoriale1`
+    FOREIGN KEY (`FotografoAmatoriale`)
+    REFERENCES `PhoToLearn`.`FotografoAmatoriale` (`Email`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION,
+    CONSTRAINT `fk_Conversazione_FotografoProfessionista1`
+    FOREIGN KEY (`FotografoProfessionista`)
+    REFERENCES `PhoToLearn`.`FotografoProfessionista` (`Email`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB;
+
+
+-- -----------------------------------------------------
+-- Table `PhoToLearn`.`Messaggio`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `PhoToLearn`.`Messaggio` (
+    `FotografoAmatoriale` VARCHAR(254) NOT NULL,
+    `FotografoProfessionista` VARCHAR(254) NOT NULL,
+    `NumeroMessaggio` INT UNSIGNED NOT NULL,
+    `RuoloMittente` ENUM('FOTOGRAFOAMATORIALE', 'FOTOGRAFOPROFESSIONISTA') NOT NULL,
+    `Contenuto` VARCHAR(250) NOT NULL,
+    `DataInvio` DATETIME NOT NULL,
+    PRIMARY KEY (
+                    `FotografoAmatoriale`,
+                    `FotografoProfessionista`,
+                    `NumeroMessaggio`
+                ),
+    CONSTRAINT `fk_Messaggio_Conversazione1`
+    FOREIGN KEY (`FotografoAmatoriale`, `FotografoProfessionista`)
+    REFERENCES `PhoToLearn`.`Conversazione` (`FotografoAmatoriale`, `FotografoProfessionista`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION,
+    CONSTRAINT chk_Messaggio_Contenuto
+    CHECK (CHAR_LENGTH(TRIM(Contenuto)) > 0),
+    CONSTRAINT chk_Messaggio_Numero
+    CHECK (NumeroMessaggio > 0))
+ENGINE = InnoDB;
+
+
+
 SET SQL_MODE=@OLD_SQL_MODE;
 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;

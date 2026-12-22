@@ -127,4 +127,19 @@ public class OutputPrinter {
             System.out.println("- " + items.get(i));
         }
     }
+
+
+
+    public void printMessage(
+            String mittente,
+            String dataInvio,
+            String contenuto
+    ) {
+        System.out.println("\n----------------------------------------");
+        System.out.println(mittente + "  [" + dataInvio + "]");
+        System.out.println("----------------------------------------");
+        System.out.println(contenuto);
+        System.out.println("----------------------------------------");
+    }
+
 }

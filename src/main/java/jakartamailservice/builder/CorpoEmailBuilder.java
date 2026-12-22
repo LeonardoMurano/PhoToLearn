@@ -53,6 +53,16 @@ public class CorpoEmailBuilder {
         return this;
     }
 
+    public CorpoEmailBuilder aggiungiMessaggioNotifica(String eventoNotificato){
+        corpo.append("Ti informiamo che è stato appena")
+                .append(eventoNotificato)
+                .append(".")
+                .append("\n")
+                .append("Accedi a PhoToLearn per visualizzare ulteriori informazioni.")
+                .append("\n\n");
+        return this;
+    }
+
     public CorpoEmailBuilder aggiungiMotivazioneEmail(String motivazione) {
         corpo.append("Hai ricevuto quest'email in quanto hai attivato le notifiche sulle novità riguardanti '")
                 .append(motivazione)

@@ -732,3 +732,121 @@ BEGIN
 END //
 
 DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- stored procedure CercaConversazione
+-- -----------------------------------------------------
+-- Restituisce l'istanza di Conversazione tale che
+--  FotografoAmatoriale = p_FotografoAmatoriale && FotografoProfessionista = p_FotografoProfessionista;
+DROP PROCEDURE IF EXISTS CercaConversazione;
+
+DELIMITER //
+
+CREATE PROCEDURE CercaConversazione(
+    IN p_FotografoAmatoriale VARCHAR(254),
+    IN p_FotografoProfessionista VARCHAR(254)
+)
+BEGIN
+    SELECT DataCreazione
+    FROM Conversazione
+    WHERE FotografoAmatoriale = p_FotografoAmatoriale
+      AND FotografoProfessionista = p_FotografoProfessionista;
+
+END //
+
+DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- stored procedure CercaMessaggiConversazione
+-- -----------------------------------------------------
+-- Restituisce le istanze di Messaggio tali che
+--  FotografoAmatoriale = p_FotografoAmatoriale && FotografoProfessionista = p_FotografoProfessionista
+DROP PROCEDURE IF EXISTS CercaMessaggiConversazione;
+
+DELIMITER $$
+
+CREATE PROCEDURE CercaMessaggiConversazione(
+    IN p_FotografoAmatoriale VARCHAR(254),
+    IN p_FotografoProfessionista VARCHAR(254)
+)
+BEGIN
+SELECT NumeroMessaggio, RuoloMittente, Contenuto, DataInvio
+FROM Messaggio
+WHERE FotografoAmatoriale = p_FotografoAmatoriale
+  AND FotografoProfessionista = p_FotografoProfessionista
+ORDER BY NumeroMessaggio ASC;
+END $$
+
+DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- stored procedure RegistraConversazione
+-- -----------------------------------------------------
+-- Inserisce una nuova istanza di Conversazione nel database.
+DROP PROCEDURE IF EXISTS RegistraConversazione;
+
+DELIMITER //
+
+CREATE PROCEDURE RegistraConversazione(
+    IN p_FotografoAmatoriale VARCHAR(254),
+    IN p_FotografoProfessionista VARCHAR(254),
+    IN p_DataCreazione DATETIME
+)
+BEGIN
+    INSERT INTO Conversazione (
+        FotografoAmatoriale,
+        FotografoProfessionista,
+        DataCreazione
+    )
+    VALUES (
+        p_FotografoAmatoriale,
+        p_FotografoProfessionista,
+        p_DataCreazione
+    );
+
+END//
+
+DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- stored procedure RegistraMessaggio
+-- -----------------------------------------------------
+-- Inserisce una nuova istanza di Messaggio nel database.
+DROP PROCEDURE IF EXISTS RegistraMessaggio;
+
+DELIMITER //
+
+CREATE PROCEDURE RegistraMessaggio(
+    IN p_FotografoAmatoriale VARCHAR(254),
+    IN p_FotografoProfessionista VARCHAR(254),
+    IN p_NumeroMessaggio INT UNSIGNED,
+    IN p_RuoloMittente VARCHAR(32),
+    IN p_Contenuto VARCHAR(250),
+    IN p_DataInvio DATETIME
+)
+BEGIN
+
+    INSERT INTO Messaggio (
+        FotografoAmatoriale,
+        FotografoProfessionista,
+        NumeroMessaggio,
+        RuoloMittente,
+        Contenuto,
+        DataInvio
+    )
+    VALUES (
+        p_FotografoAmatoriale,
+        p_FotografoProfessionista,
+        p_NumeroMessaggio,
+        p_RuoloMittente,
+        p_Contenuto,
+        p_DataInvio
+    );
+
+END//
+
+DELIMITER ;

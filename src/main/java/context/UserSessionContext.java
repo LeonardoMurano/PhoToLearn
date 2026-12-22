@@ -4,6 +4,7 @@ import bean.presentazione.TipologiaProfiloBean;
 import controller.gestioneprofilo.GestioneFotografieProfiloController;
 import controller.gestioneprofilo.GestioneProfiloController;
 import controller.studiofotografia.GestioneNotificheController;
+import controller.studiofotografia.RichiestaSpiegazioneController;
 import controller.studiofotografia.StudioFotografiaController;
 import model.FotografoAmatoriale;
 import model.FotografoProfessionista;
@@ -121,5 +122,9 @@ public class UserSessionContext {
             FotografoProfessionista  fotografoProfessionista
     ) {
         return new GestioneNotificheController(this, fotografoProfessionista);
+    }
+
+    public RichiestaSpiegazioneController createRichiestaSpiegazioneController() {
+        return new RichiestaSpiegazioneController(this);
     }
 }

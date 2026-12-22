@@ -32,7 +32,7 @@ public class GestioneFotografieProfiloController {
     private final FileSystemBoundary fileSystemBoundary;
     // Riferimento alla boundary responsabile della gestione delle interazioni con il servizio ExifTools.com
     private final ExifBoundary exifBoundary;
-
+    // Riferimento alla boundary responsabile della gestione delle interazioni con il servizio di posta elettronica
     private final EmailBoundary emailBoundary;
     // Riferimento al modulo responsabile dell'ottimizzazione delle immagini
     private final ImageOptimizationService imageOptimizationService;
@@ -170,25 +170,35 @@ public class GestioneFotografieProfiloController {
             // Invia un'email di notifica a ciascun fotografo amatoriale
             for (FotografoAmatoriale seguace : listaSeguaci) {
 
-                EmailBean email = EmailFactory.getInstance().creaEmailNotificaNuovaFotografia(
-                        seguace.getEmail(),
-                        seguace.getCredenziali().getUsername(),
-                        usernameFotografoProfessionista
-                );
-
-                try {
-
-                    emailBoundary.trasmettiEmail(email);
-
-                } catch (EmailSendingException _) {
-                    // l'aggiunta della fotografia è comunque conclusa con successo: l'eccezione viene ignorata
-                    // procede con il tentativo di invio email al successivo seguace.
-                }
+                eseguiInvioEmailNotifica(seguace, usernameFotografoProfessionista);
             }
 
         } catch (PersistenceException ex) {
 
             throw new FotografiaException(ex.getMessage(), ex);
+            // l'aggiunta della fotografia è comunque conclusa con successo: l'eccezione viene ignorata
+        }
+    }
+
+
+    private void eseguiInvioEmailNotifica(
+            FotografoAmatoriale seguace,
+            String usernameFotografoProfessionista
+    ) {
+        Objects.requireNonNull(seguace);
+        Objects.requireNonNull(usernameFotografoProfessionista);
+
+        EmailBean email = EmailFactory.getInstance().creaEmailNotificaNuovaFotografia(
+                seguace.getEmail(),
+                seguace.getCredenziali().getUsername(),
+                usernameFotografoProfessionista
+        );
+
+        try {
+
+            emailBoundary.trasmettiEmail(email);
+
+        } catch (EmailSendingException _) {
             // l'aggiunta della fotografia è comunque conclusa con successo: l'eccezione viene ignorata
         }
     }

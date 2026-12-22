@@ -1,9 +1,6 @@
 package controller.studiofotografia;
 
-import bean.presentazione.DatiExifBean;
-import bean.presentazione.FotografiaBean;
-import bean.presentazione.ProfiloBean;
-import bean.presentazione.ProfiloFotografoProfessionistaBean;
+import bean.presentazione.*;
 import context.ApplicationContext;
 import context.UserSessionContext;
 import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
@@ -23,6 +20,9 @@ public class StudioFotografiaController implements StudioFotografiaFotografoAmat
 
     // riferimento al controller responsabile del coordinamento dello UC estensivo "Gestione notifiche"
     private GestioneNotificheController gestioneNotificheController;
+
+    // riferimento al controller responsabile del coordinamento dello UC estensivo "Richiesta spiegazione"
+    private RichiestaSpiegazioneController richiestaSpiegazioneController;
 
     private FotografoProfessionista fotografoSelezionato;
 
@@ -188,5 +188,27 @@ public class StudioFotografiaController implements StudioFotografiaFotografoAmat
     public void switchStatoNotifiche(){
         // Delega la commutazione dello stato delle notifiche a GestioneNotificheController
         gestioneNotificheController.switchStatoNotifiche();
+    }
+
+
+    @Override
+    public void iniziaRichiestaSpiegazione(){
+        // Invoca la creazione del controller applicativo con responsabilità
+        // di coordinazione dello UC "Richiesta Spiegazione"
+        richiestaSpiegazioneController = userSessionContext.createRichiestaSpiegazioneController();
+    }
+
+
+    @Override
+    public ConversazioneBean recuperaConversazione(){
+        // Delega il recupero della conversazione a RichiestaSpiegazioneController
+        return richiestaSpiegazioneController.recuperaConversazione(fotografoSelezionato);
+    }
+
+
+    @Override
+    public void aggiungiNuovaRichiesta(NuovoMessaggioBean nuovoMessaggio){
+        // Delega l'aggiunta del nuovo messaggio alla conversazione a RichiestaSpiegazioneController
+        richiestaSpiegazioneController.aggiungiNuovaRichiesta(nuovoMessaggio);
     }
 }
