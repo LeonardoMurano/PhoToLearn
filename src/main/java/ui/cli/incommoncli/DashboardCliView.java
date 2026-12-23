@@ -3,10 +3,8 @@ package ui.cli.incommoncli;
 import ui.cli.AbstractCliView;
 import ui.cli.CliView;
 import ui.cli.fotografoamatorialecli.GestioneProfiloFotAmCliVIew;
-import ui.cli.fotografoamatorialecli.PartecipazioneRadunoCliView;
 import ui.cli.fotografoamatorialecli.StudioFotografiaFotAmCliView;
 import ui.cli.fotografoprofessionistacli.GestioneProfiloFotProCliVIew;
-import ui.cli.fotografoprofessionistacli.GestioneRaduniCliView;
 import ui.cli.fotografoprofessionistacli.StudioFotografiaFotProCliView;
 
 import java.util.List;
