@@ -18,7 +18,6 @@ public class StudioFotografiaFotProCliView extends AbstractCliView {
 
     private StudioFotografiaController studioFotografiaController;
 
-    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private record SelezioneConversazione(
@@ -40,8 +39,6 @@ public class StudioFotografiaFotProCliView extends AbstractCliView {
         );
 
         try{
-
-            Integer indiceConversazione = -1;
 
             // Invoca metodo per la selezione di una Conversazione
             SelezioneConversazione selezioneConversazione = selezionaConversazione();
