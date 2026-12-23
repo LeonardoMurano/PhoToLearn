@@ -2,6 +2,7 @@ package dao.database;
 
 import dao.interfacce.credenziali.CredenzialiDAOPersistence;
 import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
+import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAOPersistence;
 import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAOPersistence;
 import model.Credenziali;
 import model.FotografoAmatoriale;
@@ -14,7 +15,10 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.*;
 
-public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implements FotografoAmatorialeDAO {
+public class DatabaseFotografoAmatorialeDAO
+        extends DatabaseAbstractDAO
+        implements FotografoAmatorialeDAO, FotografoAmatorialeDAOPersistence
+{
 
     private final CredenzialiDAOPersistence credenzialiDAOPersistence;
     private final FotografoProfessionistaDAOPersistence fotografoProfessionistaDAOPersistence;
@@ -458,6 +462,38 @@ public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implemen
     }
 
 
+    @Override
+    public FotografoAmatoriale recuperaFotografoAmatorialeByUsernameAPI(
+            String username,
+            Connection connection,
+            List<FotografoAmatoriale> nuoviProfiliAmatoriali,
+            Map<String, FotografoProfessionista> nuoviProfiliProfessionisti
+    ) throws SQLException{
+
+        Objects.requireNonNull(username);
+        Objects.requireNonNull(connection);
+        Objects.requireNonNull(nuoviProfiliAmatoriali);
+        Objects.requireNonNull(nuoviProfiliProfessionisti);
+
+        // 1 - Verifica se il FotografoAmatoriale richiesto è presente in cache
+        FotografoAmatoriale profilo = cache.get(username);
+
+        if (profilo == null) {
+
+            // 2 - Se non presente, recupera e ricostruisce il FotografoAmatoriale dal database
+            profilo = recuperaFotografoAmatorialeByUsername(
+                    username,
+                    connection,
+                    nuoviProfiliProfessionisti
+            );
+
+            nuoviProfiliAmatoriali.add(profilo);
+        }
+
+        return profilo;
+    }
+
+
     // Ricostruisce un profilo completo di FotografoAmatoriale, in cui la password non è presente
     private FotografoAmatoriale recuperaFotografoAmatorialeByUsername(
             String username,
@@ -534,5 +570,18 @@ public class DatabaseFotografoAmatorialeDAO extends DatabaseAbstractDAO implemen
                 credenziali,
                 listaProfessionisti
         );
+    }
+
+
+    @Override
+    public void aggiornaCache(List<FotografoAmatoriale> nuoviProfili) {
+
+        for (FotografoAmatoriale profilo : nuoviProfili) {
+
+            cache.put(profilo.getCredenziali().getUsername(), profilo);
+            credenzialiDAOPersistence.aggiornaCache(profilo.getCredenziali());
+        }
+
+
     }
 }

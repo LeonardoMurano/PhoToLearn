@@ -103,6 +103,7 @@ public class AuthenticationCliView extends AbstractCliView {
                 email,
                 dataNascita);
 
+        printer.printInfo("Elaborazione della richiesta in corso...");
         try {
             //invoca l'esecuzione di iniziaRegistrazione
             sessionController.iniziaRegistrazione(registrazioneBean);
@@ -120,6 +121,7 @@ public class AuthenticationCliView extends AbstractCliView {
         //costruzione tokenBean
         TokenBean tokenBean = new TokenBean(token);
 
+        printer.printInfo("Finalizzazione registrazione in corso...");
         try {
             //invoca l'esecuzione di concludiRegistrazione
             sessionController.concludiRegistrazione(tokenBean);

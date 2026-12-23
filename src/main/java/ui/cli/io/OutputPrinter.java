@@ -7,6 +7,7 @@ import java.util.Set;
 public class OutputPrinter {
 
     private static final String TITLE_SEPARATOR = " --- ";
+    private static final String MESSAGE_SEPARATOR = "----------------------------------------";
 
 
     public void printHeader(String title) {
@@ -72,11 +73,11 @@ public class OutputPrinter {
         if (title != null && !title.isEmpty()) {
             System.out.println("\n---------- " + title + " ----------");
         } else {
-            System.out.println("\n----------------------------------------");
+            System.out.println("\n" + MESSAGE_SEPARATOR);
         }
         //stampa la descrizione
         System.out.println(description);
-        System.out.println("----------------------------------------");
+        System.out.println(MESSAGE_SEPARATOR);
     }
 
 
@@ -135,11 +136,11 @@ public class OutputPrinter {
             String dataInvio,
             String contenuto
     ) {
-        System.out.println("\n----------------------------------------");
+        System.out.println("\n" + MESSAGE_SEPARATOR);
         System.out.println(mittente + "  [" + dataInvio + "]");
-        System.out.println("----------------------------------------");
+        System.out.println(MESSAGE_SEPARATOR);
         System.out.println(contenuto);
-        System.out.println("----------------------------------------");
+        System.out.println(MESSAGE_SEPARATOR);
     }
 
 }

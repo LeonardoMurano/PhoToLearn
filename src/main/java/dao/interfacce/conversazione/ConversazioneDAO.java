@@ -5,6 +5,8 @@ import model.FotografoAmatoriale;
 import model.FotografoProfessionista;
 import model.Messaggio;
 
+import java.util.List;
+
 public interface ConversazioneDAO {
 
     Conversazione findByPartecipanti(
@@ -15,5 +17,9 @@ public interface ConversazioneDAO {
     void registraConPrimoMessaggio(
             Conversazione conversazione,
             Messaggio primoMessaggio
+    );
+
+    List<Conversazione> findByFotografoProfessionista(
+            FotografoProfessionista fotografoProfessionista
     );
 }

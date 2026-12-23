@@ -60,15 +60,22 @@ public class DatabaseDAOFactory extends DAOFactory {
 
         this.fotografoProfessionistaDAO = databaseFotografoProfessionistaDAO;
 
-        this.fotografoAmatorialeDAO = new DatabaseFotografoAmatorialeDAO(
-                databaseCredenzialiDAO,
-                databaseFotografoProfessionistaDAO
-        );
+        DatabaseFotografoAmatorialeDAO databaseFotografoAmatorialeDAO =
+                new DatabaseFotografoAmatorialeDAO(
+                        databaseCredenzialiDAO,
+                        databaseFotografoProfessionistaDAO
+                );
+
+        this.fotografoAmatorialeDAO = databaseFotografoAmatorialeDAO;
 
         DatabaseMessaggioDAO databaseMessaggioDAO = new DatabaseMessaggioDAO();
         this.messaggioDAO = databaseMessaggioDAO;
 
-        this.conversazioneDAO = new DatabaseConversazioneDAO(databaseMessaggioDAO);
+        this.conversazioneDAO = new DatabaseConversazioneDAO(
+                databaseMessaggioDAO,
+                databaseFotografoAmatorialeDAO,
+                databaseFotografoProfessionistaDAO
+        );
     }
 
     // Getter delle DAO

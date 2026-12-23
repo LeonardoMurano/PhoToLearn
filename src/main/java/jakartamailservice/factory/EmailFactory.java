@@ -143,4 +143,22 @@ public class EmailFactory {
 
         return new EmailBean(mittente, destinatario, oggetto, corpo);
     }
+
+
+    public EmailBean creaEmailNotificaNuovaRisposta(
+            String destinatario,
+            String usernameDestinatario
+    ){
+        String oggetto = "Hai ricevuto una nuova risposta ad una richiesta di chiarimento - PhoToLearn";
+
+        String corpo = new CorpoEmailBuilder()
+                .aggiungiIntroduzione(usernameDestinatario)
+                .aggiungiMessaggioNotifica(
+                        "ricevuta una risposta ad una tua richiesta di chiarimento"
+                )
+                .aggiungiConclusione()
+                .costruisci();
+
+        return new EmailBean(mittente, destinatario, oggetto, corpo);
+    }
 }

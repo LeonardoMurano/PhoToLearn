@@ -850,3 +850,28 @@ BEGIN
 END//
 
 DELIMITER ;
+
+
+-- -----------------------------------------------------
+-- stored procedure CercaConversazioniFotografoProfessionista
+-- -----------------------------------------------------
+-- Restituisce le istanze di Conversazione tali che c.FotografoProfessionista = p_FotografoProfessionista
+DELIMITER //
+
+CREATE PROCEDURE CercaConversazioniFotografoProfessionista(
+    IN p_FotografoProfessionista VARCHAR(254)
+)
+BEGIN
+    SELECT
+        fa.NomeUtente,
+        c.FotografoAmatoriale,
+        c.DataCreazione
+    FROM Conversazione c
+         JOIN FotografoAmatoriale fa
+              ON fa.Email = c.FotografoAmatoriale
+    WHERE c.FotografoProfessionista = p_FotografoProfessionista
+    ORDER BY c.DataCreazione DESC;
+
+END//
+
+DELIMITER ;

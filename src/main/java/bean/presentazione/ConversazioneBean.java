@@ -8,20 +8,32 @@ public class ConversazioneBean {
 
     private final String usernameMittente;
     private final String usernameDestinatario;
-    private final LocalDateTime dataCreazione;
+    private final LocalDateTime dataOrarioCreazione;
     private final List<MessaggioBean> messaggi;
+    private final boolean nuovoMessaggio;
 
 
     public ConversazioneBean(
             String usernameMittente,
             String usernameDestinatario,
-            LocalDateTime dataCreazione,
+            LocalDateTime dataOrarioCreazione,
             List<MessaggioBean> messaggi
+    ) {
+        this(usernameMittente, usernameDestinatario, dataOrarioCreazione, messaggi, false);
+    }
+
+    public ConversazioneBean(
+            String usernameMittente,
+            String usernameDestinatario,
+            LocalDateTime dataOrarioCreazione,
+            List<MessaggioBean> messaggi,
+            boolean nuovoMessaggio
     ) {
         this.usernameMittente = Objects.requireNonNull(usernameMittente);
         this.usernameDestinatario = Objects.requireNonNull(usernameDestinatario);
-        this.dataCreazione = Objects.requireNonNull(dataCreazione);
+        this.dataOrarioCreazione = Objects.requireNonNull(dataOrarioCreazione);
         this.messaggi = List.copyOf(Objects.requireNonNull(messaggi));
+        this.nuovoMessaggio = nuovoMessaggio;
     }
 
 
@@ -33,12 +45,16 @@ public class ConversazioneBean {
         return usernameDestinatario;
     }
 
-    public LocalDateTime getDataCreazione() {
-        return dataCreazione;
+    public LocalDateTime getDataOrarioCreazione() {
+        return dataOrarioCreazione;
     }
 
     public List<MessaggioBean> getMessaggi() {
         return messaggi;
+    }
+
+    public boolean isNuovoMessaggio() {
+        return nuovoMessaggio;
     }
 }
 

@@ -1,13 +1,21 @@
 package controller.studiofotografia;
 
+import bean.mailservice.EmailBean;
 import bean.presentazione.*;
+import boundary.EmailBoundary;
 import context.ApplicationContext;
 import context.UserSessionContext;
+import dao.interfacce.conversazione.ConversazioneDAO;
 import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
+import dao.interfacce.messaggio.MessaggioDAO;
+import jakartamailservice.factory.EmailFactory;
 import model.*;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class StudioFotografiaController implements StudioFotografiaFotografoAmatoriale, StudioFotografiaFotografoProfessionista{
@@ -15,8 +23,13 @@ public class StudioFotografiaController implements StudioFotografiaFotografoAmat
     // riferimento all'oggetto contenente le informazioni sulla sessione utente
     UserSessionContext userSessionContext;
 
+    // Riferimento alla boundary responsabile della gestione delle interazioni con il servizio di posta elettronica
+    EmailBoundary emailBoundary;
+
     // riferimento alle istanze di classi DAO utilizzate dal Controller
     private final FotografoProfessionistaDAO fotografoProfessionistaDAO;
+    private final ConversazioneDAO conversazioneDAO;
+    private final MessaggioDAO messaggioDAO;
 
     // riferimento al controller responsabile del coordinamento dello UC estensivo "Gestione notifiche"
     private GestioneNotificheController gestioneNotificheController;
@@ -25,6 +38,7 @@ public class StudioFotografiaController implements StudioFotografiaFotografoAmat
     private RichiestaSpiegazioneController richiestaSpiegazioneController;
 
     private FotografoProfessionista fotografoSelezionato;
+    private List<Conversazione> listaConversazioni;
 
     private static final int DIMENSIONE_PAGINA = 3;
 
@@ -32,12 +46,24 @@ public class StudioFotografiaController implements StudioFotografiaFotografoAmat
     public StudioFotografiaController(
             UserSessionContext userSessionContext
     ){
-        this.userSessionContext = userSessionContext;
+        this.userSessionContext = Objects.requireNonNull(userSessionContext);
 
-        this.fotografoProfessionistaDAO = ApplicationContext
-                .getInstance()
+        ApplicationContext applicationContext = ApplicationContext.getInstance();
+
+        this.emailBoundary = applicationContext
+                .getEmailBoundary();
+
+        this.fotografoProfessionistaDAO = applicationContext
                 .getDAOFactory()
                 .getFotografoProfessionistaDAO();
+
+        this.conversazioneDAO = applicationContext
+                .getDAOFactory()
+                .getConversazioneDAO();
+
+        this.messaggioDAO = applicationContext
+                .getDAOFactory()
+                .getMessaggioDAO();
     }
 
 
@@ -210,5 +236,152 @@ public class StudioFotografiaController implements StudioFotografiaFotografoAmat
     public void aggiungiNuovaRichiesta(NuovoMessaggioBean nuovoMessaggio){
         // Delega l'aggiunta del nuovo messaggio alla conversazione a RichiestaSpiegazioneController
         richiestaSpiegazioneController.aggiungiNuovaRichiesta(nuovoMessaggio);
+    }
+
+
+    public List<ConversazioneBean> caricaConversazioni(){
+
+        // Associa riferimento al FotografoProfessionista autenticato all'attributo fotografoSelezionato
+        fotografoSelezionato = recuperaFotografoProfessionistaAutenticato();
+
+        // Invoca metodo che restituisce una lista di tutte le conversazioni esistenti
+        // a cui partecipa FotografoProfessionista
+        listaConversazioni =
+                conversazioneDAO.findByFotografoProfessionista(fotografoSelezionato);
+
+        // Costruisce lista di ConversazioneBean
+        return listOfConversazioneToBean(listaConversazioni);
+    }
+
+
+    private List<ConversazioneBean> listOfConversazioneToBean(
+        List<Conversazione> listaConversazioni
+    ){
+        // Costruisce lista di ConversazioneBean
+        List<ConversazioneBean> listaConversazioniBean = new ArrayList<>();
+
+        for (Conversazione conversazione : listaConversazioni) {
+
+            listaConversazioniBean.add(conversazioneToBean(conversazione));
+        }
+
+        return listaConversazioniBean;
+    }
+
+
+    private ConversazioneBean conversazioneToBean(
+            Conversazione conversazione
+    ) {
+
+        // 1 - Costruisce una lista di MessaggioBean
+        List<MessaggioBean> messaggi = conversazione.getMessaggi()
+                .stream()
+                .map(this::messaggioToBean)
+                .toList();
+
+
+        // 2 - Verifica se l'ultimo messaggio è stato inviato da FotografoAmatoriale
+        boolean nuovoMessaggio = false;
+
+        if (conversazione.getMessaggi().getLast().getMittente() instanceof FotografoAmatoriale) {
+            nuovoMessaggio = true;
+        }
+
+        // 3 - Costruisce un oggetto ConversazioneBean
+        return new ConversazioneBean(
+                conversazione.getMittente().getCredenziali().getUsername(),
+                conversazione.getDestinatario().getCredenziali().getUsername(),
+                conversazione.getDataOrarioCreazione(),
+                messaggi,
+                nuovoMessaggio
+        );
+    }
+
+
+    private MessaggioBean messaggioToBean(Messaggio messaggio) {
+
+        UtenteRegistrato mittente = messaggio.getMittente();
+
+        TipologiaProfiloBean tipologiaMittente;
+
+        // 1 - Determina il mittente del messaggio
+        if (mittente instanceof FotografoAmatoriale) {
+            tipologiaMittente = new TipologiaProfiloBean(
+                    TipologiaProfiloBean.Tipologia.FOTOGRAFO_AMATORIALE
+            );
+        } else if (mittente instanceof FotografoProfessionista) {
+            tipologiaMittente = new TipologiaProfiloBean(
+                    TipologiaProfiloBean.Tipologia.FOTOGRAFO_PROFESSIONISTA
+            );
+        } else {
+            throw new IllegalStateException(
+                    "Tipologia di mittente non riconosciuta."
+            );
+        }
+
+        // 2 - Costruisce MessaggioBean
+        return new MessaggioBean(
+                messaggio.getNumeroMessaggio(),
+                mittente.getCredenziali().getUsername(),
+                tipologiaMittente,
+                messaggio.getContenuto(),
+                messaggio.getDataOrarioInvio()
+        );
+    }
+
+
+    private FotografoProfessionista recuperaFotografoProfessionistaAutenticato() {
+        if (!(userSessionContext.getProfiloUtente() instanceof FotografoProfessionista profiloFotografoProfessionista)) {
+            throw new IllegalStateException(
+                    "Il profilo recuperato non è di tipo compatibile con l'operazione svolta."
+            );
+        }
+
+        return profiloFotografoProfessionista;
+    }
+
+
+    public void aggiungiNuovaRisposta(NuovoMessaggioBean nuovoMessaggioBean){
+
+        // Recupera il riferimento alla Conversazione selezionata
+        int indice = nuovoMessaggioBean.getIndiceConversazione();
+
+        if (indice < 0 || indice >= listaConversazioni.size()) {
+            throw new IllegalArgumentException(
+                    "Indice della conversazione non valido."
+            );
+        }
+
+        Conversazione conversazioneSelezionata = listaConversazioni.get(indice);
+
+        // Costruisce un nuovo oggetto Messaggio
+        Messaggio messaggio = new Messaggio(
+                conversazioneSelezionata
+                        .getMessaggi()
+                        .size() + 1,
+                fotografoSelezionato,
+                nuovoMessaggioBean.getContenuto(),
+                LocalDateTime.now(ZoneId.systemDefault())
+        );
+
+        // Serializza il nuovo oggetto Messaggio
+        messaggioDAO.registra(messaggio, conversazioneSelezionata);
+
+        // Aggiunge il nuovo oggetto Messaggio alla Conversazione che lo compone
+        conversazioneSelezionata.aggiungiMessaggio(messaggio);
+
+        // Invia email di notifica al FotografoAmatoriale destinatario del nuovo Messaggio
+        inviaEmailNotificaNuovaRisposta(conversazioneSelezionata.getMittente());
+    }
+
+
+    private void inviaEmailNotificaNuovaRisposta(FotografoAmatoriale fotografoAmatoriale) {
+
+        EmailBean email = EmailFactory.getInstance().creaEmailNotificaNuovaRisposta(
+                fotografoAmatoriale.getEmail(),
+                fotografoAmatoriale.getCredenziali().getUsername()
+        );
+
+        emailBoundary.trasmettiEmail(email);
     }
 }

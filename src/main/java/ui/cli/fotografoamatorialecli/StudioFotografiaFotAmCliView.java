@@ -22,6 +22,7 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final String ASK_SELECTION = "Selezionare un'opzione: ";
 
 
     @Override
@@ -64,7 +65,7 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
                         )
                 );
 
-                int scelta = reader.readInt("Selezionare un'opzione: ", 1, 4);
+                int scelta = reader.readInt(ASK_SELECTION, 1, 4);
 
                 switch (scelta) {
                     case 1 -> visualizzaFotografie(listaFotografieBean);
@@ -78,7 +79,7 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
             }
         } catch (Exception ex) {
             //stampa a schermo messaggio di errore
-            printer.printException("Errore nella gestione del profilo: ", ex);
+            printer.printException("Errore nello studio di fotografia: ", ex);
             //restituisce DashboardCli
             return new DashboardCliView();
         }
@@ -371,7 +372,7 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
                 List.of("Conferma", "Annulla")
         );
 
-        int scelta = reader.readInt("Selezionare un'opzione: ", 1, 2);
+        int scelta = reader.readInt(ASK_SELECTION, 1, 2);
 
         if (scelta == 2) {
             printer.printInfo("Operazione annullata.");
@@ -408,7 +409,7 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
                         "Indietro")
         );
 
-        int scelta = reader.readInt("Selezionare un'opzione: ", 1, 2);
+        int scelta = reader.readInt(ASK_SELECTION, 1, 2);
 
         if (scelta == 2) {
             printer.printInfo("Uscita dalla conversazione.");
@@ -416,7 +417,7 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
         }
 
         // Invoca metodo per l'aggiunta di un nuovo messaggio alla conversazione
-        aggiungiRichiestaSpiegazioni(fotografoSelezionatoBean);
+        aggiungiRichiestaSpiegazioni();
     }
 
 
@@ -434,7 +435,7 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
                                 + conversazioneBean.getUsernameDestinatario(),
 
                         "Data creazione: "
-                                + conversazioneBean.getDataCreazione().format(DATE_TIME_FORMATTER)
+                                + conversazioneBean.getDataOrarioCreazione().format(DATE_TIME_FORMATTER)
                 )
         );
 
@@ -481,7 +482,7 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
     }
 
 
-    private void aggiungiRichiestaSpiegazioni(ProfiloFotografoProfessionistaBean fotografoSelezionatoBean){
+    private void aggiungiRichiestaSpiegazioni(){
 
         int scelta;
         String contenuto = "";
@@ -498,7 +499,7 @@ public class StudioFotografiaFotAmCliView extends AbstractCliView {
                     List.of("Conferma", "Modifica", "Annulla")
             );
 
-            scelta = reader.readInt("Selezionare un'opzione: ", 1, 3);
+            scelta = reader.readInt(ASK_SELECTION, 1, 3);
 
         } while (scelta == 2);
 

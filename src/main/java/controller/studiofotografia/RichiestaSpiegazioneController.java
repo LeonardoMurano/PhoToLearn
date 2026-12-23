@@ -14,6 +14,7 @@ import jakartamailservice.factory.EmailFactory;
 import model.*;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Objects;
 
@@ -97,7 +98,7 @@ public class RichiestaSpiegazioneController {
         return new Conversazione(
                 mittente,
                 destinatario,
-                LocalDateTime.now()
+                LocalDateTime.now(ZoneId.systemDefault())
         );
     }
 
@@ -163,7 +164,7 @@ public class RichiestaSpiegazioneController {
                 conversazione.getMessaggi().size() + 1,
                 mittente,
                 nuovoMessaggioBean.getContenuto(),
-                LocalDateTime.now()
+                LocalDateTime.now(ZoneId.systemDefault())
         );
 
         if (flagNuovaConversazione) {

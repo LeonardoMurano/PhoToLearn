@@ -27,38 +27,34 @@ public class DashboardCliView extends AbstractCliView {
 
     private CliView dashboardAmatoriale() {
         printer.printMenu(null, List.of(
-                "Partecipa a raduni fotografici",
                 "Studia fotografia",
                 "Gestisci profilo",
                 "Esci"
         ));
 
-        int scelta = reader.readInt("Scegli un'opzione: ", 1, 4);
+        int scelta = reader.readInt("Scegli un'opzione: ", 1, 3);
 
         return switch (scelta) {
-            case 1 -> new PartecipazioneRadunoCliView();
-            case 2 -> new StudioFotografiaFotAmCliView();
-            case 3 -> new GestioneProfiloFotAmCliVIew();
-            case 4 -> null;
+            case 1 -> new StudioFotografiaFotAmCliView();
+            case 2 -> new GestioneProfiloFotAmCliVIew();
+            case 3 -> null;
             default -> this;
         };
     }
 
     private CliView dashboardProfessionista() {
         printer.printMenu(null, List.of(
-                "Gestisci i miei raduni fotografici",
                 "Gestisci richieste spiegazione",
                 "Gestisci profilo",
                 "Esci"
         ));
 
-        int scelta = reader.readInt("Scegli un'opzione: ", 1, 4);
+        int scelta = reader.readInt("Scegli un'opzione: ", 1, 3);
 
         return switch (scelta) {
-            case 1 -> new GestioneRaduniCliView();
-            case 2 -> new StudioFotografiaFotProCliView();
-            case 3 -> new GestioneProfiloFotProCliVIew();
-            case 4 -> null;
+            case 1 -> new StudioFotografiaFotProCliView();
+            case 2 -> new GestioneProfiloFotProCliVIew();
+            case 3 -> null;
             default -> this;
         };
     }

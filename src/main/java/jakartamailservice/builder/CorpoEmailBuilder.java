@@ -54,7 +54,7 @@ public class CorpoEmailBuilder {
     }
 
     public CorpoEmailBuilder aggiungiMessaggioNotifica(String eventoNotificato){
-        corpo.append("Ti informiamo che è stato appena")
+        corpo.append("Ti informiamo che è stato appena ")
                 .append(eventoNotificato)
                 .append(".")
                 .append("\n")

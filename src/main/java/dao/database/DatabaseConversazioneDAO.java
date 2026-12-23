@@ -1,6 +1,8 @@
 package dao.database;
 
 import dao.interfacce.conversazione.ConversazioneDAO;
+import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAOPersistence;
+import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAOPersistence;
 import dao.interfacce.messaggio.MessaggioDAOPersistence;
 import model.Conversazione;
 import model.FotografoAmatoriale;
@@ -9,10 +11,7 @@ import model.Messaggio;
 
 import java.sql.*;
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 public class DatabaseConversazioneDAO extends DatabaseAbstractDAO implements ConversazioneDAO {
 
@@ -25,13 +24,19 @@ public class DatabaseConversazioneDAO extends DatabaseAbstractDAO implements Con
     private final Map<ChiaveConversazione, Conversazione> cache = new HashMap<>();
 
     private final MessaggioDAOPersistence messaggioDAOPersistence;
+    private final FotografoAmatorialeDAOPersistence fotografoAmatorialeDAOPersistence;
+    private final FotografoProfessionistaDAOPersistence fotografoProfessionistaDAOPersistence;
 
 
     public DatabaseConversazioneDAO(
-            MessaggioDAOPersistence messaggioDAOPersistence
+            MessaggioDAOPersistence messaggioDAOPersistence,
+            FotografoAmatorialeDAOPersistence fotografoAmatorialeDAOPersistence,
+            FotografoProfessionistaDAOPersistence fotografoProfessionistaDAOPersistence
     ) {
         super();
         this.messaggioDAOPersistence = messaggioDAOPersistence;
+        this.fotografoAmatorialeDAOPersistence = fotografoAmatorialeDAOPersistence;
+        this.fotografoProfessionistaDAOPersistence = fotografoProfessionistaDAOPersistence;
     }
 
 
@@ -193,6 +198,142 @@ public class DatabaseConversazioneDAO extends DatabaseAbstractDAO implements Con
 
             throw handleSQLException(
                     "Impossibile registrare la nuova conversazione.",
+                    ex
+            );
+
+        } catch(RuntimeException ex){
+
+            rollback(connection, ex);
+
+            throw ex;
+        }
+    }
+
+
+    @Override
+    public List<Conversazione> findByFotografoProfessionista(
+            FotografoProfessionista fotografoProfessionista
+    ) {
+
+        Objects.requireNonNull(fotografoProfessionista);
+
+        List<FotografoAmatoriale> nuoviProfiliAmatoriali = new ArrayList<>();
+        Map<String, FotografoProfessionista> nuoviProfiliProfessionisti = new HashMap<>();
+        Map<ChiaveConversazione, Conversazione> nuoveConversazioni = new HashMap<>();
+
+        try (Connection connection = getConnection()) {
+
+            connection.setAutoCommit(false);
+
+            List<Conversazione> conversazioni =
+                    eseguiTransazioneFindByFotografoProfessionista(
+                            fotografoProfessionista,
+                            connection,
+                            nuoviProfiliAmatoriali,
+                            nuoviProfiliProfessionisti,
+                            nuoveConversazioni
+                    );
+
+            // Aggiornamento differito delle cache dopo il commit
+            fotografoAmatorialeDAOPersistence.aggiornaCache(
+                    nuoviProfiliAmatoriali
+            );
+
+            fotografoProfessionistaDAOPersistence.aggiornaCache(
+                    new ArrayList<>(nuoviProfiliProfessionisti.values())
+            );
+
+            cache.putAll(nuoveConversazioni);
+
+            return conversazioni;
+
+        } catch (SQLException ex) {
+            throw handleSQLException("Errore nella gestione della connessione al database", ex);
+        }
+    }
+
+
+    private List<Conversazione> eseguiTransazioneFindByFotografoProfessionista(
+            FotografoProfessionista fotografoProfessionista,
+            Connection connection,
+            List<FotografoAmatoriale> nuoviProfiliAmatoriali,
+            Map<String, FotografoProfessionista> nuoviProfiliProfessionisti,
+            Map<ChiaveConversazione, Conversazione> nuoveConversazioni
+    ) throws SQLException {
+
+        List<Conversazione> conversazioni = new ArrayList<>();
+        String sql = "{CALL CercaConversazioniFotografoProfessionista(?)}";
+
+        // 1 - Recupera le Conversazioni già esistenti in cui FotografoProfessionista partecipa
+        try (CallableStatement callableStatement = connection.prepareCall(sql)) {
+
+            callableStatement.setString(1, fotografoProfessionista.getEmail());
+
+            try (ResultSet resultSet = callableStatement.executeQuery()) {
+
+                // 2 - Per ogni Conversazione, recupera il FotografoAmatoriale che vi partecipa
+                while (resultSet.next()) {
+
+                    String usernameAmatoriale = resultSet.getString("NomeUtente");
+
+                    LocalDateTime dataCreazione = resultSet.getTimestamp(
+                            "DataCreazione").toLocalDateTime();
+
+
+                    FotografoAmatoriale amatoriale =
+                            fotografoAmatorialeDAOPersistence
+                                    .recuperaFotografoAmatorialeByUsernameAPI(
+                                            usernameAmatoriale,
+                                            connection,
+                                            nuoviProfiliAmatoriali,
+                                            nuoviProfiliProfessionisti
+                                    );
+
+                    ChiaveConversazione chiave = new ChiaveConversazione(
+                            amatoriale.getEmail(),
+                            fotografoProfessionista.getEmail()
+                    );
+
+                    // 3 - Verifica se la conversazione è già presente nella cache
+                    Conversazione conversazione = cache.get(chiave);
+
+                    if (conversazione == null) {
+
+                        // 3a - Se non presente, recupera i messaggi della conversazione
+                        List<Messaggio> messaggi =
+                                messaggioDAOPersistence.recuperaMessaggi(
+                                        amatoriale,
+                                        fotografoProfessionista,
+                                        connection
+                                );
+
+                        conversazione = new Conversazione(
+                                amatoriale,
+                                fotografoProfessionista,
+                                dataCreazione,
+                                messaggi
+                        );
+
+                        nuoveConversazioni.put(chiave, conversazione);
+                    }
+
+                    // 3b - Aggiunge la Conversazione alla lista di nuove conversazioni recuperate
+                    conversazioni.add(conversazione);
+                }
+            }
+
+            // 4 - Conferma la transazione
+            connection.commit();
+
+            // 5 - Restituisce la lista di nuove conversazioni
+            return conversazioni;
+
+        } catch(SQLException ex){
+
+            rollback(connection, ex);
+
+            throw handleSQLException(
+                    "Impossibile recuperare le conversazioni.",
                     ex
             );
 

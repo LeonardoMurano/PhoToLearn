@@ -18,6 +18,7 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 
 
 public class RegistrazioneController {
@@ -87,7 +88,7 @@ public class RegistrazioneController {
                 InizializzazioneProfiloProfessionistaBean specificheDefault = new InizializzazioneProfiloProfessionistaBean(
                         null,
                         null,
-                        null
+                        new ArrayList<>()
                 );
                 nuovoProfilo = new FotografoProfessionista(
                         nome,
