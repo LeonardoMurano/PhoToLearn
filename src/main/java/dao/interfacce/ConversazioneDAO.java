@@ -1,4 +1,4 @@
-package dao.interfacce.conversazione;
+package dao.interfacce;
 
 import model.Conversazione;
 import model.FotografoAmatoriale;

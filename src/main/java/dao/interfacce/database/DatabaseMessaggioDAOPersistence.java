@@ -1,4 +1,4 @@
-package dao.interfacce.messaggio;
+package dao.interfacce.database;
 
 import model.Conversazione;
 import model.FotografoAmatoriale;
@@ -9,7 +9,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
-public interface MessaggioDAOPersistence {
+public interface DatabaseMessaggioDAOPersistence {
 
     List<Messaggio> recuperaMessaggi(
             FotografoAmatoriale fotografoAmatoriale,

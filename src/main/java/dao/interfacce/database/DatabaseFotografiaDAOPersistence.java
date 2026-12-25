@@ -1,11 +1,11 @@
-package dao.interfacce.fotografia;
+package dao.interfacce.database;
 
 import model.Fotografia;
 
 import java.sql.Connection;
 import java.util.List;
 
-public interface FotografiaDAOPersistence {
+public interface DatabaseFotografiaDAOPersistence {
 
     List<Fotografia> findByFotografo(String email, Connection connection);
 

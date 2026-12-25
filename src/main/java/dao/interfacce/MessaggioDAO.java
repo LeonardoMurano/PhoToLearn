@@ -1,4 +1,4 @@
-package dao.interfacce.messaggio;
+package dao.interfacce;
 
 import model.Conversazione;
 import model.Messaggio;

@@ -3,13 +3,14 @@ package dao;
 import config.ConfigurationManager;
 import config.ModalitaEsecuzione;
 import dao.database.factory.DatabaseDAOFactory;
-import dao.interfacce.conversazione.ConversazioneDAO;
-import dao.interfacce.credenziali.CredenzialiDAO;
-import dao.interfacce.fotografia.FotografiaDAO;
-import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
-import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
-import dao.interfacce.messaggio.MessaggioDAO;
-import dao.interfacce.utenteregistrato.UtenteRegistratoDAO;
+import dao.inmemory.factory.InMemoryDAOFactory;
+import dao.interfacce.ConversazioneDAO;
+import dao.interfacce.CredenzialiDAO;
+import dao.interfacce.FotografiaDAO;
+import dao.interfacce.FotografoAmatorialeDAO;
+import dao.interfacce.FotografoProfessionistaDAO;
+import dao.interfacce.MessaggioDAO;
+import dao.interfacce.UtenteRegistratoDAO;
 /* import dao.inmemory.factory.InMemoryDAOFactory; */
 
 /** Classe con responsabilità di creazione delle classi DAO concrete, in funzione della proprietà MODALITA_ESECUZIONE.
@@ -45,8 +46,7 @@ public abstract class DAOFactory {
 
         // crea una istanza concreta di DAOFactory, in funzione di MODALITA_ESECUZIONE
         return switch (modalita) {
-            /* DEMO STUB - da sostituire con: new InMemoryDAOFactory */
-            case DEMO -> new DatabaseDAOFactory(configurationManager.getTipologiaPersistenzaFotografia());
+            case DEMO -> new InMemoryDAOFactory();
             case FULL -> new DatabaseDAOFactory(configurationManager.getTipologiaPersistenzaFotografia());
         };
     }

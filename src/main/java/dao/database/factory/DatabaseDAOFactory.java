@@ -4,16 +4,15 @@ import config.TipologiaPersistenzaFotografia;
 import dao.*;
 import dao.database.*;
 import dao.filesystem.FileSystemFotografiaDAO;
-import dao.interfacce.conversazione.ConversazioneDAO;
-import dao.interfacce.credenziali.CredenzialiDAO;
-import dao.interfacce.datiexiffotografia.DatiExifFotografiaDAOPersistence;
-import dao.interfacce.fotografia.FotografiaDAO;
-import dao.interfacce.fotografia.FotografiaDAOPersistence;
-import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
-import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
-import dao.interfacce.messaggio.MessaggioDAO;
-import dao.interfacce.messaggio.MessaggioDAOPersistence;
-import dao.interfacce.utenteregistrato.UtenteRegistratoDAO;
+import dao.interfacce.ConversazioneDAO;
+import dao.interfacce.CredenzialiDAO;
+import dao.interfacce.database.DatabaseDatiExifFotografiaDAOPersistence;
+import dao.interfacce.FotografiaDAO;
+import dao.interfacce.database.DatabaseFotografiaDAOPersistence;
+import dao.interfacce.FotografoAmatorialeDAO;
+import dao.interfacce.FotografoProfessionistaDAO;
+import dao.interfacce.MessaggioDAO;
+import dao.interfacce.UtenteRegistratoDAO;
 
 import static config.TipologiaPersistenzaFotografia.DATABASE;
 
@@ -37,11 +36,11 @@ public class DatabaseDAOFactory extends DAOFactory {
 
         this.utenteRegistratoDAO = new DatabaseUtenteRegistratoDAO();
 
-        DatiExifFotografiaDAOPersistence datiExifFotografiaDAOPersistence = new DatabaseDatiExifFotografiaDAO();
+        DatabaseDatiExifFotografiaDAOPersistence datiExifFotografiaDAOPersistence = new DatabaseDatiExifFotografiaDAO();
 
         // Fotografia è l'unica entity ad avere DAO implementata sia in database che filesystem
         // l'implementazione adottata è stabilita dalla proprietà TipologiaPersistenzaFotografia
-        FotografiaDAOPersistence fotografiaDAOPersistence;
+        DatabaseFotografiaDAOPersistence fotografiaDAOPersistence;
         if(tipoPersistenza == DATABASE){
             DatabaseFotografiaDAO databaseFotografiaDAO = new DatabaseFotografiaDAO(datiExifFotografiaDAOPersistence);
             this.fotografiaDAO = databaseFotografiaDAO;
@@ -57,7 +56,6 @@ public class DatabaseDAOFactory extends DAOFactory {
                         databaseCredenzialiDAO,
                         fotografiaDAOPersistence
                 );
-
         this.fotografoProfessionistaDAO = databaseFotografoProfessionistaDAO;
 
         DatabaseFotografoAmatorialeDAO databaseFotografoAmatorialeDAO =
@@ -65,7 +63,6 @@ public class DatabaseDAOFactory extends DAOFactory {
                         databaseCredenzialiDAO,
                         databaseFotografoProfessionistaDAO
                 );
-
         this.fotografoAmatorialeDAO = databaseFotografoAmatorialeDAO;
 
         DatabaseMessaggioDAO databaseMessaggioDAO = new DatabaseMessaggioDAO();
@@ -79,6 +76,7 @@ public class DatabaseDAOFactory extends DAOFactory {
     }
 
     // Getter delle DAO
+
     @Override
     public CredenzialiDAO getCredenzialiDAO() {return credenzialiDAO;}
 

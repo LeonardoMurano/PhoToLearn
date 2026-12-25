@@ -8,8 +8,8 @@ import boundary.FileSystemBoundary;
 import context.ApplicationContext;
 import context.UserSessionContext;
 import dao.DAOFactory;
-import dao.interfacce.fotografia.FotografiaDAO;
-import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
+import dao.interfacce.FotografiaDAO;
+import dao.interfacce.FotografoAmatorialeDAO;
 import exception.EmailSendingException;
 import exception.FotografiaException;
 import exception.PersistenceException;
@@ -177,6 +177,7 @@ public class GestioneFotografieProfiloController {
 
             throw new FotografiaException(ex.getMessage(), ex);
             // l'aggiunta della fotografia è comunque conclusa con successo: l'eccezione viene ignorata
+
         }
     }
 

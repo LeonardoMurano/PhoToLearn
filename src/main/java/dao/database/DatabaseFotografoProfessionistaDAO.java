@@ -1,10 +1,10 @@
 package dao.database;
 
 import bean.dominio.InizializzazioneProfiloProfessionistaBean;
-import dao.interfacce.credenziali.CredenzialiDAOPersistence;
-import dao.interfacce.fotografia.FotografiaDAOPersistence;
-import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
-import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAOPersistence;
+import dao.interfacce.database.DatabaseCredenzialiDAOPersistence;
+import dao.interfacce.database.DatabaseFotografiaDAOPersistence;
+import dao.interfacce.FotografoProfessionistaDAO;
+import dao.interfacce.database.DatabaseFotografoProfessionistaDAOPersistence;
 import exception.PersistenceException;
 import model.Credenziali;
 import model.Fotografia;
@@ -20,11 +20,11 @@ import java.util.*;
 
 public class DatabaseFotografoProfessionistaDAO
         extends DatabaseAbstractDAO
-        implements FotografoProfessionistaDAO, FotografoProfessionistaDAOPersistence
+        implements FotografoProfessionistaDAO, DatabaseFotografoProfessionistaDAOPersistence
 {
 
-    private final CredenzialiDAOPersistence credenzialiDAOPersistence;
-    private final FotografiaDAOPersistence fotografiaDAOPersistence;
+    private final DatabaseCredenzialiDAOPersistence credenzialiDAOPersistence;
+    private final DatabaseFotografiaDAOPersistence fotografiaDAOPersistence;
 
     // Cache dei fotografi professionisti con fotografie caricate,
     // indicizzati per username
@@ -37,8 +37,8 @@ public class DatabaseFotografoProfessionistaDAO
 
     // costruttore DatabaseFotografoProfessionistaDAO
     public DatabaseFotografoProfessionistaDAO(
-            CredenzialiDAOPersistence credenzialiDAOPersistence,
-            FotografiaDAOPersistence fotografiaDAOPersistence) {
+            DatabaseCredenzialiDAOPersistence credenzialiDAOPersistence,
+            DatabaseFotografiaDAOPersistence fotografiaDAOPersistence) {
         super();
         this.credenzialiDAOPersistence = Objects.requireNonNull(credenzialiDAOPersistence);
         this.fotografiaDAOPersistence = Objects.requireNonNull(fotografiaDAOPersistence);
@@ -352,14 +352,18 @@ public class DatabaseFotografoProfessionistaDAO
 
         String username = profiloAggiornato.getCredenziali().getUsername();
 
-        // Rimuove l'eventuale versione parziale dalla cache della paginazione
-        cachePaginazione.remove(username);
 
-        // Se l'oggetto modificato era presente in cache, lo sostituisce con la versione aggiornata
+        // Aggiorna le cache di DatabaseFotografoProfessionistaDAO
         if (profiloAggiornato.getFlagFotografieCaricate()) {
+
+            // Profilo completo: elimina l'eventuale versione parziale e aggiorna la cache completa
+            cachePaginazione.remove(username);
             cache.put(username, profiloAggiornato);
         } else {
+
+            // Profilo parziale: elimina l'eventuale versione completa e aggiorna la cache parziale
             cache.remove(username);
+            cachePaginazione.put(username, profiloAggiornato);
         }
 
         // Inserisce l'oggetto Credenziali nella cache di CredenzialiDAO

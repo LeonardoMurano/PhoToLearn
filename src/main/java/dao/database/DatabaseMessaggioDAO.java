@@ -1,7 +1,7 @@
 package dao.database;
 
-import dao.interfacce.messaggio.MessaggioDAO;
-import dao.interfacce.messaggio.MessaggioDAOPersistence;
+import dao.interfacce.MessaggioDAO;
+import dao.interfacce.database.DatabaseMessaggioDAOPersistence;
 import model.*;
 
 import java.sql.*;
@@ -12,7 +12,7 @@ import java.util.Objects;
 
 import static model.Ruolo.FOTOGRAFOAMATORIALE;
 
-public class DatabaseMessaggioDAO extends DatabaseAbstractDAO implements MessaggioDAO, MessaggioDAOPersistence {
+public class DatabaseMessaggioDAO extends DatabaseAbstractDAO implements MessaggioDAO, DatabaseMessaggioDAOPersistence {
 
 
     @Override

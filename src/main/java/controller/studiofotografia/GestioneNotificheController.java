@@ -4,7 +4,7 @@ import bean.mailservice.EmailBean;
 import boundary.EmailBoundary;
 import context.ApplicationContext;
 import context.UserSessionContext;
-import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
+import dao.interfacce.FotografoAmatorialeDAO;
 import exception.EmailSendingException;
 import jakartamailservice.factory.EmailFactory;
 import model.FotografoAmatoriale;

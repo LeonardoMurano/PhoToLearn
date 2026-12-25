@@ -1,14 +1,14 @@
 package dao.filesystem;
 
-import dao.interfacce.fotografia.FotografiaDAO;
-import dao.interfacce.fotografia.FotografiaDAOPersistence;
+import dao.interfacce.FotografiaDAO;
+import dao.interfacce.database.DatabaseFotografiaDAOPersistence;
 import model.Fotografia;
 import model.FotografoProfessionista;
 
 import java.sql.Connection;
 import java.util.List;
 
-public class FileSystemFotografiaDAO implements FotografiaDAO, FotografiaDAOPersistence {
+public class FileSystemFotografiaDAO implements FotografiaDAO, DatabaseFotografiaDAOPersistence {
 
     //IMPLEMENTAZIONE STUB
 

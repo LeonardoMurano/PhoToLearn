@@ -1,6 +1,6 @@
 package dao.database;
 
-import dao.interfacce.utenteregistrato.UtenteRegistratoDAO;
+import dao.interfacce.UtenteRegistratoDAO;
 
 import java.sql.*;
 

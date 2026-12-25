@@ -5,9 +5,9 @@ import bean.presentazione.*;
 import boundary.EmailBoundary;
 import context.ApplicationContext;
 import context.UserSessionContext;
-import dao.interfacce.conversazione.ConversazioneDAO;
-import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
-import dao.interfacce.messaggio.MessaggioDAO;
+import dao.interfacce.ConversazioneDAO;
+import dao.interfacce.FotografoProfessionistaDAO;
+import dao.interfacce.MessaggioDAO;
 import jakartamailservice.factory.EmailFactory;
 import model.*;
 

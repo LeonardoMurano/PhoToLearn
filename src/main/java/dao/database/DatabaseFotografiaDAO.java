@@ -1,8 +1,8 @@
 package dao.database;
 
-import dao.interfacce.datiexiffotografia.DatiExifFotografiaDAOPersistence;
-import dao.interfacce.fotografia.FotografiaDAO;
-import dao.interfacce.fotografia.FotografiaDAOPersistence;
+import dao.interfacce.database.DatabaseDatiExifFotografiaDAOPersistence;
+import dao.interfacce.FotografiaDAO;
+import dao.interfacce.database.DatabaseFotografiaDAOPersistence;
 import exception.PersistenceException;
 import model.DatiExifFotografia;
 import model.Fotografia;
@@ -11,7 +11,7 @@ import model.FotografoProfessionista;
 import java.sql.*;
 import java.util.*;
 
-public class DatabaseFotografiaDAO extends DatabaseAbstractDAO implements FotografiaDAO, FotografiaDAOPersistence {
+public class DatabaseFotografiaDAO extends DatabaseAbstractDAO implements FotografiaDAO, DatabaseFotografiaDAOPersistence {
 
     /** E' previsto il recupero di DatiExifFotografia composta da Fotografia sempre all'interno di un'unica transazione:
      *  è sufficiente la cache di Fotografia per verificare se DatiExifFotografia è presente o meno in memoria.
@@ -25,7 +25,7 @@ public class DatabaseFotografiaDAO extends DatabaseAbstractDAO implements Fotogr
     private final Map<Fotografia, Long> identificativiFotografieTemporanei =
             new IdentityHashMap<>();
 
-    private final DatiExifFotografiaDAOPersistence datiExifFotografiaDAOPersistence;
+    private final DatabaseDatiExifFotografiaDAOPersistence datiExifFotografiaDAOPersistence;
 
     // Struttura temporanea per salvare durante il recupero l'associazione tra idFotografia e fotografia
     private record FotografiaConId(
@@ -35,7 +35,7 @@ public class DatabaseFotografiaDAO extends DatabaseAbstractDAO implements Fotogr
 
 
     // Costruttore DatabaseFotografiaDAO
-    public DatabaseFotografiaDAO(DatiExifFotografiaDAOPersistence datiExifFotografiaDAOPersistence) {
+    public DatabaseFotografiaDAO(DatabaseDatiExifFotografiaDAOPersistence datiExifFotografiaDAOPersistence) {
         super();
         this.datiExifFotografiaDAOPersistence = datiExifFotografiaDAOPersistence;
     }

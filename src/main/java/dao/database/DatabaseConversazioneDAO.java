@@ -1,9 +1,9 @@
 package dao.database;
 
-import dao.interfacce.conversazione.ConversazioneDAO;
-import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAOPersistence;
-import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAOPersistence;
-import dao.interfacce.messaggio.MessaggioDAOPersistence;
+import dao.interfacce.ConversazioneDAO;
+import dao.interfacce.database.DatabaseFotografoAmatorialeDAOPersistence;
+import dao.interfacce.database.DatabaseFotografoProfessionistaDAOPersistence;
+import dao.interfacce.database.DatabaseMessaggioDAOPersistence;
 import model.Conversazione;
 import model.FotografoAmatoriale;
 import model.FotografoProfessionista;
@@ -23,15 +23,15 @@ public class DatabaseConversazioneDAO extends DatabaseAbstractDAO implements Con
 
     private final Map<ChiaveConversazione, Conversazione> cache = new HashMap<>();
 
-    private final MessaggioDAOPersistence messaggioDAOPersistence;
-    private final FotografoAmatorialeDAOPersistence fotografoAmatorialeDAOPersistence;
-    private final FotografoProfessionistaDAOPersistence fotografoProfessionistaDAOPersistence;
+    private final DatabaseMessaggioDAOPersistence messaggioDAOPersistence;
+    private final DatabaseFotografoAmatorialeDAOPersistence fotografoAmatorialeDAOPersistence;
+    private final DatabaseFotografoProfessionistaDAOPersistence fotografoProfessionistaDAOPersistence;
 
 
     public DatabaseConversazioneDAO(
-            MessaggioDAOPersistence messaggioDAOPersistence,
-            FotografoAmatorialeDAOPersistence fotografoAmatorialeDAOPersistence,
-            FotografoProfessionistaDAOPersistence fotografoProfessionistaDAOPersistence
+            DatabaseMessaggioDAOPersistence messaggioDAOPersistence,
+            DatabaseFotografoAmatorialeDAOPersistence fotografoAmatorialeDAOPersistence,
+            DatabaseFotografoProfessionistaDAOPersistence fotografoProfessionistaDAOPersistence
     ) {
         super();
         this.messaggioDAOPersistence = messaggioDAOPersistence;

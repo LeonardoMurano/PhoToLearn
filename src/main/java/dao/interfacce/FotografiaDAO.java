@@ -1,4 +1,4 @@
-package dao.interfacce.fotografia;
+package dao.interfacce;
 
 import model.Fotografia;
 import model.FotografoProfessionista;

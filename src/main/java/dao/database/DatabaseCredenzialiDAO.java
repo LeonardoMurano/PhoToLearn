@@ -1,7 +1,7 @@
 package dao.database;
 
-import dao.interfacce.credenziali.CredenzialiDAO;
-import dao.interfacce.credenziali.CredenzialiDAOPersistence;
+import dao.interfacce.CredenzialiDAO;
+import dao.interfacce.database.DatabaseCredenzialiDAOPersistence;
 import model.Credenziali;
 import model.Ruolo;
 
@@ -9,7 +9,7 @@ import java.sql.*;
 import java.util.HashMap;
 import java.util.Map;
 
-public class DatabaseCredenzialiDAO extends DatabaseAbstractDAO implements CredenzialiDAO, CredenzialiDAOPersistence {
+public class DatabaseCredenzialiDAO extends DatabaseAbstractDAO implements CredenzialiDAO, DatabaseCredenzialiDAOPersistence {
 
     // Cache delle credenziali deserializzate, indicizzate per username
     private final Map<String, Credenziali> cache = new HashMap<>();

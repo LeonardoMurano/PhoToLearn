@@ -8,8 +8,8 @@ import bean.presentazione.TipologiaProfiloBean;
 import boundary.EmailBoundary;
 import context.ApplicationContext;
 import context.UserSessionContext;
-import dao.interfacce.conversazione.ConversazioneDAO;
-import dao.interfacce.messaggio.MessaggioDAO;
+import dao.interfacce.ConversazioneDAO;
+import dao.interfacce.MessaggioDAO;
 import jakartamailservice.factory.EmailFactory;
 import model.*;
 

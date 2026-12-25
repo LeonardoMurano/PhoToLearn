@@ -1,4 +1,4 @@
-package dao.interfacce.utenteregistrato;
+package dao.interfacce;
 
 public interface UtenteRegistratoDAO {
 

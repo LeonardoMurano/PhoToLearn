@@ -1,6 +1,6 @@
 package dao.database;
 
-import dao.interfacce.datiexiffotografia.DatiExifFotografiaDAOPersistence;
+import dao.interfacce.database.DatabaseDatiExifFotografiaDAOPersistence;
 import model.DatiExifFotografia;
 
 import java.math.BigDecimal;
@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Objects;
 
-public class DatabaseDatiExifFotografiaDAO extends DatabaseAbstractDAO implements DatiExifFotografiaDAOPersistence {
+public class DatabaseDatiExifFotografiaDAO extends DatabaseAbstractDAO implements DatabaseDatiExifFotografiaDAOPersistence {
 
     /** Non possiede una propria cache: è previsto il recupero di DatiExifFotografia composta da Fotografia sempre
      * all'interno di un'unica transazione: è sufficiente la cache di Fotografia per verificare se DatiExifFotografia

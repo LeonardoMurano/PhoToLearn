@@ -1,4 +1,4 @@
-package dao.interfacce.credenziali;
+package dao.interfacce.database;
 
 import model.Credenziali;
 
@@ -6,7 +6,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 //Interfaccia che espone le operazioni di un'istanza concreta di CredenzialiDAO invocabili da altri oggetti DAO
-public interface CredenzialiDAOPersistence {
+public interface DatabaseCredenzialiDAOPersistence {
 
     void registra(Credenziali credenziali, Connection connection) throws SQLException;
 

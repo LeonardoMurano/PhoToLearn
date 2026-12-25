@@ -1,9 +1,9 @@
 package dao.database;
 
-import dao.interfacce.credenziali.CredenzialiDAOPersistence;
-import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
-import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAOPersistence;
-import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAOPersistence;
+import dao.interfacce.database.DatabaseCredenzialiDAOPersistence;
+import dao.interfacce.FotografoAmatorialeDAO;
+import dao.interfacce.database.DatabaseFotografoAmatorialeDAOPersistence;
+import dao.interfacce.database.DatabaseFotografoProfessionistaDAOPersistence;
 import model.Credenziali;
 import model.FotografoAmatoriale;
 import model.FotografoProfessionista;
@@ -17,19 +17,19 @@ import java.util.*;
 
 public class DatabaseFotografoAmatorialeDAO
         extends DatabaseAbstractDAO
-        implements FotografoAmatorialeDAO, FotografoAmatorialeDAOPersistence
+        implements FotografoAmatorialeDAO, DatabaseFotografoAmatorialeDAOPersistence
 {
 
-    private final CredenzialiDAOPersistence credenzialiDAOPersistence;
-    private final FotografoProfessionistaDAOPersistence fotografoProfessionistaDAOPersistence;
+    private final DatabaseCredenzialiDAOPersistence credenzialiDAOPersistence;
+    private final DatabaseFotografoProfessionistaDAOPersistence fotografoProfessionistaDAOPersistence;
 
     // cache dei fotografi amatoriali deserializzati, indicizzati per username
     private final Map<String, FotografoAmatoriale> cache = new HashMap<>();
 
     // costruttore DatabaseFotografoAmatorialeDAO
     public DatabaseFotografoAmatorialeDAO(
-            CredenzialiDAOPersistence credenzialiDAOPersistence,
-            FotografoProfessionistaDAOPersistence fotografoProfessionistaDAOPersistence
+            DatabaseCredenzialiDAOPersistence credenzialiDAOPersistence,
+            DatabaseFotografoProfessionistaDAOPersistence fotografoProfessionistaDAOPersistence
     ) {
         super();
         this.credenzialiDAOPersistence = credenzialiDAOPersistence;

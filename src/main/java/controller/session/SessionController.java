@@ -5,10 +5,10 @@ import bean.presentazione.RegistrazioneBean;
 import bean.presentazione.TokenBean;
 import boundary.EmailBoundary;
 import context.UserSessionContext;
-import dao.interfacce.credenziali.CredenzialiDAO;
-import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
-import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
-import dao.interfacce.utenteregistrato.UtenteRegistratoDAO;
+import dao.interfacce.CredenzialiDAO;
+import dao.interfacce.FotografoAmatorialeDAO;
+import dao.interfacce.FotografoProfessionistaDAO;
+import dao.interfacce.UtenteRegistratoDAO;
 import model.UtenteRegistrato;
 
 //controller applicativo degli eventi di sessione: login, logout, iniziaRegistrazione

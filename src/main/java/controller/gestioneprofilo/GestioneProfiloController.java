@@ -4,8 +4,8 @@ import bean.dominio.InizializzazioneProfiloProfessionistaBean;
 import bean.presentazione.*;
 import context.ApplicationContext;
 import context.UserSessionContext;
-import dao.interfacce.fotografoamatoriale.FotografoAmatorialeDAO;
-import dao.interfacce.fotografoprofessionista.FotografoProfessionistaDAO;
+import dao.interfacce.FotografoAmatorialeDAO;
+import dao.interfacce.FotografoProfessionistaDAO;
 import model.*;
 
 import java.util.Arrays;
