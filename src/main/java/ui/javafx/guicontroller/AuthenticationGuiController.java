@@ -7,7 +7,9 @@ import bean.presentazione.TokenBean;
 import controller.session.SessionController;
 import javafx.scene.Node;
 import ui.javafx.GuiController;
+import ui.javafx.GuiManager;
 import ui.javafx.Navigator;
+import ui.javafx.NotificationType;
 import ui.javafx.layout.AppSection;
 import ui.javafx.layout.LayoutMode;
 import ui.javafx.view.AuthenticationGuiView;
@@ -78,11 +80,17 @@ public class AuthenticationGuiController implements GuiController {
             // 2 - Esegue il login al sistema
             sessionController.login(loginBean);
 
+            mostraNotifica(
+                    NotificationType.SUCCESS,
+                    "Login completato con successo!"
+            );
+
             // 3 - Invoca metodo per la presentazione della DashboardGuiView
             mostraDashboard();
 
         } catch (Exception ex) {
-            view.mostraMessaggioErrore(
+            mostraNotifica(
+                    NotificationType.ERROR,
                     recuperaMessaggioErrore(ex, "Impossibile effettuare l'accesso.")
             );
         }
@@ -119,18 +127,23 @@ public class AuthenticationGuiController implements GuiController {
                 dataNascita
         );
 
-        try {
-            // 2 - Esegue la registrazione al sistema
-            sessionController.iniziaRegistrazione(registrazioneBean);
+        navigator.showProcessing(() -> {
+            try {
+                // 2 - Esegue la registrazione al sistema
+                sessionController.iniziaRegistrazione(registrazioneBean);
 
-            // 3 - Invoca metodo per la presentazione della schermata di inserimento del token
-            mostraInserimentoToken();
+                // 3 - Invoca metodo per la presentazione della schermata di inserimento del token
+                mostraInserimentoToken();
 
-        } catch (Exception ex) {
-            view.mostraMessaggioErrore(
-                    recuperaMessaggioErrore(ex, "Impossibile avviare la registrazione.")
-            );
-        }
+            } catch (Exception ex) {
+                mostraNotifica(
+                        NotificationType.ERROR,
+                        recuperaMessaggioErrore(ex, "Impossibile avviare la registrazione.")
+                );
+            } finally {
+                navigator.hideProcessing();
+            }
+        });
     }
 
 
@@ -147,18 +160,28 @@ public class AuthenticationGuiController implements GuiController {
         // 1 - Costruisce nuovo TokenBean
         TokenBean tokenBean = new TokenBean(token);
 
-        try {
-            // 2 - Esegue la fase conclusiva di registrazione al sistema
-            sessionController.concludiRegistrazione(tokenBean);
+        navigator.showProcessing(() -> {
+            try {
+                // 2 - Esegue la fase conclusiva di registrazione al sistema
+                sessionController.concludiRegistrazione(tokenBean);
 
-            // 3 - Invoca metodo per la presentazione della DashboardGuiView
-            mostraDashboard();
+                mostraNotifica(
+                        NotificationType.SUCCESS,
+                        "Registrazione completata con successo!"
+                );
 
-        } catch (Exception ex) {
-            view.mostraMessaggioErrore(
-                    recuperaMessaggioErrore(ex, "Impossibile completare la registrazione.")
-            );
-        }
+                // 3 - Invoca metodo per la presentazione della DashboardGuiView
+                mostraDashboard();
+
+            } catch (Exception ex) {
+                mostraNotifica(
+                        NotificationType.ERROR,
+                        recuperaMessaggioErrore(ex, "Impossibile completare la registrazione.")
+                );
+            } finally {
+                navigator.hideProcessing();
+            }
+        });
     }
 
 
@@ -181,6 +204,9 @@ public class AuthenticationGuiController implements GuiController {
 
     // -------------------- UTILITA' --------------------
 
+    /**
+     * Recupera il messaggio associato all'eccezione intercettata, se esiste
+     */
     private String recuperaMessaggioErrore(Exception ex, String messaggioDefault) {
 
         String messaggio = ex.getMessage();
@@ -190,6 +216,13 @@ public class AuthenticationGuiController implements GuiController {
         }
 
         return messaggio;
+    }
+
+    /**
+     * Mostra una notifica all'utente.
+     */
+    private void mostraNotifica(NotificationType type, String message) {
+        navigator.showNotification(type, message);
     }
 }
 

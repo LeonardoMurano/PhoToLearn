@@ -125,6 +125,30 @@ public class Navigator {
     }
 
 
+    /**
+     * Mostra la schermata di elaborazione ed esegue l'operazione al termine della pausa.
+     */
+    public void showProcessing(Runnable operazione) {
+        guiManager.showProcessing(operazione);
+    }
+
+
+    /**
+     * Nasconde la schermata di elaborazione.
+     */
+    public void hideProcessing() {
+        guiManager.hideProcessing();
+    }
+
+
+    /**
+     * Mostra una notifica temporanea.
+     */
+    public void showNotification(NotificationType type, String message) {
+        guiManager.showNotification(type, message);
+    }
+
+
     //metodo che restituisce il controller di sessione
     public SessionController getSessionController() { return sessionController; }
 

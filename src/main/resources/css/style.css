@@ -8,6 +8,45 @@
     -fx-background-color: #EAF3FA;
 }
 
+/* ---- Contenitore delle finestre modali ---- */
+.modal-container {
+    -fx-background-color: rgba(0, 0, 0, 0.45);
+}
+
+/* ---- Messaggio della schermata di elaborazione ---- */
+.processing-message {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #163B59;
+
+    -fx-background-color: #F4F7FA;
+    -fx-padding: 14px 22px;
+    -fx-background-radius: 8px;
+}
+
+/* ---- Stile comune delle notifiche ---- */
+.notification {
+    -fx-text-fill: white;
+    -fx-padding: 12px 18px;
+    -fx-background-radius: 6px;
+    -fx-font-size: 13px;
+}
+
+/* Notifica di successo */
+.notification-success {
+    -fx-background-color: #2e7d32;
+}
+
+/* Notifica di errore */
+.notification-error {
+    -fx-background-color: #c62828;
+}
+
+/* Notifica informativa */
+.notification-info {
+    -fx-background-color: #1565c0;
+}
+
 /* ---- Pulsanti ---- */
 .app-button {
     -fx-font-size: 14px;

@@ -2,6 +2,7 @@ package ui.javafx;
 
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -10,6 +11,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import ui.javafx.components.ProcessingOverlay;
 
 import java.util.Objects;
 
@@ -67,6 +69,9 @@ public class GuiManager {
 
         // Allinea i contenuti della notificationArea in alto a destra, al proprio interno
         notificationArea.setAlignment(Pos.TOP_RIGHT);
+        // Posiziona la notificationArea in alto a destra, sotto la barra superiore
+        StackPane.setAlignment(notificationArea, Pos.TOP_RIGHT);
+        StackPane.setMargin(notificationArea, new Insets(85, 25, 0, 0));
         // Rende i contenuti appartenenti alla notificationArea trasparenti agli eventi del mouse
         notificationArea.setMouseTransparent(true);
 
@@ -141,7 +146,7 @@ public class GuiManager {
     /**
      * Mostra una finestra modale.
      */
-    public void showModal(Node content) {
+    private void showModal(Node content) {
 
         Objects.requireNonNull(content);
 
@@ -149,9 +154,7 @@ public class GuiManager {
         StackPane modalContainer = new StackPane();
 
         // 2 - Imposta il colore del background di modalContainer: sfondo nero trasparente al 45%
-        modalContainer.setStyle(
-                "-fx-background-color: rgba(0, 0, 0, 0.45);"
-        );
+        modalContainer.getStyleClass().add("modal-container");
 
         // 3 - Imposta la dimensione del contenitore in modo da occupare tutta l'area disponibile
         modalContainer.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
@@ -174,7 +177,7 @@ public class GuiManager {
     /**
      * Nasconde l'ultima finestra modale visualizzata.
      */
-    public void hideModal() {
+    private void hideModal() {
 
         // 1 - Recupera il numero di finestre modali attualmente presenti
         int numeroModali = modalArea.getChildren().size();
@@ -227,8 +230,9 @@ public class GuiManager {
         // Imposta la larghezza massima del componente a 350 pixel
         notification.setMaxWidth(350);
 
-        // 3 - Applicazione stile CSS alla Label
-        notification.setStyle(getNotificationStyle(type));
+        // 3 - Applica le classi CSS alla Label in funzione della tipologia
+        notification.getStyleClass().add("notification");
+        notification.getStyleClass().add("notification-" + type.name().toLowerCase());
 
         // 4 - Aggiunge la nuova notifica alla notificationArea
         notificationArea.getChildren().add(notification);
@@ -261,29 +265,29 @@ public class GuiManager {
     }
 
 
-    private String getNotificationStyle(NotificationType type) {
+    /**
+     * Mostra la schermata di elaborazione.
+     */
+    public void showProcessing(Runnable operazione) {
 
-        // 1 - Definisce il colore di background della notifica, in funzione della sua tipologia
-        String backgroundColor = switch (type) {
-            case SUCCESS -> "#2e7d32";
-            case ERROR -> "#c62828";
-            case INFO -> "#1565c0";
-        };
+        // 1 - Esegue showModal, creando un ProcessingOverlay da mostrare nell'interfaccia
+        showModal(new ProcessingOverlay());
 
-        // 2 - Restituisce una stringa CSS, costruita dinamicamente in funzione del tipo di notifica
-        return """
-                -fx-background-color: %s;
-                -fx-text-fill: white;
-                -fx-padding: 12px 18px;
-                -fx-background-radius: 6px;
-                -fx-font-size: 13px;
-                """.formatted(backgroundColor);
+        // 2 - Crea una pausa di 100 millisecondi (non blocca l'esecuzione dell'applicazione)
+        PauseTransition pause = new PauseTransition(Duration.millis(100));
+
+        // 3 - Imposta che quando terminano i 100 millisecondi di attesa, viene eseguita operazione
+        pause.setOnFinished(event -> operazione.run());
+
+        // 4 - Avvia la pausa, dando inizio alla sequenza
+        pause.play();
     }
 
 
-    public enum NotificationType {
-        SUCCESS,
-        ERROR,
-        INFO
+    /**
+     * Nasconde la schermata di elaborazione.
+     */
+    public void hideProcessing() {
+        hideModal();
     }
 }

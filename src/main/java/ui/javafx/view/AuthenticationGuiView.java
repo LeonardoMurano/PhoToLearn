@@ -31,8 +31,6 @@ public class AuthenticationGuiView {
 
     private AppTextField tokenField;
 
-    private AppErrorLabel messaggioErrore;
-
 
     public AuthenticationGuiView() {
 
@@ -111,10 +109,7 @@ public class AuthenticationGuiView {
         passwordField = new AppPasswordField();
         passwordField.setPromptText("Password");
 
-        // 2 - Creazione AppErrorLabel (vuota, non visibile e non considerata nel layout)
-        inizializzaMessaggioErrore();
-
-        // 3 - Creazione pulsanti
+        // 2 - Creazione pulsanti
 
         AppButton accediButton = new AppButton("Accedi");
         AppButton indietroButton = new AppButton("Indietro");
@@ -122,7 +117,7 @@ public class AuthenticationGuiView {
         accediButton.setMaxWidth(Double.MAX_VALUE);
         indietroButton.setMaxWidth(Double.MAX_VALUE);
 
-        // 4 - Setting azione da svolgere al click di un pulsante
+        // 3 - Setting azione da svolgere al click di un pulsante
 
         accediButton.setOnAction(event ->
                 onLogin.accept(
@@ -133,17 +128,16 @@ public class AuthenticationGuiView {
 
         indietroButton.setOnAction(event -> onIndietro.run());
 
-        // 5 - Associazione di tutte le componenti al contenitore root, rimuovendo eventuali elementi precedenti
+        // 4 - Associazione di tutte le componenti al contenitore root, rimuovendo eventuali elementi precedenti
         root.getChildren().setAll(
                 titolo,
                 usernameField,
                 passwordField,
-                messaggioErrore,
                 accediButton,
                 indietroButton
         );
 
-        // 6 - Imposta 15 pixel di spazio (verticalmente) tra le varie componenti di root
+        // 5 - Imposta 15 pixel di spazio (verticalmente) tra le varie componenti di root
         root.setSpacing(15);
     }
 
@@ -207,10 +201,7 @@ public class AuthenticationGuiView {
         dataNascitaPicker.setPromptText("Data di nascita");
         dataNascitaPicker.setMaxWidth(Double.MAX_VALUE);
 
-        // 4 - Creazione AppErrorLabel (vuota, non visibile e non considerata nel layout)
-        inizializzaMessaggioErrore();
-
-        // 5 - Creazione pulsanti
+        // 4 - Creazione pulsanti
 
         AppButton registratiButton = new AppButton("Registrati");
         AppButton indietroButton = new AppButton("Indietro");
@@ -218,7 +209,7 @@ public class AuthenticationGuiView {
         registratiButton.setMaxWidth(Double.MAX_VALUE);
         indietroButton.setMaxWidth(Double.MAX_VALUE);
 
-        // 6 - Setting azione da svolgere al click di un pulsante
+        // 5 - Setting azione da svolgere al click di un pulsante
 
         registratiButton.setOnAction(event -> {
 
@@ -243,7 +234,7 @@ public class AuthenticationGuiView {
 
         indietroButton.setOnAction(event -> onIndietro.run());
 
-        // 7 - Associazione di tutte le componenti al contenitore root, rimuovendo eventuali elementi precedenti
+        // 6 - Associazione di tutte le componenti al contenitore root, rimuovendo eventuali elementi precedenti
         root.getChildren().setAll(
                 titolo,
                 amatorialeRadio,
@@ -254,12 +245,11 @@ public class AuthenticationGuiView {
                 cognomeField,
                 emailField,
                 dataNascitaPicker,
-                messaggioErrore,
                 registratiButton,
                 indietroButton
         );
 
-        // 8 - Imposta 12 pixel di spazio (verticalmente) tra le varie componenti di root
+        // 7 - Imposta 12 pixel di spazio (verticalmente) tra le varie componenti di root
         root.setSpacing(12);
     }
 
@@ -284,10 +274,7 @@ public class AuthenticationGuiView {
         tokenField = new AppTextField();
         tokenField.setPromptText("Inserire il token");
 
-        // 3 - Creazione AppErrorLabel (vuota, non visibile e non considerata nel layout)
-        inizializzaMessaggioErrore();
-
-        // 4 - Creazione pulsanti
+        // 3 - Creazione pulsanti
 
         AppButton confermaButton = new AppButton("Conferma");
         AppButton indietroButton = new AppButton("Indietro");
@@ -295,7 +282,7 @@ public class AuthenticationGuiView {
         confermaButton.setMaxWidth(Double.MAX_VALUE);
         indietroButton.setMaxWidth(Double.MAX_VALUE);
 
-        // 5 - Setting azione da svolgere al click di un pulsante
+        // 4 - Setting azione da svolgere al click di un pulsante
 
         confermaButton.setOnAction(event ->
                 onConferma.accept(tokenField.getText())
@@ -303,35 +290,16 @@ public class AuthenticationGuiView {
 
         indietroButton.setOnAction(event -> onIndietro.run());
 
-        // 6 - Associazione di tutte le componenti al contenitore root, rimuovendo eventuali elementi precedenti
+        // 5 - Associazione di tutte le componenti al contenitore root, rimuovendo eventuali elementi precedenti
         root.getChildren().setAll(
                 titolo,
                 descrizione,
                 tokenField,
-                messaggioErrore,
                 confermaButton,
                 indietroButton
         );
 
-        // 7 - Imposta 15 pixel di spazio (verticalmente) tra le varie componenti di root
+        // 6 - Imposta 15 pixel di spazio (verticalmente) tra le varie componenti di root
         root.setSpacing(15);
-    }
-
-
-    private void inizializzaMessaggioErrore() {
-
-        messaggioErrore = new AppErrorLabel("");
-
-        messaggioErrore.setVisible(false);
-        messaggioErrore.setManaged(false);
-    }
-
-
-    public void mostraMessaggioErrore(String messaggio) {
-        Objects.requireNonNull(messaggio);
-
-        messaggioErrore.setText(messaggio);
-        messaggioErrore.setVisible(true);
-        messaggioErrore.setManaged(true);
     }
 }
