@@ -42,7 +42,7 @@ public class AppNavigationBar extends HBox {
         studioButton.setOnAction(event -> onStudio.run());
         esciButton.setOnAction(event -> onEsci.run());
 
-        // 3 - Impostazione larghezza pulsanti
+        // 3 - Impostazione larghezza e altezza pulsanti
 
         for (AppButton button : new AppButton[]{
                 dashboardButton,
@@ -66,8 +66,8 @@ public class AppNavigationBar extends HBox {
 
         // Centra i pulsanti verticalmente e orizzontalmente rispetto al contenitore cui appartengono
         setAlignment(Pos.CENTER);
-        // Imposta 12 pixel di spazio sopra e sotto e 25 pixel a sinistra e a destra
-        setPadding(new Insets(12, 25, 12, 25));
+        // Imposta 18 pixel di spazio sopra e sotto e 25 pixel a sinistra e a destra
+        setPadding(new Insets(18, 25, 18, 25));
         // Imposta 15 pixel tra pulsanti consecutivi
         setSpacing(15);
 

@@ -137,7 +137,8 @@
 
 /* ---- Pulsanti di navigazione ---- */
 .app-nav-button {
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
+    -fx-padding: 14px 16px;
 }
 
 
@@ -282,4 +283,50 @@
 /* Indicatore quando il componente è disabilitato */
 .app-radio-button:disabled {
     -fx-opacity: 0.55;
+}
+
+/* ---- AppCheckBox ---- */
+.app-checkbox {
+    -fx-font-size: 14px;
+    -fx-text-fill: #263D50;
+}
+
+.app-checkbox > .box {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #9DB6C9;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+}
+
+.app-checkbox:hover > .box {
+    -fx-border-color: #397BAA;
+    -fx-background-color: #EAF3FA;
+}
+
+.app-checkbox:selected > .box {
+    -fx-background-color: #245B86;
+    -fx-border-color: #245B86;
+}
+
+.app-checkbox:selected > .box > .mark {
+    -fx-background-color: #F4F7FA;
+}
+
+/* ---- Riquadri informativi della dashboard ---- */
+.dashboard-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-color: #B8D0E2;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+}
+
+/* ---- Riquadri gestione profilo ---- */
+.profile-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-color: #B8D0E2;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
 }

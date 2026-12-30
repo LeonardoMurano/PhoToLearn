@@ -6,7 +6,7 @@ import javafx.application.Application;
 import javafx.stage.Stage;
 import ui.javafx.GuiManager;
 import ui.javafx.Navigator;
-import ui.javafx.guicontroller.AuthenticationGuiController;
+import ui.javafx.guicontroller.incommonguicontroller.AuthenticationGuiController;
 
 public class JavaFxApp extends Application {
 

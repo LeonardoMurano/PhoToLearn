@@ -1,4 +1,4 @@
-package ui.javafx.view;
+package ui.javafx.view.incommonguiview;
 
 import bean.presentazione.TipologiaProfiloBean;
 import javafx.geometry.Insets;

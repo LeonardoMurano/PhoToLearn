@@ -1,8 +1,11 @@
 package ui.javafx;
 
+import bean.presentazione.TipologiaProfiloBean;
 import context.UserSessionContext;
 import controller.session.SessionController;
 import javafx.application.Platform;
+import ui.javafx.guicontroller.fotografoamatorialeguicontroller.GestioneProfiloFotAmGuiController;
+import ui.javafx.guicontroller.incommonguicontroller.DashboardGuiController;
 import ui.javafx.layout.AppLayout;
 import ui.javafx.layout.AppSection;
 import ui.javafx.layout.LayoutMode;
@@ -105,16 +108,42 @@ public class Navigator {
      */
 
     private void vaiAllaDashboard() {
-        throw new UnsupportedOperationException(
-                "Navigazione alla Dashboard non ancora implementata."
+
+        DashboardGuiController controller =
+                new DashboardGuiController(this);
+
+        navigateTo(
+                controller,
+                LayoutMode.AUTHENTICATED,
+                AppSection.DASHBOARD
         );
     }
 
 
     private void vaiAlProfilo() {
-        throw new UnsupportedOperationException(
-                "Navigazione al Profilo non ancora implementata."
-        );
+
+        TipologiaProfiloBean tipologiaProfilo =
+                getSessionContext().getUserRoleBean();
+
+        switch (tipologiaProfilo.getTipologia()) {
+
+            case FOTOGRAFO_AMATORIALE -> {
+
+                GestioneProfiloFotAmGuiController controller =
+                        new GestioneProfiloFotAmGuiController(this);
+
+                navigateTo(
+                        controller,
+                        LayoutMode.AUTHENTICATED,
+                        AppSection.PROFILE
+                );
+            }
+
+            case FOTOGRAFO_PROFESSIONISTA ->
+                    throw new UnsupportedOperationException(
+                            "Gestione profilo del fotografo professionista non ancora implementata."
+                    );
+        }
     }
 
 

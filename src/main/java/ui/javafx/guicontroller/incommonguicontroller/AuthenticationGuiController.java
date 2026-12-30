@@ -1,4 +1,4 @@
-package ui.javafx.guicontroller;
+package ui.javafx.guicontroller.incommonguicontroller;
 
 import bean.presentazione.LoginBean;
 import bean.presentazione.RegistrazioneBean;
@@ -7,12 +7,11 @@ import bean.presentazione.TokenBean;
 import controller.session.SessionController;
 import javafx.scene.Node;
 import ui.javafx.GuiController;
-import ui.javafx.GuiManager;
 import ui.javafx.Navigator;
 import ui.javafx.NotificationType;
 import ui.javafx.layout.AppSection;
 import ui.javafx.layout.LayoutMode;
-import ui.javafx.view.AuthenticationGuiView;
+import ui.javafx.view.incommonguiview.AuthenticationGuiView;
 
 import java.time.LocalDate;
 import java.util.Objects;
@@ -191,7 +190,7 @@ public class AuthenticationGuiController implements GuiController {
 
         // 1 - Costruisce un nuovo DashboardGuiController
         DashboardGuiController dashboardController =
-                new DashboardGuiController(sessionController, navigator);
+                new DashboardGuiController(navigator);
 
         // 2 - Invoca metodo di navigazione alla nuova view
         navigator.navigateTo(
