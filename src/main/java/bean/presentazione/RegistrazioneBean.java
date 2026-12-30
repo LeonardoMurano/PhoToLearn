@@ -1,12 +1,10 @@
 package bean.presentazione;
 
-import model.Ruolo;
-
 import java.time.LocalDate;
 
 public class RegistrazioneBean {
 
-    private Ruolo ruolo;
+    private TipologiaProfiloBean.Tipologia tipologia;
     private String username;
     private String password;
     private String nome;
@@ -16,14 +14,14 @@ public class RegistrazioneBean {
 
 
     public RegistrazioneBean(
-            Ruolo ruolo,
+            TipologiaProfiloBean.Tipologia tipologia,
             String username,
             String password,
             String nome,
             String cognome,
             String email,
             LocalDate dataNascita) {
-        this.ruolo = ruolo;
+        this.tipologia = tipologia;
         this.username = username;
         this.password = password;
         this.nome = nome;
@@ -32,12 +30,12 @@ public class RegistrazioneBean {
         this.dataNascita = dataNascita;
     }
 
-    public Ruolo getRuolo() {
-        return ruolo;
+    public TipologiaProfiloBean.Tipologia getTipologia() {
+        return tipologia;
     }
 
-    public void setRuolo(Ruolo ruolo) {
-        this.ruolo = ruolo;
+    public void setTipologia(TipologiaProfiloBean.Tipologia tipologia) {
+        this.tipologia = tipologia;
     }
 
     public String getUsername() {

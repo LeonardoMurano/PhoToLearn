@@ -1,5 +1,6 @@
 package ui.cli.incommoncli;
 
+import bean.presentazione.TipologiaProfiloBean;
 import bean.presentazione.TokenBean;
 import controller.session.SessionController;
 import bean.presentazione.LoginBean;
@@ -71,7 +72,6 @@ public class AuthenticationCliView extends AbstractCliView {
 
 
     private CliView register() {
-        //IMPLEMENTAZIONE STUB: da completare
 
         printer.printSubheading("REGISTRAZIONE");
 
@@ -79,10 +79,10 @@ public class AuthenticationCliView extends AbstractCliView {
         printer.printMenu(null, List.of("Fotografo amatoriale", "Fotografo professionista"));
         int roleSelected = reader.readInt("Selezionare il proprio ruolo: ", 1, 2);
 
-        Ruolo ruolo = switch (roleSelected) {
-            case 1 -> Ruolo.FOTOGRAFOAMATORIALE;
-            case 2 -> Ruolo.FOTOGRAFOPROFESSIONISTA;
-            default -> throw new InvalidInputException("Ruolo non valido");
+        TipologiaProfiloBean.Tipologia tipologia = switch (roleSelected) {
+            case 1 -> TipologiaProfiloBean.Tipologia.FOTOGRAFO_AMATORIALE;
+            case 2 -> TipologiaProfiloBean.Tipologia.FOTOGRAFO_PROFESSIONISTA;
+            default -> throw new InvalidInputException("Tipologia di profilo non valida");
         };
 
         // Acquisizione dei dati dell'utente
@@ -95,7 +95,7 @@ public class AuthenticationCliView extends AbstractCliView {
 
         // costruzione RegistrazioneBean
         RegistrazioneBean registrazioneBean = new RegistrazioneBean(
-                ruolo,
+                tipologia,
                 username,
                 password,
                 nome,

@@ -1,0 +1,246 @@
+/* ---- Font globale ---- */
+.root {
+    -fx-font-family: "Segoe UI";
+}
+
+/* ---- Sfondo generale ---- */
+.app-root {
+    -fx-background-color: #EAF3FA;
+}
+
+/* ---- Pulsanti ---- */
+.app-button {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10px 16px;
+
+    -fx-background-color: #245B86;
+    -fx-text-fill: #F4F7FA;
+
+    -fx-background-radius: 6px;
+    -fx-cursor: hand;
+}
+
+.app-button:hover {
+    -fx-background-color: #1D4B70;
+}
+
+.app-button:pressed {
+    -fx-background-color: #163B59;
+}
+
+
+/* ---- Campi di testo e password ---- */
+.app-text-field {
+    -fx-font-size: 14px;
+    -fx-padding: 10px 12px;
+
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #263D50;
+    -fx-prompt-text-fill: #8297A9;
+
+    -fx-border-color: #B5CADB;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+}
+
+.app-text-field:focused {
+    -fx-border-color: #397BAA;
+    -fx-border-width: 1.5px;
+}
+
+
+/* ---- Titoli principali ---- */
+.app-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1D4565;
+}
+
+
+/* ---- Sottotitoli ---- */
+.app-subtitle {
+    -fx-font-size: 18px;
+    -fx-font-weight: normal;
+    -fx-text-fill: #365D7B;
+}
+
+
+/* ---- Testi generici ---- */
+.app-label {
+    -fx-font-size: 14px;
+    -fx-text-fill: #263D50;
+}
+
+
+/* ---- Testi di errore ---- */
+.app-error-label {
+    -fx-text-fill: #C0392B;
+}
+
+
+/* ---- Barra superiore ---- */
+.app-header {
+    -fx-background-color: #D5E6F3;
+    -fx-border-width: 0 0 1 0;
+    -fx-border-color: #B8D0E2;
+}
+
+
+/* ---- Barra di navigazione inferiore ---- */
+.app-navigation-bar {
+    -fx-background-color: #D5E6F3;
+    -fx-border-width: 1 0 0 0;
+    -fx-border-color: #B8D0E2;
+}
+
+
+/* ---- Pulsanti di navigazione ---- */
+.app-nav-button {
+    -fx-font-size: 13px;
+}
+
+
+/* ---- Pulsante relativo alla schermata corrente */
+.app-nav-button-current {
+    -fx-opacity: 0.55;
+    -fx-cursor: default;
+}
+
+
+/* ---- DatePicker ---- */
+.app-date-picker {
+    -fx-font-size: 14px;
+}
+
+/* Campo di inserimento della data */
+.app-date-picker > .text-field {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #263D50;
+    -fx-prompt-text-fill: #8297A9;
+
+    -fx-border-color: #B5CADB;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px 0 0 6px;
+    -fx-background-radius: 6px 0 0 6px;
+
+    -fx-padding: 10px 12px;
+}
+
+/* Campo quando selezionato */
+.app-date-picker:focused > .text-field {
+    -fx-border-color: #397BAA;
+}
+
+/* Pulsante di apertura del calendario */
+.app-date-picker > .arrow-button {
+    -fx-background-color: #D5E6F3;
+    -fx-background-radius: 0 6px 6px 0;
+    -fx-border-color: #B5CADB;
+    -fx-border-width: 1px 1px 1px 0;
+    -fx-border-radius: 0 6px 6px 0;
+}
+
+.app-date-picker > .arrow-button:hover {
+    -fx-background-color: #BDD5E8;
+}
+
+/* Freccia del pulsante */
+.app-date-picker > .arrow-button > .arrow {
+    -fx-background-color: #245B86;
+}
+
+/* Popup del calendario */
+.date-picker-popup {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #B5CADB;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+}
+
+/* Intestazione del calendario */
+.date-picker-popup > .month-year-pane {
+    -fx-background-color: #D5E6F3;
+}
+
+.date-picker-popup > .month-year-pane .label {
+    -fx-text-fill: #1D4565;
+    -fx-font-weight: bold;
+}
+
+/* Frecce di navigazione tra i mesi */
+.date-picker-popup > .month-year-pane .spinner .button {
+    -fx-background-color: transparent;
+}
+
+.date-picker-popup > .month-year-pane .spinner .button:hover {
+    -fx-background-color: #BDD5E8;
+}
+
+/* Giorni della settimana */
+.date-picker-popup > .calendar-grid > .day-name-cell {
+    -fx-text-fill: #365D7B;
+    -fx-font-weight: bold;
+}
+
+/* Celle dei giorni */
+.date-picker-popup > .calendar-grid > .day-cell {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #263D50;
+    -fx-background-radius: 4px;
+}
+
+.date-picker-popup > .calendar-grid > .day-cell:hover {
+    -fx-background-color: #D5E6F3;
+}
+
+/* Giorno corrente */
+.date-picker-popup > .calendar-grid > .day-cell.today {
+    -fx-border-color: #397BAA;
+    -fx-border-radius: 4px;
+}
+
+/* Giorno selezionato */
+.date-picker-popup > .calendar-grid > .day-cell:selected {
+    -fx-background-color: #245B86;
+    -fx-text-fill: #F4F7FA;
+}
+
+
+/* ---- RadioButton ---- */
+.app-radio-button {
+    -fx-font-size: 14px;
+    -fx-text-fill: #263D50;
+}
+
+/* Cerchio esterno */
+.app-radio-button > .radio {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #9DB6C9;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 50%;
+    -fx-background-radius: 50%;
+}
+
+/* Cerchio quando il mouse passa sopra */
+.app-radio-button:hover > .radio {
+    -fx-border-color: #397BAA;
+    -fx-background-color: #EAF3FA;
+}
+
+/* Cerchio selezionato */
+.app-radio-button:selected > .radio {
+    -fx-background-color: #245B86;
+    -fx-border-color: #245B86;
+}
+
+/* Punto interno */
+.app-radio-button:selected > .radio > .dot {
+    -fx-background-color: #F4F7FA;
+}
+
+/* Indicatore quando il componente è disabilitato */
+.app-radio-button:disabled {
+    -fx-opacity: 0.55;
+}

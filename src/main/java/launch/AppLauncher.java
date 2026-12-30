@@ -3,12 +3,13 @@ package launch;
 import config.ConfigurationManager;
 import config.TipologiaGUI;
 import context.ApplicationContext;
+import javafx.application.Application;
 import ui.cli.CliEngine;
 
 //classe con responsabilità di avvio del software
 public class AppLauncher {
 
-    static void main() {
+    static void main(String[] args) {
 
         ConfigurationManager gestoreConfigurazione = ConfigurationManager.getInstance();
 
@@ -26,13 +27,8 @@ public class AppLauncher {
             }
 
             case JAVAFX: {
-
-                //Application.launch(JavaFXApp.class, args);
-                //break;
-
-                throw new UnsupportedOperationException(
-                        "Interfaccia JavaFX non ancora implementata"
-                );
+                Application.launch(JavaFxApp.class, args);
+                break;
             }
         }
     }

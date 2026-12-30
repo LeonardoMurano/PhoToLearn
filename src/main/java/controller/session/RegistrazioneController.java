@@ -3,6 +3,7 @@ package controller.session;
 import bean.mailservice.EmailBean;
 import bean.dominio.InizializzazioneProfiloProfessionistaBean;
 import bean.presentazione.RegistrazioneBean;
+import bean.presentazione.TipologiaProfiloBean;
 import bean.presentazione.TokenBean;
 import boundary.EmailBoundary;
 import dao.interfacce.CredenzialiDAO;
@@ -61,7 +62,7 @@ public class RegistrazioneController {
         }
 
         //estrazione contenuto RegistrazioneBean
-        Ruolo ruolo = registrazioneBean.getRuolo();
+        Ruolo ruolo = mappaTipologiaInRuolo(registrazioneBean.getTipologia());
         String username = registrazioneBean.getUsername();
         String password = registrazioneBean.getPassword();
         String nome = registrazioneBean.getNome();
@@ -218,5 +219,15 @@ public class RegistrazioneController {
         EmailBean email = EmailFactory.getInstance().creaEmailConfermaRegistrazione(nuovoProfilo.getEmail());
 
         emailBoundary.trasmettiEmail(email);
+    }
+
+
+    private Ruolo mappaTipologiaInRuolo(TipologiaProfiloBean.Tipologia tipologia) {
+
+        return switch (tipologia) {
+            case FOTOGRAFO_AMATORIALE -> Ruolo.FOTOGRAFOAMATORIALE;
+            case FOTOGRAFO_PROFESSIONISTA -> Ruolo.FOTOGRAFOPROFESSIONISTA;
+            case null -> throw new InvalidInputException("Tipologia di profilo mancante");
+        };
     }
 }
