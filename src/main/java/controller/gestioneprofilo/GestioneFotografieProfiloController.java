@@ -34,8 +34,6 @@ public class GestioneFotografieProfiloController {
     private final ExifBoundary exifBoundary;
     // Riferimento alla boundary responsabile della gestione delle interazioni con il servizio di posta elettronica
     private final EmailBoundary emailBoundary;
-    // Riferimento al modulo responsabile dell'ottimizzazione delle immagini
-    private final ImageOptimizationService imageOptimizationService;
 
     // Riferimento alle istanze di classi DAO utilizzate dal Controller
     private final FotografiaDAO fotografiaDAO;
@@ -69,9 +67,6 @@ public class GestioneFotografieProfiloController {
 
         this.fotografoAmatorialeDAO = daoFactory
                 .getFotografoAmatorialeDAO();
-
-        this.imageOptimizationService = applicationContext
-                .getImageOptimizationService();
     }
 
 
@@ -84,8 +79,7 @@ public class GestioneFotografieProfiloController {
         // invoca la lettura dei byte che compongono la fotografia dal filesystem
         FileBean fileBean = fileSystemBoundary.leggiContenutoFile(pathnameBean);
 
-        // invoca servizio per l'ottimizzazione dell'immagine
-        byte[] contenutoOttimizzato = imageOptimizationService.ottimizza(fileBean.getContenuto());
+        // SERVIZIO OTTIMIZZAZIONE FOTOGRAFIA ???
 
         // recupera il nome della fotografia
         Path path = Path.of(pathnameBean.getPathname());
@@ -94,7 +88,7 @@ public class GestioneFotografieProfiloController {
         // costruisce un'istanza di Fotografia
         nuovaFotografia = new Fotografia(
                 nomeFile,
-                contenutoOttimizzato
+                fileBean.getContenuto()
         );
 
         // costruisce oggetto FotografiaBean
@@ -112,7 +106,8 @@ public class GestioneFotografieProfiloController {
                 datiExifBean.getModelloFotocamera(),
                 datiExifBean.getDiaframma(),
                 datiExifBean.getTempoPosa(),
-                datiExifBean.getIso()
+                datiExifBean.getIso(),
+                datiExifBean.getOrientamento()
         );
     }
 
@@ -313,7 +308,8 @@ public class GestioneFotografieProfiloController {
                 datiExif.getModelloFotocamera(),
                 datiExif.getDiaframma(),
                 datiExif.getTempoPosa(),
-                datiExif.getIso()
+                datiExif.getIso(),
+                datiExif.getOrientamento()
         );
 
         return new FotografiaBean(

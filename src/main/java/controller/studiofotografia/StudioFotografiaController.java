@@ -181,7 +181,8 @@ public class StudioFotografiaController implements StudioFotografiaFotografoAmat
                 datiExif.getModelloFotocamera(),
                 datiExif.getDiaframma(),
                 datiExif.getTempoPosa(),
-                datiExif.getIso()
+                datiExif.getIso(),
+                datiExif.getOrientamento()
         );
 
         return new FotografiaBean(

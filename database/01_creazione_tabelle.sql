@@ -134,6 +134,7 @@ CREATE TABLE IF NOT EXISTS `PhoToLearn`.`Fotografia` (
   `Diaframma` DECIMAL(4,1) NULL,
   `TempoPosa` VARCHAR(30) NULL,
   `Iso` INT UNSIGNED NULL,
+  `Orientamento` TINYINT UNSIGNED NULL,
   `DescrizioneFoto` VARCHAR(250) NULL,
   `FotografoProfessionista` VARCHAR(254) NOT NULL,
   PRIMARY KEY (`IdFotografia`),
@@ -149,7 +150,9 @@ CREATE TABLE IF NOT EXISTS `PhoToLearn`.`Fotografia` (
   CONSTRAINT chk_Fotografia_Iso
     CHECK (Iso IS NULL OR Iso > 0),
   CONSTRAINT chk_Fotografia_File
-    CHECK (OCTET_LENGTH(FileFotografia) > 0))
+    CHECK (OCTET_LENGTH(FileFotografia) > 0),
+  CONSTRAINT chk_Fotografia_Orientamento
+    CHECK (Orientamento IS NULL OR Orientamento BETWEEN 1 AND 8))
 ENGINE = InnoDB;
 
 

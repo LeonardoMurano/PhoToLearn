@@ -194,7 +194,8 @@ public class DatabaseFotografiaDAO extends DatabaseAbstractDAO implements Fotogr
                         datiExifFotografia.getModelloFotocamera(),
                         datiExifFotografia.getDiaframma(),
                         datiExifFotografia.getTempoPosa(),
-                        datiExifFotografia.getIso()
+                        datiExifFotografia.getIso(),
+                        datiExifFotografia.getOrientamento()
                 );
             }
 

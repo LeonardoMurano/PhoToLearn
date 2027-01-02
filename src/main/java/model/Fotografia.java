@@ -117,7 +117,8 @@ public class Fotografia {
             String modelloFotocamera,
             BigDecimal diaframma,
             String tempoPosa,
-            Integer iso
+            Integer iso,
+            Integer orientamento
     ) {
         // costruisce l'istanza di DatiExifFotografia composta da Fotografia
         this.datiExifFotografia = new DatiExifFotografia(
@@ -126,7 +127,8 @@ public class Fotografia {
                 modelloFotocamera,
                 diaframma,
                 tempoPosa,
-                iso
+                iso,
+                orientamento
         );
     }
 

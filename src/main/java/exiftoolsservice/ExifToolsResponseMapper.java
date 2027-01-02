@@ -30,7 +30,8 @@ public class ExifToolsResponseMapper {
                 exif.path("Model").asText(null),
                 parseDecimal(exif.path("FNumber")),
                 exif.path("ExposureTime").asText(null),
-                parseInteger(exif.path("ISO"))
+                parseInteger(exif.path("ISO")),
+                parseOrientamento(exif.path("Orientation"))
         );
     }
 
@@ -90,5 +91,47 @@ public class ExifToolsResponseMapper {
                     "Valore ISO non valido.", ex
             );
         }
+    }
+
+
+    private Integer parseOrientamento(JsonNode valore) {
+
+        if (valore.isMissingNode() || valore.isNull()) {
+            return null;
+        }
+
+        String orientamento = valore.asText().trim();
+
+        // Se il servizio restituisce direttamente il valore numerico
+        try {
+            int valoreNumerico = Integer.parseInt(orientamento);
+
+            if (valoreNumerico >= 1 && valoreNumerico <= 8) {
+                return valoreNumerico;
+            }
+
+            throw new ExifToolsException(
+                    "Valore di orientamento EXIF non valido."
+            );
+
+        } catch (NumberFormatException _) {
+            // Il valore potrebbe essere una descrizione testuale.
+        }
+
+        // Conversione delle descrizioni testuali nei valori EXIF
+        return switch (orientamento.toLowerCase(java.util.Locale.ROOT)) {
+            case "horizontal (normal)" -> 1;
+            case "mirror horizontal" -> 2;
+            case "rotate 180" -> 3;
+            case "mirror vertical" -> 4;
+            case "mirror horizontal and rotate 270 cw" -> 5;
+            case "rotate 90 cw" -> 6;
+            case "mirror horizontal and rotate 90 cw" -> 7;
+            case "rotate 270 cw" -> 8;
+
+            default -> throw new ExifToolsException(
+                    "Valore di orientamento EXIF non valido."
+            );
+        };
     }
 }

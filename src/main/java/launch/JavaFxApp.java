@@ -40,6 +40,7 @@ public class JavaFxApp extends Application {
         navigator.start(authenticationController);
 
         // 4 - Visualizzazione della finestra
+        stage.setMaximized(true);
         stage.show();
     }
 }

@@ -482,6 +482,7 @@ CREATE PROCEDURE AggiornaDatiExifFotografia(
     IN p_Diaframma DECIMAL(4,1),
     IN p_TempoPosa VARCHAR(30),
     IN p_Iso INT UNSIGNED,
+    IN p_Orientamento TINYINT UNSIGNED,
     IN p_IdFotografia BIGINT
 )
 BEGIN
@@ -493,7 +494,8 @@ BEGIN
         ModelloFotocamera = p_ModelloFotocamera,
         Diaframma = p_Diaframma,
         TempoPosa = p_TempoPosa,
-        Iso = p_Iso
+        Iso = p_Iso,
+        Orientamento = p_Orientamento
     WHERE IdFotografia = p_IdFotografia;
 
 END //
@@ -548,7 +550,8 @@ BEGIN
         ModelloFotocamera,
         Diaframma,
         TempoPosa,
-        Iso
+        Iso,
+        Orientamento
     FROM Fotografia
     WHERE IdFotografia = p_IdFotografia;
 

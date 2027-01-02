@@ -13,6 +13,7 @@ public class DatiExifFotografia {
     BigDecimal diaframma;
     String tempoPosa;
     Integer iso;
+    Integer orientamento;
 
     private static final int MAX_LUNGHEZZA_MODELLO = 100;
     private static final int MAX_LUNGHEZZA_TEMPO_POSA = 30;
@@ -25,12 +26,14 @@ public class DatiExifFotografia {
             String modelloFotocamera,
             BigDecimal diaframma,
             String tempoPosa,
-            Integer iso
+            Integer iso,
+            Integer orientamento
     ) {
         validaModelloFotocamera(modelloFotocamera);
         validaDiaframma(diaframma);
         validaTempoPosa(tempoPosa);
         validaIso(iso);
+        validaOrientamento(orientamento);
 
         this.data = data;
         this.orario = orario;
@@ -38,6 +41,7 @@ public class DatiExifFotografia {
         this.diaframma = diaframma;
         this.tempoPosa = tempoPosa;
         this.iso = iso;
+        this.orientamento = orientamento;
     }
 
 
@@ -90,6 +94,15 @@ public class DatiExifFotografia {
         }
     }
 
+    private void validaOrientamento(Integer orientamento) {
+        if (orientamento != null
+                && (orientamento < 1 || orientamento > 8)) {
+            throw new IllegalArgumentException(
+                    "L'orientamento EXIF deve essere compreso tra 1 e 8."
+            );
+        }
+    }
+
 
     // Metodi getter
 
@@ -115,5 +128,9 @@ public class DatiExifFotografia {
 
     public Integer getIso() {
         return iso;
+    }
+
+    public Integer getOrientamento() {
+        return orientamento;
     }
 }

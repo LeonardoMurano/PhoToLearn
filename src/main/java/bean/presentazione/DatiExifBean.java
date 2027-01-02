@@ -6,12 +6,13 @@ import java.time.LocalTime;
 
 public class DatiExifBean {
 
-    LocalDate data;
-    LocalTime orario;
-    String modelloFotocamera;
-    BigDecimal diaframma;
-    String tempoPosa;
-    Integer iso;
+    private final LocalDate data;
+    private final LocalTime orario;
+    private final String modelloFotocamera;
+    private final BigDecimal diaframma;
+    private final String tempoPosa;
+    private final Integer iso;
+    private final Integer orientamento;
 
 
     public DatiExifBean(
@@ -20,7 +21,8 @@ public class DatiExifBean {
             String modelloFotocamera,
             BigDecimal diaframma,
             String tempoPosa,
-            Integer iso
+            Integer iso,
+            Integer orientamento
     ) {
         this.data = data;
         this.orario = orario;
@@ -28,6 +30,7 @@ public class DatiExifBean {
         this.diaframma = diaframma;
         this.tempoPosa = tempoPosa;
         this.iso = iso;
+        this.orientamento = orientamento;
     }
 
 
@@ -53,5 +56,9 @@ public class DatiExifBean {
 
     public Integer getIso() {
         return iso;
+    }
+
+    public Integer getOrientamento() {
+        return orientamento;
     }
 }

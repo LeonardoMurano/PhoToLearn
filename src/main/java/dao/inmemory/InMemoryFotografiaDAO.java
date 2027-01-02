@@ -179,7 +179,8 @@ public class InMemoryFotografiaDAO implements
                     datiExifFotografia.getModelloFotocamera(),
                     datiExifFotografia.getDiaframma(),
                     datiExifFotografia.getTempoPosa(),
-                    datiExifFotografia.getIso()
+                    datiExifFotografia.getIso(),
+                    datiExifFotografia.getOrientamento()
             );
 
             // 5 - Aggiunge associazione tra copia di lavoro della Fotografia i-esima in archivio

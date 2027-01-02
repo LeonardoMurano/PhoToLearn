@@ -27,7 +27,7 @@ public class DatabaseDatiExifFotografiaDAO extends DatabaseAbstractDAO implement
         Objects.requireNonNull(datiExifFotografia);
         Objects.requireNonNull(connection);
 
-        String procedura = "{CALL AggiornaDatiExifFotografia(?, ?, ?, ?, ?, ?, ?)}";
+        String procedura = "{CALL AggiornaDatiExifFotografia(?, ?, ?, ?, ?, ?, ?, ?)}";
 
         try (CallableStatement statement = connection.prepareCall(procedura)) {
 
@@ -52,7 +52,8 @@ public class DatabaseDatiExifFotografiaDAO extends DatabaseAbstractDAO implement
             statement.setBigDecimal(4, datiExifFotografia.getDiaframma());
             statement.setString(5, datiExifFotografia.getTempoPosa());
             statement.setObject(6, datiExifFotografia.getIso());
-            statement.setLong(7, idFotografia);
+            statement.setObject(7, datiExifFotografia.getOrientamento());
+            statement.setLong(8, idFotografia);
 
             statement.execute();
 
@@ -87,6 +88,7 @@ public class DatabaseDatiExifFotografiaDAO extends DatabaseAbstractDAO implement
         BigDecimal diaframma;
         String tempoPosa;
         Integer iso;
+        Integer orientamento;
 
         try (CallableStatement statement = connection.prepareCall(sql)) {
 
@@ -129,6 +131,15 @@ public class DatabaseDatiExifFotografiaDAO extends DatabaseAbstractDAO implement
                 } else {
                     iso = null;
                 }
+
+                // Controllo if necessario perché getInt() restituisce 0 se resultSet.wasNull()==true
+                int valoreOrientamento = resultSet.getInt("Orientamento");
+
+                if (!resultSet.wasNull()) {
+                    orientamento = valoreOrientamento;
+                } else {
+                    orientamento = null;
+                }
             }
 
         } catch (SQLException ex) {
@@ -145,7 +156,8 @@ public class DatabaseDatiExifFotografiaDAO extends DatabaseAbstractDAO implement
                 modelloFotocamera,
                 diaframma,
                 tempoPosa,
-                iso
+                iso,
+                orientamento
         );
     }
 }

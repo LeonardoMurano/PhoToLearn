@@ -9,10 +9,12 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import ui.javafx.components.ProcessingOverlay;
 
+import java.io.File;
 import java.util.Objects;
 
 public class GuiManager {
@@ -289,5 +291,33 @@ public class GuiManager {
      */
     public void hideProcessing() {
         hideModal();
+    }
+
+
+    /**
+     * Crea e gestisce una finestra FileChooser
+     */
+    public File showOpenFileDialog(
+            String titolo,
+            String descrizioneFiltro,
+            String... estensioni
+    ) {
+        Objects.requireNonNull(titolo);
+        Objects.requireNonNull(descrizioneFiltro);
+        Objects.requireNonNull(estensioni);
+
+        // 1 - Costruisce e inizializza lo stato di FileChooser
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle(titolo);
+
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter(
+                        descrizioneFiltro,
+                        estensioni
+                )
+        );
+
+        // 2 - Mostra la finestra di dialogo, e restituisce il file selezionato
+        return fileChooser.showOpenDialog(stage);
     }
 }

@@ -5,11 +5,13 @@ import context.UserSessionContext;
 import controller.session.SessionController;
 import javafx.application.Platform;
 import ui.javafx.guicontroller.fotografoamatorialeguicontroller.GestioneProfiloFotAmGuiController;
+import ui.javafx.guicontroller.fotografoprofessionistaguicontroller.GestioneProfiloFotProGuiController;
 import ui.javafx.guicontroller.incommonguicontroller.DashboardGuiController;
 import ui.javafx.layout.AppLayout;
 import ui.javafx.layout.AppSection;
 import ui.javafx.layout.LayoutMode;
 
+import java.io.File;
 import java.util.Objects;
 
 /**
@@ -139,10 +141,16 @@ public class Navigator {
                 );
             }
 
-            case FOTOGRAFO_PROFESSIONISTA ->
-                    throw new UnsupportedOperationException(
-                            "Gestione profilo del fotografo professionista non ancora implementata."
-                    );
+            case FOTOGRAFO_PROFESSIONISTA -> {
+                GestioneProfiloFotProGuiController controller =
+                        new GestioneProfiloFotProGuiController(this);
+
+                navigateTo(
+                        controller,
+                        LayoutMode.AUTHENTICATED,
+                        AppSection.PROFILE
+                );
+            }
         }
     }
 
@@ -175,6 +183,22 @@ public class Navigator {
      */
     public void showNotification(NotificationType type, String message) {
         guiManager.showNotification(type, message);
+    }
+
+
+    /**
+     * Mostra una finestra di dialogo.
+     */
+    public File showOpenFileDialog(
+            String titolo,
+            String descrizioneFiltro,
+            String... estensioni
+    ) {
+        return guiManager.showOpenFileDialog(
+                titolo,
+                descrizioneFiltro,
+                estensioni
+        );
     }
 
 

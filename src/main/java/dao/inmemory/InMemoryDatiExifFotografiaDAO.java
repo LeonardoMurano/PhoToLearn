@@ -79,7 +79,8 @@ public class InMemoryDatiExifFotografiaDAO implements
                 originale.getModelloFotocamera(),
                 originale.getDiaframma(),
                 originale.getTempoPosa(),
-                originale.getIso()
+                originale.getIso(),
+                originale.getOrientamento()
         );
     }
 }

@@ -52,6 +52,7 @@ public class AppNavigationBar extends HBox {
         }) {
             button.setMaxWidth(Double.MAX_VALUE);
             HBox.setHgrow(button, Priority.ALWAYS);
+            button.setPrefWidth(170);
             button.getStyleClass().add("app-nav-button");
         }
 

@@ -313,6 +313,74 @@
     -fx-background-color: #F4F7FA;
 }
 
+/* ---- ScrollPane ---- */
+
+.app-scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.app-scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* Scrollbar */
+.app-scroll-pane .scroll-bar:vertical,
+.app-scroll-pane .scroll-bar:horizontal {
+    -fx-background-color: transparent;
+    -fx-padding: 2px;
+}
+
+/* Dimensioni della scrollbar verticale */
+.app-scroll-pane .scroll-bar:vertical {
+    -fx-pref-width: 10px;
+}
+
+/* Dimensioni della scrollbar orizzontale */
+.app-scroll-pane .scroll-bar:horizontal {
+    -fx-pref-height: 10px;
+}
+
+/* Traccia */
+.app-scroll-pane .scroll-bar .track {
+    -fx-background-color: #D5E6F3;
+    -fx-background-radius: 5px;
+    -fx-border-color: transparent;
+}
+
+/* Cursore */
+.app-scroll-pane .scroll-bar .thumb {
+    -fx-background-color: #7FA9C7;
+    -fx-background-radius: 5px;
+    -fx-background-insets: 1px;
+}
+
+/* Cursore al passaggio del mouse */
+.app-scroll-pane .scroll-bar .thumb:hover {
+    -fx-background-color: #397BAA;
+}
+
+/* Cursore durante il trascinamento */
+.app-scroll-pane .scroll-bar .thumb:pressed {
+    -fx-background-color: #245B86;
+}
+
+/* Rimuove i pulsanti alle estremità */
+.app-scroll-pane .scroll-bar .increment-button,
+.app-scroll-pane .scroll-bar .decrement-button {
+    -fx-pref-width: 0;
+    -fx-pref-height: 0;
+    -fx-padding: 0;
+}
+
+/* Rimuove le frecce */
+.app-scroll-pane .scroll-bar .increment-arrow,
+.app-scroll-pane .scroll-bar .decrement-arrow {
+    -fx-shape: "";
+    -fx-padding: 0;
+}
+
 /* ---- Riquadri informativi della dashboard ---- */
 .dashboard-card {
     -fx-background-color: #FFFFFF;
