@@ -23,8 +23,6 @@ public class GestioneProfiloFotProGuiView {
     private Label nomeFileSelezionato;
     private AppButton pulsanteConfermaAggiunta;
 
-    private AppButton pulsanteSelezionaFile;
-
     public GestioneProfiloFotProGuiView() {
         root = new VBox(25);
         root.setAlignment(Pos.TOP_CENTER);
@@ -408,8 +406,7 @@ public class GestioneProfiloFotProGuiView {
         nomeFileSelezionato.setWrapText(true);
         nomeFileSelezionato.setStyle("-fx-text-fill: #8297A9;");
 
-        pulsanteSelezionaFile =
-                new AppButton("Seleziona fotografia");
+        AppButton pulsanteSelezionaFile = new AppButton("Seleziona fotografia");
 
         pulsanteSelezionaFile.setPrefWidth(190);
 

@@ -2,26 +2,15 @@ package ui.javafx.guicontroller.fotografoprofessionistaguicontroller;
 
 import bean.presentazione.*;
 import controller.gestioneprofilo.GestioneProfiloFotografoProfessionista;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import ui.javafx.GuiController;
 import ui.javafx.Navigator;
 import ui.javafx.NotificationType;
-import ui.javafx.components.AppButton;
-import ui.javafx.components.AppSubtitle;
-import ui.javafx.components.AppTitle;
 import ui.javafx.view.fotografoprofessionistaguiview.FotografiaViewData;
 import ui.javafx.view.fotografoprofessionistaguiview.GestioneProfiloFotProGuiView;
 import ui.javafx.view.fotografoprofessionistaguiview.ModificaProfiloFotografoProfessionistaViewData;
 import ui.javafx.view.fotografoprofessionistaguiview.ProfiloFotografoProfessionistaViewData;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
@@ -40,6 +29,7 @@ public class GestioneProfiloFotProGuiController implements GuiController {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static final String NOT_AVAILABLE = "Non disponibile";
 
 
     public GestioneProfiloFotProGuiController(Navigator navigator) {
@@ -377,18 +367,18 @@ public class GestioneProfiloFotProGuiController implements GuiController {
                 valoreDisponibile(fotografiaBean.getDescrizioneFotografia()),
                 datiExif.getData() != null
                         ? datiExif.getData().format(DATE_FORMATTER)
-                        : "Non disponibile",
+                        : NOT_AVAILABLE,
                 datiExif.getOrario() != null
                         ? datiExif.getOrario().format(TIME_FORMATTER)
-                        : "Non disponibile",
+                        : NOT_AVAILABLE,
                 valoreDisponibile(datiExif.getModelloFotocamera()),
                 datiExif.getDiaframma() != null
                         ? "f/" + datiExif.getDiaframma().toPlainString()
-                        : "Non disponibile",
+                        : NOT_AVAILABLE,
                 valoreDisponibile(datiExif.getTempoPosa()),
                 datiExif.getIso() != null
                         ? datiExif.getIso().toString()
-                        : "Non disponibile",
+                        : NOT_AVAILABLE,
                 datiExif.getOrientamento() != null
                         ? datiExif.getOrientamento()
                         : null
@@ -399,7 +389,7 @@ public class GestioneProfiloFotProGuiController implements GuiController {
     private String valoreDisponibile(String valore) {
 
         if (valore == null || valore.isBlank()) {
-            return "Non disponibile";
+            return NOT_AVAILABLE;
         } else {
             return valore;
         }
